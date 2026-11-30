@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>[hidden]{display:none !important}</style>
+<meta name="description" content="Demonstração: assistente que atende pacientes da clínica odontológica fora do horário.">
+<title>Clínica Odonto 24h</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: duas áreas ligadas — o celular da paciente (esquerda) e o painel da clínica (direita); no celular, abas alternam as duas. */
+:root{
+  color-scheme: dark;
+  --bg:#1b1e21; --surface:#24282c; --surface-2:#2e3338; --line:#3a4047; --fg:#f3f4f5; --muted:#9ea7b0;
+  --chat:#121517; --phone:#0c0e10;
+  --green:#1d8a56; --green-ink:#effff6; --wa:#2bd474; --wa-ink:#0b2a19;
+  --orange:#ff8c42; --orange-soft:rgba(255,140,66,.15);
+  --blue:#2f6fe0; --blue-2:#4685f2; --blue-dim:#3b4a68;
+  --pause-a:#2a2f34; --pause-b:#25292d;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-text:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1320px;margin:0 auto}
+
+/* topo */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-block:18px 14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:20px}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.demo-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--orange);color:var(--orange);background:var(--orange-soft);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.demo-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-orange{background:var(--orange);border-color:var(--orange);color:#24130a}
+.btn-orange:hover{border-color:#ffb27f;background:#ff9c5a}
+
+/* abas (celular) */
+.tabs{display:none;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tab{flex:1;border:0;background:transparent;border-radius:9px;padding:10px 8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;position:relative}
+.tab[aria-selected="true"]{background:var(--surface-2);color:var(--fg)}
+.tab .dot{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+
+.stage{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}
+.area-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.area-label h2{font-size:13px;font-family:var(--f-text);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.area-label span{font-size:12.5px;color:var(--muted)}
+
+/* celular da paciente */
+.phone{background:var(--phone);border:1px solid var(--line);border-radius:36px;padding:10px;height:760px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.screen{height:100%;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;background:var(--chat);position:relative}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.sbar .ic{display:flex;gap:5px;align-items:center;opacity:.85}
+.sbar .ic i{display:block;width:16px;height:9px;border:1.5px solid var(--fg);border-radius:3px;position:relative}
+.sbar .ic i::after{content:"";position:absolute;inset:1px 5px 1px 1px;background:var(--fg);border-radius:1px}
+.sbar .ic b{display:block;width:3px;background:var(--fg);border-radius:1px}
+.chead{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:#e9f5ff;display:grid;place-items:center;flex:none}
+.avatar svg{width:22px;height:22px}
+.chead strong{display:block;font-size:15px}
+.chead small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.chead small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--wa)}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:18px 18px}
+.msg{max-width:84%;padding:8px 10px 5px;border-radius:12px;font-size:14.5px;line-height:1.38;overflow-wrap:anywhere;animation:pop .22s ease-out}
+.msg.pac{align-self:flex-end;background:var(--green);color:var(--green-ink);border-top-right-radius:4px}
+.msg.cli{align-self:flex-start;background:var(--surface-2);border-top-left-radius:4px}
+.msg .hr{display:block;text-align:right;font-size:11px;opacity:.7;margin-top:2px;font-variant-numeric:tabular-nums}
+.sys{align-self:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:8px;padding:4px 10px;text-align:center;max-width:90%}
+.sys.win{color:var(--orange);border-color:var(--orange);background:var(--orange-soft);font-weight:600}
+@keyframes pop{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.audio{display:flex;align-items:center;gap:10px;min-width:220px}
+.play{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:14px;height:14px;fill:currentColor}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:28px;position:relative}
+.wave i{flex:1;background:rgba(255,255,255,.45);border-radius:2px}
+.wave i.on{background:#fff}
+.audio .dur{font-size:11.5px;opacity:.85;font-variant-numeric:tabular-nums}
+.opts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.opt{flex:1 1 90px;border:1.5px solid var(--wa);color:var(--wa);background:transparent;border-radius:10px;padding:9px 8px;font-weight:700;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
+.opt:hover:not(:disabled){background:rgba(43,212,116,.12)}
+.opt.sel{background:var(--wa);color:var(--wa-ink)}
+.opt:disabled:not(.sel){opacity:.35;cursor:default}
+.opt:disabled{cursor:default}
+.loc{display:flex;flex-direction:column;gap:8px;min-width:230px}
+.map{height:96px;border-radius:8px;position:relative;overflow:hidden;background:#24352d;
+  background-image:repeating-linear-gradient(0deg,transparent 0 24px,rgba(255,255,255,.09) 24px 28px),repeating-linear-gradient(90deg,transparent 0 34px,rgba(255,255,255,.07) 34px 37px),linear-gradient(120deg,transparent 45%,rgba(255,255,255,.14) 45% 49%,transparent 49%)}
+.pin{position:absolute;left:50%;top:44%;width:20px;height:20px;border-radius:50% 50% 50% 0;background:var(--orange);transform:translate(-50%,-50%) rotate(-45deg);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.pin::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#24130a}
+.loc strong{display:block}
+.loc span{font-size:13px;color:var(--muted)}
+.map-link{display:block;text-align:center;border-top:1px solid var(--line);padding-top:8px;color:var(--wa);font-weight:600;text-decoration:none}
+.map-link:hover{text-decoration:underline}
+.typing{align-self:flex-start;background:var(--surface-2);border-radius:12px;border-top-left-radius:4px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--surface);border-top:1px solid var(--line)}
+.composer .field{flex:1;background:var(--surface-2);border-radius:20px;padding:9px 14px;font-size:13px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.composer .mic{width:38px;height:38px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+.composer .mic svg{width:16px;height:16px;fill:#fff}
+.start{position:absolute;inset:118px 14px 74px;display:flex;align-items:center;justify-content:center}
+.start-card{background:rgba(36,40,44,.96);border:1px solid var(--line);border-radius:18px;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.start-card .clock{font-family:var(--f-display);font-size:54px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.start-card .clock small{display:block;font-size:13px;font-family:var(--f-text);color:var(--orange);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:8px}
+.start-card p{margin:0;color:var(--muted);font-size:14px;max-width:30ch}
+.start-card .btn{padding:12px 18px;font-size:15px}
+
+/* painel da clínica */
+.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card.full{grid-column:1/-1}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h3{font-size:17px}
+.state{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.state.live{color:var(--orange);border-color:var(--orange);background:var(--orange-soft)}
+.state.ok{color:var(--wa);border-color:var(--wa);background:rgba(43,212,116,.1)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.log li{display:grid;grid-template-columns:62px 18px minmax(0,1fr);gap:8px;align-items:start;animation:pop .2s ease-out}
+.log time{font-family:var(--f-mono);font-size:12px;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.log .ic{width:16px;height:16px;margin-top:2px;border-radius:50%;display:grid;place-items:center}
+.log .ok .ic{background:var(--wa)}
+.log .ok .ic::after{content:"";width:6px;height:3px;border-left:2px solid var(--wa-ink);border-bottom:2px solid var(--wa-ink);transform:rotate(-45deg) translate(1px,-1px)}
+.log .info .ic::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.log .work .ic{border:2px solid var(--line);border-top-color:var(--orange);animation:spin .8s linear infinite}
+.log .flag .ic{background:var(--orange);border-radius:4px}
+.log .flag .ic::after{content:"!";font-weight:800;font-size:11px;color:#24130a;line-height:1}
+.log .flag span{color:var(--orange);font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.transc{margin-top:14px;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14px}
+.transc b{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.tag-dor{color:var(--orange);text-transform:none;letter-spacing:0;font-size:12px}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.check{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center}
+.check i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.check.on{color:var(--fg);border-color:var(--wa);animation:pop .25s ease-out}
+.check.on i{background:var(--wa);border-color:var(--wa);display:grid;place-items:center}
+.check.on i::after{content:"";width:6px;height:3px;border-left:2px solid var(--wa-ink);border-bottom:2px solid var(--wa-ink);transform:rotate(-45deg) translate(1px,-1px)}
+.win41{margin-top:14px;border-radius:12px;padding:14px;background:var(--orange-soft);border:1px solid var(--orange);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;animation:pop .3s ease-out}
+.win41 strong{font-family:var(--f-display);font-size:26px;color:var(--orange);line-height:1.1}
+.win41 span{color:var(--fg);font-size:13.5px}
+.dados{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:13.5px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.dados dt{color:var(--muted)}
+.dados dd{margin:0;overflow-wrap:anywhere}
+.dados .tt{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.counter{background:var(--surface-2);border-radius:12px;padding:12px}
+.counter b{display:block;font-family:var(--f-display);font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.counter.bump b{color:var(--orange);animation:bump .5s ease-out}
+@keyframes bump{40%{transform:scale(1.18)}}
+.counter span{font-size:13px;color:var(--muted)}
+.night{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.night li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);font-size:13.5px}
+.night li.nova{border-color:var(--orange);background:var(--orange-soft);animation:pop .3s ease-out}
+.night .n{font-weight:600}
+.night .w{color:var(--muted);font-size:12.5px}
+.night .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.night .badge{font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.04em}
+.night .pres{font-size:11.5px;font-weight:600;color:var(--wa)}
+.night .pres.rem{color:var(--orange)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ag-wrap{overflow-x:auto;margin-top:6px;padding-bottom:4px}
+.ag{display:grid;grid-template-columns:46px repeat(6,minmax(92px,1fr));grid-template-rows:auto repeat(20,24px);gap:2px 3px;min-width:600px}
+.ag-h{font-size:12px;text-align:center;color:var(--muted);padding:2px 0 8px;line-height:1.25}
+.ag-h b{display:block;font-size:14px;color:var(--fg);font-family:var(--f-display)}
+.ag-h.hl b,.ag-h.hl{color:var(--orange)}
+.ag-t{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);text-align:right;padding-right:6px;line-height:1}
+.slot{border:0;border-radius:6px;background:rgba(255,255,255,.03);cursor:pointer;padding:0;font-size:10.5px;color:transparent}
+.slot:hover{background:rgba(255,255,255,.09);color:var(--muted)}
+.slot.of{background:var(--orange-soft);outline:1.5px dashed var(--orange);outline-offset:-1.5px;color:var(--orange);font-weight:600}
+.scan{animation:scan 1s ease-in-out infinite}
+@keyframes scan{50%{background:rgba(255,140,66,.18)}}
+.bk{border-radius:7px;padding:3px 6px;font-size:11px;line-height:1.2;overflow:hidden;background:var(--blue);color:#fff;border:0;text-align:left;min-width:0}
+.bk b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk span{opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk.pausa{background:repeating-linear-gradient(135deg,var(--pause-a) 0 6px,var(--pause-b) 6px 12px);color:var(--muted)}
+.bk.nova{background:var(--blue-2);box-shadow:inset 0 0 0 2px var(--orange)}
+.bk.recepcao{background:var(--blue-dim);cursor:pointer}
+.bk.recepcao:hover{box-shadow:inset 0 0 0 1px var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+.rem-box{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 12px;border-left:3px solid var(--wa)}
+.rem-box small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.int{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.int li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13.5px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.int li:last-child{border-bottom:0;padding-bottom:0}
+.int strong{font-weight:600}
+.int p{grid-column:1;margin:0;color:var(--muted);font-size:12.5px}
+.int .sim{grid-row:1;grid-column:2;font-size:11px;font-weight:700;color:var(--orange);border:1px solid var(--orange);border-radius:999px;padding:1px 8px;align-self:start;letter-spacing:.03em}
+.foot{margin-top:22px;color:var(--muted);font-size:12.5px;text-align:center}
+
+@media (max-width:1100px){.stage{grid-template-columns:360px minmax(0,1fr)}.panel{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .tabs{display:flex}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .stage[data-tab="paciente"] .area-clinica,.stage[data-tab="clinica"] .area-paciente{display:none}
+  .phone{height:clamp(560px,calc(100dvh - 190px),760px);max-width:460px;margin:0 auto;border-radius:30px;padding:8px}
+  .area-paciente .area-label{max-width:460px;margin-inline:auto}
+  .checks{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8c42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c-2.4 0-4 1.9-4 4.6 0 2.3 1 3.8 1.6 6.1.6 2.3.8 6.3 2.6 6.3 1.6 0 1.6-4.3 2.3-5.6.4-.7 1.6-.7 2 0 .7 1.3.7 5.6 2.3 5.6 1.8 0 2-4 2.6-6.3.6-2.3 1.6-3.8 1.6-6.1 0-2.7-1.6-4.6-4-4.6-1.7 0-2.6.9-4.5.9s-2.8-.9-4.5-.9z"/></svg></div>
+      <div>
+        <h1>Clínica Odonto</h1>
+        <p>Assistente de atendimento 24h pelo WhatsApp</p>
+      </div>
+    </div>
+    <span class="demo-chip" title="Nenhuma mensagem real é enviada">Modo demonstração · dados fictícios</span>
+    <button class="btn" id="reset" type="button">Reiniciar demonstração</button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Áreas">
+    <button class="tab" role="tab" id="tabPac" aria-selected="true" data-tab="paciente" type="button">Visão da paciente</button>
+    <button class="tab" role="tab" id="tabCli" aria-selected="false" data-tab="clinica" type="button">Painel da clínica</button>
+  </div>
+
+  <main class="stage" id="stage" data-tab="paciente">
+    <section class="area-paciente" aria-label="Visão da paciente">
+      <div class="area-label"><h2>Visão da paciente</h2><span>WhatsApp da clínica</span></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="sbar"><span id="clock">23:47</span><span class="ic" aria-hidden="true"><b style="height:5px"></b><b style="height:7px"></b><b style="height:9px"></b><i></i></span></div>
+          <div class="chead">
+            <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fe0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c-2.4 0-4 1.9-4 4.6 0 2.3 1 3.8 1.6 6.1.6 2.3.8 6.3 2.6 6.3 1.6 0 1.6-4.3 2.3-5.6.4-.7 1.6-.7 2 0 .7 1.3.7 5.6 2.3 5.6 1.8 0 2-4 2.6-6.3.6-2.3 1.6-3.8 1.6-6.1 0-2.7-1.6-4.6-4-4.6-1.7 0-2.6.9-4.5.9s-2.8-.9-4.5-.9z"/></svg></div>
+            <div><strong>Clínica Odonto</strong><small>Clínica fechada · Assistente disponível</small></div>
+          </div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="start" id="start" hidden>
+            <div class="start-card">
+              <div class="clock">23:47<small>Clínica fechada</small></div>
+              <p>A clínica fechou às 18h. Uma paciente com dor de dente manda um áudio no WhatsApp.</p>
+              <button class="btn btn-orange" id="go" type="button">Testar atendimento das 23h47</button>
+            </div>
+          </div>
+          <div class="composer"><div class="field" id="field">Demonstração guiada: use os botões da conversa</div><div class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="area-clinica" aria-label="Painel da clínica">
+      <div class="area-label"><h2>Painel da clínica</h2><span id="painelSub"></span></div>
+      <div class="panel">
+        <article class="card" id="cardAgente">
+          <div class="card-h"><h3>Agente da clínica</h3><span class="state" id="agState">Aguardando mensagem</span></div>
+          <div id="agBody"></div>
+        </article>
+        <article class="card">
+          <div class="card-h"><h3>Agendadas de madrugada</h3><span class="state" id="nightState">Esta noite</span></div>
+          <div class="counters">
+            <div class="counter" id="cNovas"><b id="nNovas">2</b><span>Pacientes novas</span></div>
+            <div class="counter"><b id="nSem">0</b><span>Sem resposta</span></div>
+          </div>
+          <ul class="night" id="nightList"></ul>
+        </article>
+        <article class="card full">
+          <div class="card-h">
+            <h3 id="agTitle">Agenda da semana</h3>
+            <div class="legend">
+              <span><i style="background:var(--blue)"></i>Ocupado</span>
+              <span><i style="background:var(--blue-2);box-shadow:inset 0 0 0 2px var(--orange)"></i>Marcada pela assistente</span>
+              <span><i style="background:var(--orange-soft);outline:1.5px dashed var(--orange);outline-offset:-1.5px"></i>Oferecido</span>
+              <span><i style="background:var(--blue-dim)"></i>Outra reserva</span>
+            </div>
+          </div>
+          <div class="ag-wrap"><div class="ag" id="agenda"></div></div>
+          <p class="hint">Para testar o conflito: depois que a assistente oferecer os horários, clique em um deles aqui na agenda. Ele fica com outra pessoa, e a assistente consulta a agenda de novo quando a paciente escolher. Clique de novo para liberar.</p>
+        </article>
+        <article class="card">
+          <div class="card-h"><h3>Lembrete pelo WhatsApp</h3><span class="state" id="remState">Sem consulta</span></div>
+          <p class="empty" id="remTxt">Um dia antes de cada consulta, a assistente manda um lembrete para reduzir as faltas.</p>
+          <div class="rem-box" id="remBox" hidden></div>
+          <button class="btn" id="remBtn" type="button" disabled>Simular lembrete</button>
+        </article>
+        <article class="card">
+          <div class="card-h"><h3>Para atender pacientes de verdade</h3></div>
+          <ul class="int">
+            <li><strong>WhatsApp Business (API oficial)</strong><span class="sim">SIMULADO</span><p>Recebe áudios e mensagens no número da clínica e envia respostas, botões e localização.</p></li>
+            <li><strong>Transcrição de áudio</strong><span class="sim">SIMULADO</span><p>Serviço de voz para texto em português, como Whisper ou Google Speech-to-Text.</p></li>
+            <li><strong>Assistente de IA</strong><span class="sim">SIMULADO</span><p>Modelo de linguagem que entende o pedido, percebe urgência e conduz a conversa.</p></li>
+            <li><strong>Agenda da dentista</strong><span class="sim">SIMULADO</span><p>Google Agenda ou o sistema da clínica, consultado e reservado em tempo real.</p></li>
+            <li><strong>Lembretes programados</strong><span class="sim">SIMULADO</span><p>Rotina diária que envia o lembrete um dia antes, com modelo de mensagem aprovado pela Meta.</p></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+  <p class="foot">Demonstração: a paciente, a dentista, as consultas e o endereço são fictícios. Nenhuma mensagem sai deste navegador.</p>
+</div>
+
+<script>
+(() => {
+  /* ---------- Dados da clínica (troque pelos reais) ---------- */
+  const CLINICA = { nome: 'Clínica Odonto', dentista: 'Dra. Helena Prado', endereco: 'Rua das Acácias, 250 – Sala 12, Centro' };
+  const PACIENTE = { nome: 'Ana Lima', primeiro: 'Ana', tel: '(85) 98765-4321' };
+  const FALA = 'Boa noite, estou com dor de dente. Vocês têm algum horário amanhã cedo?';
+  const KEY = 'odonto-demo-v1';
+  const BASE = 23 * 3600 + 47 * 60;
+
+  /* ---------- Conexões. No modo demonstração tudo roda aqui no navegador;
+     para uso real, cada função passa a chamar o serviço correspondente. ---------- */
+  const conexoes = {
+    transcricao: { modo: 'demo', transcrever: () => FALA },                       // real: Whisper / Speech-to-Text
+    agenda: {                                                                     // real: Google Agenda ou sistema da clínica
+      modo: 'demo',
+      livres: (data) => SLOTS.filter(s => livre(data, s, 30)),
+      reservar: (r) => { S.agenda.push(r); },
+    },
+    whatsapp: { modo: 'demo', enviar: (m) => { S.msgs.push(Object.assign({ id: uid() }, m)); } }, // real: API do WhatsApp Business
+    lembretes: { modo: 'demo', programar: (r) => { S.lembrete = { programado: true, para: r.data, hora: r.inicio }; } }, // real: rotina agendada
+  };
+
+  /* ---------- Utilidades ---------- */
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const min = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+  const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const SLOTS = []; for (let m = 8 * 60; m < 18 * 60; m += 30) SLOTS.push(hm(m));
+  const fmtH = s => { const [h, m] = s.split(':').map(Number); return h + 'h' + (m ? pad(m) : ''); };
+  const fmtCurto = s => { const [h, m] = s.split(':').map(Number); return h + ':' + pad(m); };
+  const DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const DL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const hoje = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+  const ddmm = s => { const d = dt(s); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
+  const diaCurto = s => DS[dt(s).getDay()] + ' ' + ddmm(s);
+  const ehAmanha = s => { const d = hoje(); d.setDate(d.getDate() + 1); return iso(d) === s; };
+  const fala = s => ehAmanha(s) ? 'amanhã' : (dt(s).getDay() === 6 ? 'no ' : 'na ') + DL[dt(s).getDay()];
+  const diaLongo = s => (ehAmanha(s) ? 'amanhã, ' : '') + DL[dt(s).getDay()] + ' (' + ddmm(s) + ')';
+  const relogio = seg => { const t = BASE + seg; return pad(Math.floor(t / 3600) % 24) + ':' + pad(Math.floor(t / 60) % 60) + ':' + pad(t % 60); };
+  const lento = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms * lento));
+
+  function diasAgenda() { const out = [], d = hoje(); while (out.length < 6) { if (d.getDay() !== 0) out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
+  function proximoDia() { const d = hoje(); do d.setDate(d.getDate() + 1); while (d.getDay() === 0); return iso(d); }
+
+  /* ---------- Estado ---------- */
+  function semente() {
+    const dias = diasAgenda(), d1 = proximoDia();
+    const ag = [];
+    const add = (data, inicio, dur, nome, proc, tipo = 'fixo', extra = {}) => ag.push(Object.assign({ id: uid(), data, inicio, dur, nome, proc, tipo }, extra));
+    const padroes = [
+      [['08:00', 60, 'Rafael T.', 'Canal'], ['10:30', 30, 'Sônia M.', 'Limpeza'], ['14:00', 60, 'Igor N.', 'Extração'], ['16:30', 30, 'Paula C.', 'Revisão']],
+      [['09:00', 30, 'Cláudia R.', 'Avaliação'], ['09:30', 60, 'Márcio V.', 'Restauração'], ['15:00', 30, 'Teresa G.', 'Limpeza'], ['17:00', 30, 'Hugo S.', 'Revisão']],
+      [['08:30', 30, 'Renata B.', 'Clareamento'], ['11:00', 60, 'Davi O.', 'Canal'], ['14:30', 30, 'Lívia F.', 'Avaliação'], ['16:00', 60, 'Gustavo P.', 'Implante']],
+    ];
+    const i1 = dias.indexOf(d1);
+    dias.forEach((data, i) => {
+      add(data, '12:00', 90, 'Almoço', '', 'pausa');
+      if (data === d1) {
+        [['08:30', 60, 'Carlos M.', 'Canal'], ['10:00', 60, 'Beatriz A.', 'Restauração'], ['11:30', 30, 'Roberto F.', 'Revisão'], ['15:00', 60, 'Pedro L.', 'Implante'], ['16:30', 30, 'Lúcia P.', 'Limpeza']]
+          .forEach(p => add(data, ...p));
+        add(data, '14:00', 30, 'Marina S.', 'Limpeza', 'madrugada', { pedido: '23:12' });
+      } else {
+        padroes[i % 3].forEach(p => add(data, ...p));
+        if (i === i1 + 1) add(data, '13:30', 30, 'Júlia R.', 'Avaliação', 'madrugada', { pedido: '23:31' });
+      }
+    });
+    return { v: 1, fase: 'inicio', prog: {}, msgs: [], log: [], seg: 0, extra: 0, transcricao: null, urgente: false,
+      dia: d1, oferta: [], escolha: null, check: {}, fim41: false, lembrete: null, presenca: null, agenda: ag };
+  }
+  function ler() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+  function salvar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sem armazenamento: segue só na memória */ } }
+  let S = ler() || semente();
+  const view = { digitando: false, consultando: false, aba: 'paciente', novidade: false, msgsVistas: 0, novasAntes: null };
+
+  function livre(data, inicio, dur) {
+    const a = min(inicio), b = a + dur;
+    return !S.agenda.some(x => x.data === data && min(x.inicio) < b && min(x.inicio) + x.dur > a);
+  }
+  function log(texto, tipo, seg) { if (seg != null) S.seg = Math.max(S.seg, seg); S.log.push({ t: relogio(S.seg), texto, tipo }); return S.log.length - 1; }
+  function fechaLog(i, texto, seg) { if (seg != null) S.seg = Math.max(S.seg, seg); S.log[i] = { t: relogio(S.seg), texto, tipo: 'ok' }; }
+  const envia = m => conexoes.whatsapp.enviar(Object.assign({ hr: '23:47' }, m));
+
+  /* ---------- Atendimento ---------- */
+  let runId = 0;
+  async function executar(fila, nome, rapido) {
+    const id = ++runId;
+    for (let i = S.prog[nome] || 0; i < fila.length; i++) {
+      const p = fila[i];
+      if (!rapido) {
+        if (p.digita) { view.digitando = true; renderChat(); }
+        await sleep(p.espera);
+        if (id !== runId) return;
+        view.digitando = false;
+      }
+      p.fn(); S.prog[nome] = i + 1; salvar(); render();
+    }
+  }
+
+  function oferecer(seg, conflito) {
+    const livres = conexoes.agenda.livres(S.dia);
+    S.oferta = livres.slice(0, 2);
+    const f = fala(S.dia);
+    let texto;
+    if (S.oferta.length === 2) texto = `Tenho ${fmtH(S.oferta[0])} ou ${fmtH(S.oferta[1])} ${f}. Qual prefere?`;
+    else if (S.oferta.length === 1) texto = `Tenho ${fmtH(S.oferta[0])} ${f}. Pode ser?`;
+    else texto = `A agenda de ${f} está cheia. A equipe vai te chamar logo cedo para encaixar você.`;
+    if (conflito) texto = 'Esse horário acabou de ser preenchido. ' + texto.replace('Tenho', 'Ainda tenho');
+    envia({ de: 'cli', tipo: S.oferta.length ? 'opcoes' : 'texto', fim: 'horario', texto, opcoes: S.oferta, escolhido: null });
+    S.fase = S.oferta.length ? 'oferta' : 'semvaga';
+    log(S.oferta.length ? 'Opções de horário enviadas' : 'Sem horários livres: equipe avisada', S.oferta.length ? 'info' : 'flag', seg);
+  }
+
+  let iTrans = -1, iAgenda = -1;
+  const PROC = [
+    { espera: 350, fn: () => { envia({ de: 'pac', tipo: 'audio', dur: 18 }); log('Mensagem recebida no WhatsApp', 'info', 0); } },
+    { espera: 800, fn: () => log('Áudio recebido · 0:18', 'ok', 1) },
+    { espera: 550, fn: () => { iTrans = log('Transcrevendo…', 'work', 2); } },
+    { espera: 1700, fn: () => { S.transcricao = conexoes.transcricao.transcrever(); const i = iTrans >= 0 ? iTrans : S.log.findIndex(l => l.tipo === 'work'); if (i >= 0) fechaLog(i, 'Áudio transcrito', 6); else log('Áudio transcrito', 'ok', 6); } },
+    { espera: 700, fn: () => { S.urgente = true; log('Relato de dor: atendimento prioritário', 'flag', 7); } },
+    { espera: 700, fn: () => { view.consultando = true; iAgenda = log(`Consultando a agenda da ${CLINICA.dentista}…`, 'work', 9); } },
+    { espera: 1400, fn: () => {
+        view.consultando = false;
+        const l = conexoes.agenda.livres(S.dia).slice(0, 2);
+        const t = l.length ? `Horários livres ${fala(S.dia)}: ${l.map(fmtH).join(' e ')}` : `Sem horários livres ${fala(S.dia)}`;
+        const i = iAgenda >= 0 ? iAgenda : S.log.findIndex(x => x.tipo === 'work'); if (i >= 0) fechaLog(i, t, 12); else log(t, 'ok', 12);
+      } },
+    { espera: 1000, digita: true, fn: () => envia({ de: 'cli', tipo: 'texto', texto: `Boa noite! Aqui é a assistente virtual da ${CLINICA.nome}. Sinto muito pela dor, vou te ajudar a marcar um horário.` }) },
+    { espera: 1100, digita: true, fn: () => oferecer(15) },
+  ];
+
+  const X = () => S.extra;
+  const BOOK = [
+    { espera: 650, fn: () => {
+        conexoes.agenda.reservar({ id: uid(), data: S.dia, inicio: S.escolha, dur: 30, nome: PACIENTE.nome, proc: 'Avaliação de urgência', tipo: 'nova', pedido: '23:47' });
+        S.check.confirmada = true; log(`Consulta registrada: ${diaCurto(S.dia)} às ${fmtH(S.escolha)}`, 'ok', 28 + X());
+      } },
+    { espera: 900, digita: true, fn: () => envia({ de: 'cli', tipo: 'texto', texto: `Pronto, ${PACIENTE.primeiro}! ✅ Sua consulta está confirmada para ${diaLongo(S.dia)}, às ${fmtH(S.escolha)}, com a ${CLINICA.dentista}.` }) },
+    { espera: 900, fn: () => { S.check.dados = true; log(`Dados registrados: ${PACIENTE.nome} · ${PACIENTE.tel}`, 'ok', 35 + X()); } },
+    { espera: 900, digita: true, fn: () => { envia({ de: 'cli', tipo: 'local' }); S.check.local = true; log('Localização enviada', 'ok', 39 + X()); } },
+    { espera: 900, fn: () => {
+        S.seg = Math.max(S.seg, 41 + X()); S.fim41 = true; S.fase = 'marcado';
+        conexoes.lembretes.programar({ data: S.dia, inicio: S.escolha });
+        log('Lembrete programado para 1 dia antes', 'info', 41 + X());
+        envia({ de: 'sys', tipo: 'sys', destaque: true, texto: `Atendimento concluído em ${41 + X()} segundos` });
+      } },
+  ];
+
+  function iniciar() {
+    if (S.fase !== 'inicio') return;
+    S.fase = 'atendendo'; S.prog.proc = 0; salvar(); render();
+    executar(PROC, 'proc');
+  }
+
+  function escolher(msgId, valor) {
+    const m = S.msgs.find(x => x.id === msgId);
+    if (!m || m.escolhido) return;
+    if (m.fim === 'horario') {
+      if (S.fase !== 'oferta') return;
+      m.escolhido = valor;
+      envia({ de: 'pac', tipo: 'texto', texto: fmtCurto(valor) + ' 🙏' });
+      log(`Paciente escolheu ${fmtH(valor)}`, 'info', 24 + X());
+      if (!livre(S.dia, valor, 30)) {
+        log(`${fmtH(valor)} acabou de ser reservado. Consultando a agenda de novo`, 'flag', 25 + X());
+        S.extra += 6; S.fase = 'reoferta'; salvar(); render();
+        const id = ++runId;
+        view.digitando = true; renderChat();
+        sleep(1100).then(() => { if (id !== runId) return; view.digitando = false; oferecer(24 + X(), true); salvar(); render(); });
+        return;
+      }
+      S.escolha = valor; S.fase = 'marcando'; S.prog.book = 0; salvar(); render();
+      executar(BOOK, 'book');
+    } else if (m.fim === 'lembrete') {
+      m.escolhido = valor;
+      const ok = valor === 'Confirmo';
+      envia({ de: 'pac', tipo: 'texto', texto: ok ? 'Confirmo! 👍' : 'Preciso remarcar', hr: '09:04' });
+      S.presenca = ok ? 'confirmada' : 'remarcar';
+      salvar(); render();
+      const id = ++runId;
+      view.digitando = true; renderChat();
+      sleep(900).then(() => {
+        if (id !== runId) return; view.digitando = false;
+        envia({ de: 'cli', tipo: 'texto', texto: ok ? `Obrigada, ${PACIENTE.primeiro}! Presença confirmada. Até ${fala(S.dia)}, às ${fmtH(S.escolha)}.` : 'Sem problema! A equipe vai te chamar ainda hoje para escolher outro horário.', hr: '09:04' });
+        salvar(); render();
+      });
+    }
+  }
+
+  function textoLembrete() { return `Olá, ${PACIENTE.primeiro}! Lembramos que sua consulta na ${CLINICA.nome} é amanhã, às ${fmtH(S.escolha)}. Podemos confirmar sua presença?`; }
+  function simularLembrete() {
+    if (S.fase !== 'marcado' || (S.lembrete && S.lembrete.enviado)) return;
+    S.lembrete.enviado = true;
+    envia({ de: 'sys', tipo: 'sys', texto: `${DL[(dt(S.dia).getDay() + 6) % 7]}, véspera da consulta · lembrete automático` });
+    envia({ de: 'cli', tipo: 'opcoes', fim: 'lembrete', texto: textoLembrete(), opcoes: ['Confirmo', 'Preciso remarcar'], escolhido: null, hr: '09:00' });
+    S.log.push({ t: '09:00:00', texto: 'Lembrete enviado pelo WhatsApp (véspera)', tipo: 'ok' });
+    salvar(); render();
+    irPara('paciente');
+  }
+
+  function reservaOutra(data, inicio) {
+    if (!livre(data, inicio, 30)) return;
+    S.agenda.push({ id: uid(), data, inicio, dur: 30, nome: 'Outra paciente', proc: 'reservado agora', tipo: 'recepcao' });
+    salvar(); render();
+  }
+  function liberar(id) { S.agenda = S.agenda.filter(x => !(x.id === id && x.tipo === 'recepcao')); salvar(); render(); }
+
+  function reiniciar() {
+    runId++; view.digitando = false; view.consultando = false; view.msgsVistas = 0; view.novasAntes = null;
+    pararAudio();
+    S = semente(); salvar(); render(); irPara('paciente');
+  }
+
+  /* ---------- Áudio de exemplo ---------- */
+  const ONDA = [5,9,14,8,18,22,12,7,15,24,19,10,6,13,20,26,17,9,12,21,15,8,5,11,18,14,9,6];
+  let audio = { tocando: false, prog: 0, raf: 0 };
+  function pararAudio() { try { speechSynthesis.cancel(); } catch (e) {} audio.tocando = false; cancelAnimationFrame(audio.raf); }
+  function tocar() {
+    if (audio.tocando) { pararAudio(); pintaAudio(); return; }
+    audio.tocando = true; audio.prog = 0;
+    const ini = performance.now(); let total = 5200, acabou = false;
+    try {
+      const u = new SpeechSynthesisUtterance(FALA); u.lang = 'pt-BR'; u.rate = 0.95;
+      u.onend = () => { acabou = true; }; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { total = 4000; }
+    const passo = now => {
+      audio.prog = acabou ? 1 : Math.min(0.97, (now - ini) / total);
+      if (!acabou && now - ini > total + 4000) acabou = true;
+      pintaAudio();
+      if (audio.prog < 1 && audio.tocando) audio.raf = requestAnimationFrame(passo);
+      else { audio.tocando = false; audio.prog = 0; setTimeout(pintaAudio, 400); }
+    };
+    audio.raf = requestAnimationFrame(passo);
+  }
+  function pintaAudio() {
+    document.querySelectorAll('.audio').forEach(el => {
+      const bars = el.querySelectorAll('.wave i'), n = Math.round(audio.prog * bars.length);
+      bars.forEach((b, i) => b.classList.toggle('on', audio.tocando && i < n));
+      el.querySelector('.dur').textContent = audio.tocando ? '0:' + pad(Math.round(audio.prog * 18)) : '0:18';
+      el.querySelector('.play').innerHTML = audio.tocando ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
+      el.querySelector('.play').setAttribute('aria-label', audio.tocando ? 'Pausar áudio' : 'Ouvir áudio de exemplo');
+    });
+  }
+
+  /* ---------- Desenho ---------- */
+  const check2 = '<svg viewBox="0 0 18 12" width="16" height="11" aria-hidden="true" style="vertical-align:-1px;margin-left:3px"><path d="M1 6l3 3 6-7M7 9l1 1 6-8" fill="none" stroke="#9fe7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function msgHTML(m) {
+    const hr = `<span class="hr">${esc(m.hr || '23:47')}${m.de === 'pac' ? check2 : ''}</span>`;
+    if (m.tipo === 'sys') return `<div class="sys${m.destaque ? ' win' : ''}">${esc(m.texto)}</div>`;
+    if (m.tipo === 'audio') return `<div class="msg pac"><div class="audio"><button class="play" type="button" data-play aria-label="Ouvir áudio de exemplo"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><div class="wave">${ONDA.map(h => `<i style="height:${h}px"></i>`).join('')}</div><span class="dur">0:18</span></div>${hr}</div>`;
+    if (m.tipo === 'opcoes') {
+      const bts = m.opcoes.map(o => `<button class="opt${m.escolhido === o ? ' sel' : ''}" type="button" data-msg="${m.id}" data-v="${esc(o)}" ${m.escolhido ? 'disabled' : ''}>${esc(m.fim === 'horario' ? fmtH(o) : o)}</button>`).join('');
+      return `<div class="msg cli">${esc(m.texto)}<div class="opts">${bts}</div>${hr}</div>`;
+    }
+    if (m.tipo === 'local') {
+      const q = encodeURIComponent(CLINICA.nome + ', ' + CLINICA.endereco);
+      return `<div class="msg cli"><div class="loc"><div class="map" aria-hidden="true"><span class="pin"></span></div><div><strong>${esc(CLINICA.nome)}</strong><span>${esc(CLINICA.endereco)}</span></div><a class="map-link" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Ver no mapa</a></div>${hr}</div>`;
+    }
+    return `<div class="msg ${m.de}">${esc(m.texto)}${hr}</div>`;
+  }
+
+  function renderChat() {
+    const box = $('#msgs');
+    box.innerHTML = S.msgs.map(msgHTML).join('') + (view.digitando ? '<div class="typing" aria-label="Digitando"><i></i><i></i><i></i></div>' : '');
+    $('#start').hidden = S.fase !== 'inicio';
+    $('#clock').textContent = S.lembrete && S.lembrete.enviado ? '09:00' : '23:47';
+    const total = S.msgs.length + (view.digitando ? 1 : 0);
+    if (total !== view.msgsVistas) { box.scrollTop = box.scrollHeight; view.msgsVistas = total; }
+    pintaAudio();
+  }
+
+  const ESTADOS = {
+    inicio: ['Aguardando mensagem', ''], atendendo: ['Atendendo agora', 'live'], oferta: ['Aguardando a paciente escolher', 'live'],
+    reoferta: ['Consultando a agenda de novo', 'live'], marcando: ['Confirmando', 'live'], marcado: ['Atendimento concluído', 'ok'], semvaga: ['Equipe avisada', 'live'],
+  };
+  function renderAgente() {
+    const [txt, cls] = ESTADOS[S.fase] || ESTADOS.inicio;
+    const st = $('#agState'); st.textContent = txt; st.className = 'state ' + cls;
+    let h = '';
+    if (!S.log.length) h += '<p class="empty">Nenhuma mensagem nova. Quando uma paciente escrever ou mandar áudio fora do horário, o atendimento aparece aqui, passo a passo.</p>';
+    else h += '<ol class="log">' + S.log.map(l => `<li class="${l.tipo}"><time>${l.t}</time><i class="ic" aria-hidden="true"></i><span>${esc(l.texto)}</span></li>`).join('') + '</ol>';
+    if (S.transcricao) h += `<div class="transc"><b>Transcrição do áudio ${S.urgente ? '<span class="tag-dor">● Dor relatada</span>' : ''}</b>“${esc(S.transcricao)}”</div>`;
+    if (S.fase !== 'inicio') {
+      const c = (k, t) => `<div class="check${S.check[k] ? ' on' : ''}"><i aria-hidden="true"></i>${t}</div>`;
+      h += `<div class="checks">${c('confirmada', 'Consulta confirmada')}${c('dados', 'Dados registrados')}${c('local', 'Localização enviada')}</div>`;
+    }
+    if (S.fim41) h += `<div class="win41"><strong>Tudo em ${41 + S.extra} segundos</strong><span>da mensagem de áudio à localização enviada.</span></div>`;
+    if (S.check.dados) h += `<dl class="dados"><span class="tt">Dados registrados</span><dt>Paciente</dt><dd>${esc(PACIENTE.nome)}</dd><dt>WhatsApp</dt><dd>${esc(PACIENTE.tel)}</dd><dt>Motivo</dt><dd>Dor de dente (relatada no áudio)</dd><dt>Consulta</dt><dd>${esc(diaCurto(S.dia))} às ${esc(fmtH(S.escolha))} · ${esc(CLINICA.dentista)}</dd><dt>Origem</dt><dd>WhatsApp, 23h47, clínica fechada</dd></dl>`;
+    $('#agBody').innerHTML = h;
+  }
+
+  function renderNoite() {
+    const lista = S.agenda.filter(x => x.tipo === 'madrugada' || x.tipo === 'nova').sort((a, b) => a.pedido.localeCompare(b.pedido));
+    const n = lista.length;
+    $('#nNovas').textContent = n;
+    const c = $('#cNovas');
+    if (view.novasAntes !== null && n > view.novasAntes) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+    if (n <= 2) c.classList.remove('bump');
+    view.novasAntes = n;
+    $('#nSem').textContent = 0;
+    $('#nightList').innerHTML = lista.map(x => {
+      const pres = x.tipo === 'nova' && S.presenca ? `<span class="pres${S.presenca === 'remarcar' ? ' rem' : ''}">${S.presenca === 'confirmada' ? 'Presença confirmada' : 'Pediu para remarcar'}</span>` : '';
+      return `<li class="${x.tipo === 'nova' ? 'nova' : ''}"><span class="n">${esc(x.nome)} ${x.tipo === 'nova' ? '<span class="badge">NOVA</span>' : ''}</span><span class="c">${esc(diaCurto(x.data))} · ${esc(fmtH(x.inicio))}</span><span class="w">${esc(x.proc)} · pediu às ${esc(fmtH(x.pedido))}</span>${pres || '<span></span>'}</li>`;
+    }).join('');
+  }
+
+  function renderAgenda() {
+    const dias = diasAgenda();
+    $('#agTitle').textContent = `Agenda da ${CLINICA.dentista}`;
+    let h = '<div></div>' + dias.map(d => `<div class="ag-h${d === S.dia ? ' hl' : ''}"><b>${DS[dt(d).getDay()]} ${dt(d).getDate()}</b>${d === S.dia ? (ehAmanha(d) ? 'amanhã' : 'próximo dia') : ddmm(d)}</div>`).join('');
+    SLOTS.forEach((s, r) => { if (s.endsWith(':00')) h += `<div class="ag-t" style="grid-row:${r + 2};grid-column:1">${s}</div>`; });
+    const oferecendo = S.fase === 'oferta' ? S.oferta : [];
+    dias.forEach((d, c) => {
+      const col = c + 2, doDia = S.agenda.filter(x => x.data === d);
+      const coberto = new Set();
+      doDia.forEach(x => { for (let m = min(x.inicio); m < min(x.inicio) + x.dur; m += 30) coberto.add(hm(m)); });
+      SLOTS.forEach((s, r) => {
+        if (coberto.has(s)) return;
+        const of = d === S.dia && oferecendo.includes(s);
+        const scan = view.consultando && d === S.dia ? ' scan' : '';
+        h += `<button class="slot${of ? ' of' : ''}${scan}" type="button" style="grid-row:${r + 2};grid-column:${col}" data-d="${d}" data-s="${s}" aria-label="${diaCurto(d)} ${s} livre${of ? ', oferecido' : ''}. Clique para simular outra reserva">${of ? 'oferecido' : 'livre'}</button>`;
+      });
+      doDia.forEach(x => {
+        const r = SLOTS.indexOf(x.inicio); if (r < 0) return;
+        const span = Math.min(x.dur / 30, SLOTS.length - r);
+        const tag = x.tipo === 'recepcao' ? 'button' : 'div';
+        const extra = x.tipo === 'recepcao' ? ` type="button" data-lib="${x.id}" aria-label="Outra reserva às ${x.inicio}. Clique para liberar"` : '';
+        const nome = x.tipo === 'nova' ? x.nome + ' · nova' : x.nome;
+        h += `<${tag} class="bk ${x.tipo}" style="grid-row:${r + 2}/span ${span};grid-column:${col}"${extra}><b>${esc(nome)}</b>${span > 1 || x.tipo === 'pausa' ? `<span>${esc(x.proc || '')}</span>` : ''}</${tag}>`;
+      });
+    });
+    $('#agenda').innerHTML = h;
+  }
+
+  function renderLembrete() {
+    const st = $('#remState'), btn = $('#remBtn'), box = $('#remBox'), txt = $('#remTxt');
+    if (S.fase === 'marcado' && S.lembrete) {
+      box.hidden = false;
+      box.innerHTML = `<small>${S.lembrete.enviado ? 'Enviado na véspera, às 9h' : 'Programado para a véspera, às 9h'} · para ${esc(PACIENTE.nome)}</small>${esc(textoLembrete())}`;
+      txt.hidden = true;
+      st.textContent = S.lembrete.enviado ? (S.presenca === 'confirmada' ? 'Presença confirmada' : S.presenca === 'remarcar' ? 'Pediu para remarcar' : 'Enviado') : 'Programado';
+      st.className = 'state ' + (S.lembrete.enviado ? 'ok' : 'live');
+      btn.disabled = !!S.lembrete.enviado;
+      btn.textContent = S.lembrete.enviado ? 'Lembrete enviado' : 'Simular lembrete';
+      btn.classList.toggle('btn-orange', !S.lembrete.enviado);
+    } else {
+      box.hidden = true; txt.hidden = false; st.textContent = 'Sem consulta nova'; st.className = 'state';
+      btn.disabled = true; btn.textContent = 'Simular lembrete'; btn.classList.remove('btn-orange');
+    }
+  }
+
+  let ultimoLog = -1;
+  function render() {
+    renderChat(); renderAgente(); renderNoite(); renderAgenda(); renderLembrete();
+    $('#painelSub').textContent = `${CLINICA.dentista} · ${CLINICA.nome}`;
+    if (ultimoLog >= 0 && S.log.length > ultimoLog && view.aba === 'paciente') view.novidade = true;
+    ultimoLog = S.log.length;
+    const t = $('#tabCli'); const dot = t.querySelector('.dot');
+    if (view.novidade && !dot) t.insertAdjacentHTML('beforeend', '<span class="dot" aria-label="Novidades"></span>');
+    if (!view.novidade && dot) dot.remove();
+  }
+
+  function irPara(aba) {
+    view.aba = aba; if (aba === 'clinica') view.novidade = false;
+    $('#stage').dataset.tab = aba;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === aba)));
+    render();
+  }
+
+  /* ---------- Eventos ---------- */
+  $('#go').addEventListener('click', iniciar);
+  $('#reset').addEventListener('click', reiniciar);
+  $('#remBtn').addEventListener('click', simularLembrete);
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => irPara(t.dataset.tab)));
+  $('#msgs').addEventListener('click', e => {
+    if (e.target.closest('[data-play]')) { tocar(); return; }
+    const b = e.target.closest('button[data-msg]'); if (b && !b.disabled) escolher(b.dataset.msg, b.dataset.v);
+  });
+  $('#agenda').addEventListener('click', e => {
+    const lib = e.target.closest('[data-lib]'); if (lib) { liberar(lib.dataset.lib); return; }
+    const s = e.target.closest('button.slot'); if (s) reservaOutra(s.dataset.d, s.dataset.s);
+  });
+  // Outra aba aberta = outra pessoa usando a mesma agenda.
+  addEventListener('storage', e => { if (e.key !== KEY) return; const n = ler(); if (n) { S.agenda = n.agenda; render(); } });
+
+  /* ---------- Retomar depois de atualizar a página ---------- */
+  render();
+  if (S.fase === 'atendendo') executar(PROC, 'proc', true);
+  else if (S.fase === 'marcando') executar(BOOK, 'book', true);
+  else if (S.fase === 'reoferta') { oferecer(24 + X(), true); salvar(); render(); }
+})();
+</script>
+
+</html>

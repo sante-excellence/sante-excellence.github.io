@@ -1,0 +1,39 @@
+# Mantém o banco Supabase da agenda ativo.
+# O plano gratuito pausa o projeto após ~7 dias sem acesso; esta rotina
+# faz uma consulta leve 3x por semana. A chave usada é a mesma chave
+# pública (publishable) que o site já usa.
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: "0 12 * * 1,3,5" # seg, qua e sex às 09:00 de Fortaleza
+  workflow_dispatch:
+
+permissions:
+  actions: write # para reativar esta rotina e evitar o desligamento de 60 dias do GitHub
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o Supabase
+        env:
+          SUPABASE_URL: https://mqjjlnpjldptrqmlbefg.supabase.co
+          SUPABASE_KEY: sb_publishable_4rv3YxI9SBYtOvNmZY3knw_ftFZijWV
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o resp.txt -w '%{http_code}' --max-time 30 \
+              "$SUPABASE_URL/rest/v1/servicos?select=id&limit=1" \
+              -H "apikey: $SUPABASE_KEY")
+            echo "Tentativa $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          cat resp.txt
+          echo "::error::Supabase não respondeu. O projeto pode estar pausado: reative em supabase.com/dashboard."
+          exit 1
+
+      - name: Manter a rotina ligada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"

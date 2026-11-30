@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Santé Excellence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --bg:#F6F3EE; --bg2:#EEE5D8; --card:#FFFDF9; --ink:#3A2418; --soft:#6B5040;
+    --line:#DCCBB4; --gold:#C9A466; --goldd:#8E6A33; --wa:#1F7A4D;
+    --ok:#1F7A4D; --okbg:#E3F1E8; --done:#4A5A7A; --donebg:#E6EAF2; --no:#9A3B2E; --nobg:#F6E3DF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--goldd)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  .hidden{display:none !important}
+
+  /* topo */
+  header{background:var(--ink);color:#F6F3EE}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+  header h1{font-size:20px}
+  header h1 small{display:block;font:500 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  header .who{display:flex;align-items:center;gap:10px;font-size:13px;color:#E8DCCB}
+  header .who span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* abas */
+  nav.tabs{background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+  nav.tabs button{background:none;border:0;padding:14px 14px 12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap}
+  nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--gold)}
+  .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--goldd);color:#fff;font-size:11px;line-height:20px;text-align:center}
+
+  main{padding:20px 0 60px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+  .bar h2{font-size:22px;margin-right:auto}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
+  .btn:hover{border-color:var(--goldd)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+  .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+  .btn.ghost{background:transparent;border-color:rgba(246,243,238,.35);color:#F6F3EE}
+  .btn:disabled{opacity:.5;cursor:default}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:none;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--soft)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  .daynav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .daynav .label{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;min-width:0;flex:1}
+  .daynav input[type=date]{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--card)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .appt{display:grid;grid-template-columns:76px 1fr;gap:4px 14px}
+  .appt .time{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;line-height:1.2}
+  .appt .time small{display:block;font:500 12px Montserrat,sans-serif;color:var(--soft)}
+  .appt .who{font-weight:600;font-size:16px}
+  .meta{color:var(--soft);font-size:13px}
+  .obs{margin-top:6px;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .appt .actions,.appt .body{grid-column:2}
+  .daytitle{font:600 12px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldd);margin:20px 0 8px}
+  .daytitle:first-child{margin-top:0}
+
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:middle}
+  .b-confirmado{background:var(--okbg);color:var(--ok)}
+  .b-concluido{background:var(--donebg);color:var(--done)}
+  .b-cancelado{background:var(--nobg);color:var(--no)}
+  .b-novo{background:#F6EBD6;color:var(--goldd)}
+  .b-atendido{background:var(--okbg);color:var(--ok)}
+  .b-arquivado{background:var(--bg2);color:var(--soft)}
+  .is-cancelado{opacity:.62}
+
+  .empty{text-align:center;color:var(--soft);padding:40px 16px;border:1px dashed var(--line);border-radius:16px}
+  .msg{padding:10px 14px;border-radius:12px;margin-bottom:12px;font-size:14px}
+  .msg.err{background:var(--nobg);color:var(--no)}
+  .msg.ok{background:var(--okbg);color:var(--ok)}
+
+  /* formulários */
+  form.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  form.grid .full{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+  input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=time],select,textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  textarea{min-height:70px;resize:vertical}
+  details.box{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:16px}
+  details.box>summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
+  details.box>summary::-webkit-details-marker{display:none}
+  details.box>summary::before{content:"+ ";color:var(--goldd)}
+  details.box[open]>summary::before{content:"– "}
+  details.box .in{padding:0 16px 16px}
+  details.inline>summary{cursor:pointer;color:var(--goldd);font-size:13px;font-weight:600;margin-top:8px}
+
+  /* login */
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .login .card{width:100%;max-width:380px;padding:28px}
+  .login h1{font-size:26px;margin-bottom:4px}
+  .login p{color:var(--soft);margin:0 0 20px;font-size:14px}
+  .login .stack{display:grid;gap:12px}
+
+  .hours td,.hours th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+  .hours input[type=time]{padding:6px 8px;min-width:96px}
+  .hours{width:100%;border-collapse:collapse}
+  .scrollx{overflow-x:auto}
+
+  @media (max-width:560px){
+    form.grid{grid-template-columns:1fr}
+    .appt{grid-template-columns:62px 1fr;gap:4px 10px}
+    .appt .time{font-size:18px}
+    header .who span{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Login ===== -->
+<section id="vLogin" class="login hidden">
+  <div class="card">
+    <h1>Santé Excellence</h1>
+    <p>Painel da clínica. Entre com o e-mail e a senha de administradora.</p>
+    <div id="loginMsg"></div>
+    <form id="fLogin" class="stack">
+      <div><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+      <div><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" type="submit">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Sem acesso ===== -->
+<section id="vDenied" class="login hidden">
+  <div class="card">
+    <h1>Sem acesso</h1>
+    <p>Este e-mail entrou, mas não está na lista de administradoras da clínica.</p>
+    <button class="btn" data-logout>Sair</button>
+  </div>
+</section>
+
+<!-- ===== Painel ===== -->
+<div id="vApp" class="hidden">
+  <header>
+    <div class="wrap">
+      <h1><small>Painel</small>Santé Excellence</h1>
+      <div class="who"><span id="whoEmail"></span><button class="btn sm ghost" data-logout>Sair</button></div>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Seções">
+    <div class="wrap" role="tablist">
+      <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+      <button role="tab" data-tab="pedidos" aria-selected="false">Pedidos da Lis <span id="cPedidos" class="count hidden"></span></button>
+      <button role="tab" data-tab="bloqueios" aria-selected="false">Bloqueios</button>
+      <button role="tab" data-tab="horarios" aria-selected="false">Horários</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div id="appMsg"></div>
+
+    <!-- Agenda -->
+    <section id="tAgenda">
+      <div class="bar">
+        <h2>Agenda</h2>
+        <div class="seg" role="group" aria-label="Modo">
+          <button data-mode="dia" aria-pressed="true">Dia</button>
+          <button data-mode="proximos" aria-pressed="false">Próximos 30 dias</button>
+        </div>
+      </div>
+
+      <details class="box" id="boxNovo">
+        <summary>Marcar horário manualmente</summary>
+        <div class="in">
+          <form id="fNovo" class="grid">
+            <div class="full"><label for="nServ">Procedimento</label><select id="nServ" required></select></div>
+            <div><label for="nData">Data</label><input id="nData" type="date" required></div>
+            <div><label for="nHora">Horário</label><input id="nHora" type="time" step="300" required></div>
+            <div><label for="nNome">Nome</label><input id="nNome" type="text" minlength="2" maxlength="120" required></div>
+            <div><label for="nTel">WhatsApp</label><input id="nTel" type="tel" placeholder="(85) 9 0000-0000" required></div>
+            <div class="full"><label for="nObs">Observação (opcional)</label><textarea id="nObs" maxlength="500"></textarea></div>
+            <div class="full"><button class="btn primary" type="submit">Salvar horário</button></div>
+          </form>
+        </div>
+      </details>
+
+      <div id="dayNav" class="daynav">
+        <button class="btn sm" id="dPrev" aria-label="Dia anterior">‹</button>
+        <button class="btn sm" id="dToday">Hoje</button>
+        <button class="btn sm" id="dNext" aria-label="Próximo dia">›</button>
+        <div class="label" id="dLabel"></div>
+        <input type="date" id="dPick" aria-label="Escolher data">
+      </div>
+      <div id="agendaList"></div>
+    </section>
+
+    <!-- Pedidos -->
+    <section id="tPedidos" class="hidden">
+      <div class="bar">
+        <h2>Pedidos da Lis</h2>
+        <div class="seg" role="group" aria-label="Filtro">
+          <button data-pf="novo" aria-pressed="true">Novos</button>
+          <button data-pf="atendido" aria-pressed="false">Atendidos</button>
+          <button data-pf="arquivado" aria-pressed="false">Arquivados</button>
+        </div>
+      </div>
+      <div id="pedidosList"></div>
+    </section>
+
+    <!-- Bloqueios -->
+    <section id="tBloqueios" class="hidden">
+      <div class="bar"><h2>Bloqueios</h2></div>
+      <p class="meta" style="margin-top:-8px">Horários bloqueados não aparecem para agendamento no site. Use para folgas, congressos ou compromissos.</p>
+      <details class="box" open>
+        <summary>Bloquear um horário</summary>
+        <div class="in">
+          <form id="fBloq" class="grid">
+            <div class="full"><label for="bData">Data</label><input id="bData" type="date" required></div>
+            <div><label for="bIni">Das</label><input id="bIni" type="time" step="300" required></div>
+            <div><label for="bFim">Até</label><input id="bFim" type="time" step="300" required></div>
+            <div class="full"><label for="bMot">Motivo (opcional)</label><input id="bMot" type="text" maxlength="120"></div>
+            <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" type="submit">Bloquear</button>
+              <button class="btn" type="button" id="bDiaTodo">Dia inteiro</button>
+            </div>
+          </form>
+        </div>
+      </details>
+      <div id="bloqList"></div>
+    </section>
+
+    <!-- Horários -->
+    <section id="tHorarios" class="hidden">
+      <div class="bar"><h2>Horários de atendimento</h2></div>
+      <p class="meta" style="margin-top:-8px">É por aqui que o site sabe quais horários oferecer. O intervalo é opcional.</p>
+      <div class="card scrollx">
+        <table class="hours">
+          <thead><tr><th>Dia</th><th>Aberto</th><th>Início</th><th>Fim</th><th>Intervalo de</th><th>até</th></tr></thead>
+          <tbody id="hoursBody"></tbody>
+        </table>
+        <div class="actions"><button class="btn primary" id="hSave">Salvar horários</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://mqjjlnpjldptrqmlbefg.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_4rv3YxI9SBYtOvNmZY3knw_ftFZijWV';
+  const TZ = 'America/Fortaleza';
+  const WHATS = '5585992032525';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const STATUS_TXT = {confirmado:'Confirmado', concluido:'Concluído', cancelado:'Cancelado', novo:'Novo', atendido:'Atendido', arquivado:'Arquivado'};
+
+  // ----- datas (fuso de Fortaleza, sem horário de verão: UTC-3) -----
+  const hojeISO = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(new Date());
+  const addDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+  const dataLonga = iso => {
+    const d = new Date(iso + 'T12:00:00Z');
+    const t = new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(d);
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const dataCurta = iso => new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', weekday:'short', day:'2-digit', month:'2-digit'}).format(new Date(iso + 'T12:00:00Z'));
+  const quando = ts => new Intl.DateTimeFormat('pt-BR', {timeZone: TZ, day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(ts));
+  const hhmm = t => (t || '').slice(0,5);
+  const soDigitos = t => String(t || '').replace(/\D/g, '');
+  const waLink = (tel, texto) => {
+    let d = soDigitos(tel); if (!d) return null;
+    if (d.length <= 11) d = '55' + d;
+    return 'https://wa.me/' + d + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  };
+
+  function aviso(el, texto, tipo = 'err') {
+    const box = typeof el === 'string' ? $(el) : el;
+    box.innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : '';
+    if (texto && tipo === 'ok') setTimeout(() => { if (box.textContent.includes(texto)) box.innerHTML = ''; }, 4000);
+  }
+  function erroAmigavel(e) {
+    const m = (e && (e.message || e.details)) || String(e);
+    if (/sem_conflito|exclusion/i.test(m)) return 'Já existe um horário marcado nesse intervalo.';
+    if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+    if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com o banco. Confira a internet ou se o projeto do Supabase está ativo.';
+    if (/fim_maior|agendamentos_check|bloqueios.*check/i.test(m)) return 'O horário final precisa ser depois do inicial.';
+    return m;
+  }
+
+  // ----- estado -----
+  const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', tab: 'agenda' };
+
+  // ----- telas -----
+  function mostrar(v) { ['vLogin','vDenied','vApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== v)); }
+
+  async function iniciar(session) {
+    if (!session) { mostrar('vLogin'); return; }
+    const { data: ok, error } = await sb.rpc('is_admin');
+    if (error) { mostrar('vLogin'); aviso('#loginMsg', erroAmigavel(error)); return; }
+    if (!ok) { mostrar('vDenied'); return; }
+    $('#whoEmail').textContent = session.user.email;
+    mostrar('vApp');
+    await carregarServicos();
+    abrirTab(st.tab);
+    contarPedidos();
+  }
+
+  $('#fLogin').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; aviso('#loginMsg', '');
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('#lEmail').value.trim(), password: $('#lPass').value });
+    btn.disabled = false;
+    if (error) { aviso('#loginMsg', erroAmigavel(error)); return; }
+    $('#lPass').value = '';
+    iniciar(data.session);
+  });
+  $$('[data-logout]').forEach(b => b.addEventListener('click', async () => { await sb.auth.signOut(); mostrar('vLogin'); }));
+
+  // ----- abas -----
+  function abrirTab(t) {
+    st.tab = t;
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+    ['agenda','pedidos','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
+    aviso('#appMsg', '');
+    ({ agenda: carregarAgenda, pedidos: carregarPedidos, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
+  }
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.tab)));
+
+  // ----- serviços -----
+  async function carregarServicos() {
+    const { data, error } = await sb.from('servicos').select('id,nome,duracao_min,ativo,categoria,ordem').order('categoria', {nullsFirst:false}).order('ordem');
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    st.servicos = data;
+    const ativos = data.filter(s => s.ativo);
+    const grupos = {};
+    ativos.forEach(s => (grupos[s.categoria || 'Outros'] ||= []).push(s));
+    $('#nServ').innerHTML = '<option value="">Escolha…</option>' + Object.entries(grupos).map(([g, l]) =>
+      `<optgroup label="${esc(g)}">${l.map(s => `<option value="${s.id}">${esc(s.nome)} · ${s.duracao_min} min</option>`).join('')}</optgroup>`).join('');
+  }
+  const servicoNome = id => (st.servicos.find(s => s.id === id) || {}).nome || 'Procedimento';
+
+  // ----- agenda -----
+  $$('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    st.modo = b.dataset.mode;
+    $$('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#dayNav').classList.toggle('hidden', st.modo !== 'dia');
+    carregarAgenda();
+  }));
+  $('#dPrev').onclick = () => { st.dia = addDias(st.dia, -1); carregarAgenda(); };
+  $('#dNext').onclick = () => { st.dia = addDias(st.dia, 1); carregarAgenda(); };
+  $('#dToday').onclick = () => { st.dia = hojeISO(); carregarAgenda(); };
+  $('#dPick').onchange = e => { if (e.target.value) { st.dia = e.target.value; carregarAgenda(); } };
+
+  async function carregarAgenda() {
+    const list = $('#agendaList');
+    list.innerHTML = '<p class="meta">Carregando…</p>';
+    let q = sb.from('agendamentos').select('*').order('data').order('inicio');
+    if (st.modo === 'dia') {
+      $('#dLabel').textContent = (st.dia === hojeISO() ? 'Hoje · ' : '') + dataLonga(st.dia);
+      $('#dPick').value = st.dia;
+      q = q.eq('data', st.dia);
+    } else {
+      const h = hojeISO();
+      q = q.gte('data', h).lte('data', addDias(h, 30)).neq('status', 'cancelado');
+    }
+    const { data, error } = await q;
+    if (error) { list.innerHTML = ''; aviso('#appMsg', erroAmigavel(error)); return; }
+    if (!data.length) {
+      list.innerHTML = `<div class="empty">${st.modo === 'dia' ? 'Nenhum horário marcado neste dia.' : 'Nenhum horário marcado nos próximos 30 dias.'}</div>`;
+      return;
+    }
+    let html = '', diaAtual = null;
+    for (const a of data) {
+      if (st.modo === 'proximos' && a.data !== diaAtual) { diaAtual = a.data; html += `<div class="daytitle">${esc(dataLonga(a.data))}</div>`; }
+      html += cardAgendamento(a);
+    }
+    const ativos = data.filter(a => a.status !== 'cancelado').length;
+    list.innerHTML = (st.modo === 'dia' ? `<p class="meta" style="margin:-6px 0 12px">${ativos} horário${ativos === 1 ? '' : 's'} ativo${ativos === 1 ? '' : 's'}</p>` : '') + html;
+  }
+
+  function cardAgendamento(a) {
+    const wa = waLink(a.telefone, `Olá, ${a.nome.split(' ')[0]}! Aqui é da Santé Excellence, sobre seu horário de ${dataCurta(a.data)} às ${hhmm(a.inicio)}.`);
+    const bts = [];
+    if (a.status === 'confirmado') {
+      bts.push(`<button class="btn sm" data-st="concluido" data-id="${a.id}">Concluir</button>`);
+      bts.push(`<button class="btn sm" data-st="cancelado" data-id="${a.id}">Cancelar</button>`);
+    } else {
+      bts.push(`<button class="btn sm" data-st="confirmado" data-id="${a.id}">Voltar para confirmado</button>`);
+    }
+    if (wa) bts.unshift(`<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`);
+    return `<article class="card appt is-${a.status}">
+      <div class="time">${hhmm(a.inicio)}<small>até ${hhmm(a.fim)}</small></div>
+      <div class="body">
+        <div class="who">${esc(a.nome)} <span class="badge b-${a.status}">${STATUS_TXT[a.status] || esc(a.status)}</span></div>
+        <div class="meta">${esc(servicoNome(a.servico_id))} · ${esc(a.telefone)}</div>
+        ${a.observacao ? `<div class="obs">${esc(a.observacao)}</div>` : ''}
+        <div class="meta" style="margin-top:4px;font-size:12px">Marcado em ${esc(quando(a.criado_em))}</div>
+      </div>
+      <div class="actions">${bts.join('')}</div>
+    </article>`;
+  }
+
+  $('#agendaList').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-st]'); if (!b) return;
+    const novo = b.dataset.st;
+    if (novo === 'cancelado' && !confirm('Cancelar este horário? Ele volta a ficar livre no site.')) return;
+    b.disabled = true;
+    const { error } = await sb.from('agendamentos').update({ status: novo }).eq('id', b.dataset.id);
+    if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+    aviso('#appMsg', novo === 'cancelado' ? 'Horário cancelado.' : novo === 'concluido' ? 'Atendimento concluído.' : 'Horário confirmado.', 'ok');
+    carregarAgenda();
+  });
+
+  $('#nData').value = hojeISO();
+  $('#fNovo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const serv = st.servicos.find(s => s.id === Number($('#nServ').value));
+    if (!serv) return;
+    const [h, m] = $('#nHora').value.split(':').map(Number);
+    const fimMin = h * 60 + m + serv.duracao_min;
+    if (fimMin >= 24 * 60) { aviso('#appMsg', 'Esse procedimento passaria da meia-noite.'); return; }
+    const fim = String(Math.floor(fimMin / 60)).padStart(2, '0') + ':' + String(fimMin % 60).padStart(2, '0');
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.from('agendamentos').insert({
+      servico_id: serv.id, data: $('#nData').value, inicio: $('#nHora').value, fim,
+      nome: $('#nNome').value.trim(), telefone: $('#nTel').value.trim(),
+      observacao: $('#nObs').value.trim() || 'Marcado pelo painel', status: 'confirmado'
+    });
+    btn.disabled = false;
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    aviso('#appMsg', 'Horário salvo.', 'ok');
+    st.dia = $('#nData').value; st.modo = 'dia';
+    $$('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === 'dia'));
+    $('#dayNav').classList.remove('hidden');
+    ['#nNome','#nTel','#nObs','#nHora'].forEach(s => $(s).value = '');
+    $('#boxNovo').open = false;
+    carregarAgenda();
+  });
+
+  // ----- pedidos -----
+  $$('[data-pf]').forEach(b => b.addEventListener('click', () => {
+    st.pf = b.dataset.pf;
+    $$('[data-pf]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    carregarPedidos();
+  }));
+
+  async function contarPedidos() {
+    const { count } = await sb.from('pedidos').select('id', { count: 'exact', head: true }).eq('status', 'novo');
+    const c = $('#cPedidos');
+    c.textContent = count || ''; c.classList.toggle('hidden', !count);
+  }
+
+  async function carregarPedidos() {
+    const list = $('#pedidosList');
+    list.innerHTML = '<p class="meta">Carregando…</p>';
+    const { data, error } = await sb.from('pedidos').select('id,criado_em,nome,telefone,tipo,resumo,status,enviado_whatsapp,nota_clinica').eq('status', st.pf).order('criado_em', { ascending: false }).limit(100);
+    if (error) { list.innerHTML = ''; aviso('#appMsg', erroAmigavel(error)); return; }
+    if (!data.length) { list.innerHTML = `<div class="empty">Nenhum pedido ${st.pf === 'novo' ? 'novo' : st.pf === 'atendido' ? 'atendido' : 'arquivado'}.</div>`; return; }
+    list.innerHTML = data.map(p => {
+      const wa = waLink(p.telefone, `Olá, ${(p.nome || '').split(' ')[0]}! Aqui é da Santé Excellence. Recebemos seu pedido pelo site.`);
+      const bts = [];
+      if (wa) bts.push(`<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`);
+      if (p.status !== 'atendido') bts.push(`<button class="btn sm" data-ps="atendido" data-id="${p.id}">Marcar atendido</button>`);
+      if (p.status !== 'arquivado') bts.push(`<button class="btn sm" data-ps="arquivado" data-id="${p.id}">Arquivar</button>`);
+      if (p.status !== 'novo') bts.push(`<button class="btn sm" data-ps="novo" data-id="${p.id}">Voltar para novos</button>`);
+      return `<article class="card">
+        <div class="who" style="font-weight:600;font-size:16px">${esc(p.nome || 'Sem nome')} <span class="badge b-${p.status}">${STATUS_TXT[p.status]}</span></div>
+        <div class="meta">${esc(p.tipo || 'Pedido')} · ${esc(p.telefone || 'sem telefone')} · ${esc(quando(p.criado_em))}${p.enviado_whatsapp ? '' : ' · <strong>não chegou a ser enviado no WhatsApp</strong>'}</div>
+        ${p.resumo ? `<div class="obs">${esc(p.resumo.replace(/\*/g, ''))}</div>` : ''}
+        <details class="inline"${p.nota_clinica ? ' open' : ''}><summary>Nota da clínica</summary>
+          <textarea data-nota="${p.id}" maxlength="1000" placeholder="Anotação interna, a paciente não vê">${esc(p.nota_clinica || '')}</textarea>
+          <div class="actions"><button class="btn sm" data-savenota="${p.id}">Salvar nota</button></div>
+        </details>
+        <div class="actions">${bts.join('')}</div>
+      </article>`;
+    }).join('');
+  }
+
+  $('#pedidosList').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ps) {
+      b.disabled = true;
+      const { error } = await sb.from('pedidos').update({ status: b.dataset.ps, atualizado_em: new Date().toISOString() }).eq('id', b.dataset.id);
+      if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+      carregarPedidos(); contarPedidos();
+    } else if (b.dataset.savenota) {
+      const id = b.dataset.savenota;
+      b.disabled = true;
+      const { error } = await sb.from('pedidos').update({ nota_clinica: document.querySelector(`[data-nota="${id}"]`).value.trim() || null }).eq('id', id);
+      b.disabled = false;
+      aviso('#appMsg', error ? erroAmigavel(error) : 'Nota salva.', error ? 'err' : 'ok');
+    }
+  });
+
+  // ----- bloqueios -----
+  $('#bData').value = hojeISO();
+  $('#bDiaTodo').onclick = () => { $('#bIni').value = '00:00'; $('#bFim').value = '23:55'; };
+  async function carregarBloqueios() {
+    const list = $('#bloqList');
+    const { data, error } = await sb.from('bloqueios').select('*').gte('data', hojeISO()).order('data').order('inicio');
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    list.innerHTML = data.length ? data.map(b => `<article class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap">
+        <div><div style="font-weight:600">${esc(dataLonga(b.data))}</div>
+        <div class="meta">${hhmm(b.inicio) === '00:00' && hhmm(b.fim) >= '23:55' ? 'Dia inteiro' : `${hhmm(b.inicio)} às ${hhmm(b.fim)}`}${b.motivo ? ' · ' + esc(b.motivo) : ''}</div></div>
+        <button class="btn sm" data-delbloq="${b.id}">Remover</button></article>`).join('')
+      : '<div class="empty">Nenhum bloqueio daqui para frente.</div>';
+  }
+  $('#fBloq').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('#bFim').value <= $('#bIni').value) { aviso('#appMsg', 'O horário final precisa ser depois do inicial.'); return; }
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.from('bloqueios').insert({ data: $('#bData').value, inicio: $('#bIni').value, fim: $('#bFim').value, motivo: $('#bMot').value.trim() || null });
+    btn.disabled = false;
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    aviso('#appMsg', 'Horário bloqueado.', 'ok');
+    $('#bMot').value = '';
+    carregarBloqueios();
+  });
+  $('#bloqList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-delbloq]'); if (!b) return;
+    if (!confirm('Remover este bloqueio? O horário volta a aparecer no site.')) return;
+    const { error } = await sb.from('bloqueios').delete().eq('id', b.dataset.delbloq);
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    carregarBloqueios();
+  });
+
+  // ----- horários -----
+  async function carregarHorarios() {
+    const { data, error } = await sb.from('horarios_funcionamento').select('*').order('dia_semana');
+    if (error) { aviso('#appMsg', erroAmigavel(error)); return; }
+    const ordem = [1,2,3,4,5,6,0];
+    $('#hoursBody').innerHTML = ordem.map(d => data.find(h => h.dia_semana === d) || { dia_semana: d, aberto: false, inicio: '09:00', fim: '18:00' }).map(h => `
+      <tr data-dia="${h.dia_semana}">
+        <td><strong>${DIAS[h.dia_semana]}</strong></td>
+        <td><input type="checkbox" data-f="aberto" ${h.aberto ? 'checked' : ''} aria-label="Aberto na ${DIAS[h.dia_semana]}"></td>
+        <td><input type="time" step="300" data-f="inicio" value="${hhmm(h.inicio)}"></td>
+        <td><input type="time" step="300" data-f="fim" value="${hhmm(h.fim)}"></td>
+        <td><input type="time" step="300" data-f="pausa_inicio" value="${hhmm(h.pausa_inicio)}"></td>
+        <td><input type="time" step="300" data-f="pausa_fim" value="${hhmm(h.pausa_fim)}"></td>
+      </tr>`).join('');
+  }
+  $('#hSave').onclick = async () => {
+    const linhas = $$('#hoursBody tr').map(tr => {
+      const v = f => tr.querySelector(`[data-f="${f}"]`);
+      return { dia_semana: Number(tr.dataset.dia), aberto: v('aberto').checked, inicio: v('inicio').value, fim: v('fim').value,
+               pausa_inicio: v('pausa_inicio').value || null, pausa_fim: v('pausa_fim').value || null };
+    });
+    for (const l of linhas) {
+      if (!l.inicio || !l.fim || l.fim <= l.inicio) { aviso('#appMsg', `${DIAS[l.dia_semana]}: o fim precisa ser depois do início.`); return; }
+      if (!!l.pausa_inicio !== !!l.pausa_fim) { aviso('#appMsg', `${DIAS[l.dia_semana]}: preencha os dois horários do intervalo, ou nenhum.`); return; }
+      if (l.pausa_inicio && (l.pausa_fim <= l.pausa_inicio || l.pausa_inicio < l.inicio || l.pausa_fim > l.fim)) { aviso('#appMsg', `${DIAS[l.dia_semana]}: o intervalo precisa ficar dentro do horário de atendimento.`); return; }
+    }
+    const btn = $('#hSave'); btn.disabled = true;
+    const { error } = await sb.from('horarios_funcionamento').upsert(linhas, { onConflict: 'dia_semana' });
+    btn.disabled = false;
+    aviso('#appMsg', error ? erroAmigavel(error) : 'Horários salvos.', error ? 'err' : 'ok');
+  };
+
+  // ----- início -----
+  sb.auth.getSession().then(({ data }) => iniciar(data.session));
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') mostrar('vLogin'); });
+})();
+</script>
+</body>
+</html>

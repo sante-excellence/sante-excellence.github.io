@@ -64,6 +64,8 @@
   .appt .time small{display:block;font:500 12px Montserrat,sans-serif;color:var(--soft)}
   .appt .who{font-weight:600;font-size:16px}
   .meta{color:var(--soft);font-size:13px}
+  .origem{margin-top:6px;font-size:12.5px;color:var(--goldd);word-break:break-word}
+  .origem strong{color:var(--ink);font-weight:600}
   .obs{margin-top:6px;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
   .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .appt .actions,.appt .body{grid-column:2}
@@ -387,6 +389,12 @@
     list.innerHTML = (st.modo === 'dia' ? `<p class="meta" style="margin:-6px 0 12px">${ativos} horário${ativos === 1 ? '' : 's'} ativo${ativos === 1 ? '' : 's'}</p>` : '') + html;
   }
 
+  function origemTxt(m) {
+    if (!m || m === 'site') return 'Marcado <strong>pelo site</strong>, pela própria pessoa com a Lis';
+    if (m === 'painel') return 'Marcado <strong>pela clínica</strong> no painel';
+    return `Marcado <strong>pela clínica</strong> no painel, por ${esc(m)}`;
+  }
+
   function cardAgendamento(a) {
     const wa = waLink(a.telefone, `Olá, ${a.nome.split(' ')[0]}! Aqui é da Santé Excellence, sobre seu horário de ${dataCurta(a.data)} às ${hhmm(a.inicio)}.`);
     const bts = [];
@@ -403,7 +411,7 @@
         <div class="who">${esc(a.nome)} <span class="badge b-${a.status}">${STATUS_TXT[a.status] || esc(a.status)}</span></div>
         <div class="meta">${esc(servicoNome(a.servico_id))} · ${esc(a.telefone)}</div>
         ${a.observacao ? `<div class="obs">${esc(a.observacao)}</div>` : ''}
-        <div class="meta" style="margin-top:4px;font-size:12px">Marcado em ${esc(quando(a.criado_em))}</div>
+        <div class="origem">${origemTxt(a.marcado_por)} · ${esc(quando(a.criado_em))}</div>
       </div>
       <div class="actions">${bts.join('')}</div>
     </article>`;

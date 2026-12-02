@@ -128,12 +128,13 @@
 <section id="vLogin" class="login hidden">
   <div class="card">
     <h1>Santé Excellence</h1>
-    <p>Painel da clínica. Entre com o e-mail e a senha de administradora.</p>
+    <p id="lIntro">Painel da clínica. Digite a palavra-chave da clínica para entrar.</p>
     <div id="loginMsg"></div>
     <form id="fLogin" class="stack">
-      <div><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
-      <div><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+      <div id="lEmailBox" class="hidden"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username"></div>
+      <div><label for="lPass" id="lPassLbl">Palavra-chave</label><input id="lPass" type="password" autocomplete="current-password" required></div>
       <button class="btn primary" type="submit">Entrar</button>
+      <button class="btn sm ghost" type="button" id="lModo">Entrar com e-mail e senha</button>
     </form>
   </div>
 </section>
@@ -259,6 +260,8 @@
   const TZ = 'America/Fortaleza';
   const WHATS = '5585992032525';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Conta usada pela entrada com palavra-chave (a palavra-chave é a senha dessa conta no Supabase).
+  const CONTA_CHAVE = 'clinica@sante-excellence.invalid';
 
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -309,19 +312,33 @@
     const { data: ok, error } = await sb.rpc('is_admin');
     if (error) { mostrar('vLogin'); aviso('#loginMsg', erroAmigavel(error)); return; }
     if (!ok) { mostrar('vDenied'); return; }
-    $('#whoEmail').textContent = session.user.email;
+    $('#whoEmail').textContent = session.user.email === CONTA_CHAVE ? 'Entrou com a palavra-chave' : session.user.email;
     mostrar('vApp');
     await carregarServicos();
     abrirTab(st.tab);
     contarPedidos();
   }
 
+  // Entrada por palavra-chave: é a senha de uma conta fixa da clínica (CONTA_CHAVE), cadastrada no Supabase.
+  let comEmail = false;
+  $('#lModo').addEventListener('click', () => {
+    comEmail = !comEmail;
+    $('#lEmailBox').classList.toggle('hidden', !comEmail);
+    $('#lEmail').required = comEmail;
+    $('#lPassLbl').textContent = comEmail ? 'Senha' : 'Palavra-chave';
+    $('#lIntro').textContent = comEmail ? 'Painel da clínica. Entre com o e-mail e a senha de administradora.' : 'Painel da clínica. Digite a palavra-chave da clínica para entrar.';
+    $('#lModo').textContent = comEmail ? 'Entrar com a palavra-chave' : 'Entrar com e-mail e senha';
+    aviso('#loginMsg', '');
+    (comEmail ? $('#lEmail') : $('#lPass')).focus();
+  });
+
   $('#fLogin').addEventListener('submit', async e => {
     e.preventDefault();
     const btn = e.submitter; btn.disabled = true; aviso('#loginMsg', '');
-    const { data, error } = await sb.auth.signInWithPassword({ email: $('#lEmail').value.trim(), password: $('#lPass').value });
+    const email = comEmail ? $('#lEmail').value.trim() : CONTA_CHAVE;
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: $('#lPass').value });
     btn.disabled = false;
-    if (error) { aviso('#loginMsg', erroAmigavel(error)); return; }
+    if (error) { aviso('#loginMsg', !comEmail && /Invalid login credentials/i.test(error.message || '') ? 'Palavra-chave incorreta.' : erroAmigavel(error)); return; }
     $('#lPass').value = '';
     iniciar(data.session);
   });
@@ -392,6 +409,7 @@
   function origemTxt(m) {
     if (!m || m === 'site') return 'Marcado <strong>pelo site</strong>, pela própria pessoa com a Lis';
     if (m === 'painel') return 'Marcado <strong>pela clínica</strong> no painel';
+    if (m === CONTA_CHAVE) return 'Marcado <strong>pela clínica</strong> no painel, com a palavra-chave';
     return `Marcado <strong>pela clínica</strong> no painel, por ${esc(m)}`;
   }
 

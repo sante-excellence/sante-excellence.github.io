@@ -139,6 +139,20 @@
   </div>
 </section>
 
+<!-- ===== Criar palavra-chave (link de uso único) ===== -->
+<section id="vChave" class="login hidden">
+  <div class="card">
+    <h1>Santé Excellence</h1>
+    <p>Crie a palavra-chave para entrar no painel da clínica.</p>
+    <div id="vChaveMsg"></div>
+    <form id="fChaveLink" class="stack">
+      <div><label for="clNova">Palavra-chave (mínimo 8 letras)</label><input id="clNova" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div><label for="clConf">Repita a palavra-chave</label><input id="clConf" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn primary" type="submit">Salvar e entrar</button>
+    </form>
+  </div>
+</section>
+
 <!-- ===== Sem acesso ===== -->
 <section id="vDenied" class="login hidden">
   <div class="card">
@@ -316,7 +330,7 @@
   const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', tab: 'agenda' };
 
   // ----- telas -----
-  function mostrar(v) { ['vLogin','vDenied','vApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== v)); }
+  function mostrar(v) { ['vLogin','vChave','vDenied','vApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== v)); }
 
   async function iniciar(session) {
     if (!session) { mostrar('vLogin'); return; }
@@ -623,7 +637,35 @@
   };
 
   // ----- início -----
-  sb.auth.getSession().then(({ data }) => iniciar(data.session));
+  // Link de uso único: ...admin/?codigo=XXXX abre a tela de criar a palavra-chave.
+  const codigoLink = new URLSearchParams(location.search).get('codigo');
+  if (codigoLink) {
+    mostrar('vChave');
+    $('#fChaveLink').addEventListener('submit', async e => {
+      e.preventDefault();
+      const nova = $('#clNova').value, conf = $('#clConf').value;
+      aviso('#vChaveMsg', '');
+      if (nova.trim().length < 8) { aviso('#vChaveMsg', 'A palavra-chave precisa ter pelo menos 8 letras.'); return; }
+      if (nova !== conf) { aviso('#vChaveMsg', 'As duas palavras-chave não são iguais.'); return; }
+      const btn = e.submitter; btn.disabled = true;
+      const { error } = await sb.rpc('definir_palavra_chave_por_codigo', { codigo: codigoLink, nova });
+      if (error) {
+        btn.disabled = false;
+        const m = error.message || '';
+        aviso('#vChaveMsg', /codigo_invalido/.test(m) ? 'Este link já foi usado ou venceu. Peça um link novo.' : /palavra_curta/.test(m) ? 'A palavra-chave precisa ter pelo menos 8 letras.' : erroAmigavel(error));
+        return;
+      }
+      history.replaceState(null, '', location.pathname);
+      await sb.auth.signOut();
+      const { data, error: e2 } = await sb.auth.signInWithPassword({ email: CONTA_CHAVE, password: nova });
+      btn.disabled = false;
+      $('#clNova').value = ''; $('#clConf').value = '';
+      if (e2) { mostrar('vLogin'); aviso('#loginMsg', 'Palavra-chave salva. Agora digite-a aqui para entrar.', 'ok'); return; }
+      iniciar(data.session);
+    });
+  } else {
+    sb.auth.getSession().then(({ data }) => iniciar(data.session));
+  }
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') mostrar('vLogin'); });
 })();
 </script>

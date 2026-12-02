@@ -249,6 +249,17 @@
         </table>
         <div class="actions"><button class="btn primary" id="hSave">Salvar horários</button></div>
       </div>
+
+      <div id="chaveBox" class="card" style="margin-top:18px">
+        <h2 style="margin:0 0 4px">Palavra-chave da clínica</h2>
+        <p class="meta" style="margin:0 0 12px">É com ela que a equipe entra no painel, sem e-mail. Ao trocar, quem entrou com a palavra antiga precisa entrar de novo.</p>
+        <div id="chaveMsg"></div>
+        <form id="fChave" class="stack">
+          <div><label for="chaveNova">Nova palavra-chave (mínimo 8 letras)</label><input id="chaveNova" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div><label for="chaveConf">Repita a palavra-chave</label><input id="chaveConf" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="actions"><button class="btn primary" type="submit">Salvar palavra-chave</button></div>
+        </form>
+      </div>
     </section>
   </main>
 </div>
@@ -313,6 +324,7 @@
     if (error) { mostrar('vLogin'); aviso('#loginMsg', erroAmigavel(error)); return; }
     if (!ok) { mostrar('vDenied'); return; }
     $('#whoEmail').textContent = session.user.email === CONTA_CHAVE ? 'Entrou com a palavra-chave' : session.user.email;
+    $('#chaveBox').classList.toggle('hidden', session.user.email === CONTA_CHAVE);
     mostrar('vApp');
     await carregarServicos();
     abrirTab(st.tab);
@@ -353,6 +365,25 @@
     ({ agenda: carregarAgenda, pedidos: carregarPedidos, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
   }
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.tab)));
+
+  // ----- palavra-chave -----
+  $('#fChave').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nova = $('#chaveNova').value, conf = $('#chaveConf').value;
+    aviso('#chaveMsg', '');
+    if (nova.trim().length < 8) { aviso('#chaveMsg', 'A palavra-chave precisa ter pelo menos 8 letras.'); return; }
+    if (nova !== conf) { aviso('#chaveMsg', 'As duas palavras-chave não são iguais.'); return; }
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.rpc('definir_palavra_chave', { nova });
+    btn.disabled = false;
+    if (error) {
+      const m = error.message || '';
+      aviso('#chaveMsg', /palavra_curta/.test(m) ? 'A palavra-chave precisa ter pelo menos 8 letras.' : /sem_permissao/.test(m) ? 'Só a administradora, entrando com o próprio e-mail, pode trocar a palavra-chave.' : erroAmigavel(error));
+      return;
+    }
+    $('#chaveNova').value = ''; $('#chaveConf').value = '';
+    aviso('#chaveMsg', 'Palavra-chave salva. Já dá para entrar no painel com ela.', 'ok');
+  });
 
   // ----- serviços -----
   async function carregarServicos() {

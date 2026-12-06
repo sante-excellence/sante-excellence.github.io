@@ -173,6 +173,7 @@
   <nav class="tabs" aria-label="Seções">
     <div class="wrap" role="tablist">
       <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+      <button role="tab" data-tab="lembretes" aria-selected="false">Lembretes <span id="cLemb" class="count hidden"></span></button>
       <button role="tab" data-tab="pedidos" aria-selected="false">Pedidos da Lis <span id="cPedidos" class="count hidden"></span></button>
       <button role="tab" data-tab="bloqueios" aria-selected="false">Bloqueios</button>
       <button role="tab" data-tab="horarios" aria-selected="false">Horários</button>
@@ -215,6 +216,19 @@
         <input type="date" id="dPick" aria-label="Escolher data">
       </div>
       <div id="agendaList"></div>
+    </section>
+
+    <!-- Lembretes -->
+    <section id="tLembretes" class="hidden">
+      <div class="bar"><h2>Lembretes</h2></div>
+      <p class="meta" style="margin-top:-8px">Um toque abre o WhatsApp com a mensagem pronta. Você confere e envia. O painel anota que o lembrete foi mandado.</p>
+      <div class="daytitle">Amanhã · pedir confirmação</div>
+      <div id="lembAmanha"></div>
+      <div class="daytitle">Hoje · lembrete de 2 horas antes</div>
+      <div id="lembHoje"></div>
+      <div class="daytitle">Lista de espera</div>
+      <p class="meta" style="margin:0 0 10px">Quem queria um horário que estava cheio. Quando alguém cancelar, avise por aqui.</p>
+      <div id="lembEspera"></div>
     </section>
 
     <!-- Pedidos -->
@@ -262,6 +276,17 @@
           <tbody id="hoursBody"></tbody>
         </table>
         <div class="actions"><button class="btn primary" id="hSave">Salvar horários</button></div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h2 style="margin:0 0 4px">Regras da agenda do site</h2>
+        <p class="meta" style="margin:0 0 12px">Valem para o que a paciente marca sozinha pela Lis.</p>
+        <form id="fRegras" class="grid">
+          <div><label for="rFolga">Folga entre atendimentos (min)</label><input id="rFolga" type="number" min="0" max="60" step="5" required></div>
+          <div><label for="rAntec">Antecedência mínima (horas)</label><input id="rAntec" type="number" min="0" max="72" step="1" required></div>
+          <div><label for="rPrazo">Remarcar ou cancelar pelo link até (horas antes)</label><input id="rPrazo" type="number" min="0" max="72" step="1" required></div>
+          <div class="full"><button class="btn primary" type="submit">Salvar regras</button></div>
+        </form>
       </div>
 
       <div id="chaveBox" class="card" style="margin-top:18px">
@@ -343,6 +368,7 @@
     await carregarServicos();
     abrirTab(st.tab);
     contarPedidos();
+    contarLembretes();
   }
 
   // Entrada por palavra-chave: é a senha de uma conta fixa da clínica (CONTA_CHAVE), cadastrada no Supabase.
@@ -374,9 +400,9 @@
   function abrirTab(t) {
     st.tab = t;
     $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-    ['agenda','pedidos','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
+    ['agenda','lembretes','pedidos','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
     aviso('#appMsg', '');
-    ({ agenda: carregarAgenda, pedidos: carregarPedidos, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
+    ({ agenda: carregarAgenda, lembretes: carregarLembretes, pedidos: carregarPedidos, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
   }
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.tab)));
 
@@ -474,6 +500,7 @@
         <div class="who">${esc(a.nome)} <span class="badge b-${a.status}">${STATUS_TXT[a.status] || esc(a.status)}</span></div>
         <div class="meta">${esc(servicoNome(a.servico_id))} · ${esc(a.telefone)}</div>
         ${a.observacao ? `<div class="obs">${esc(a.observacao)}</div>` : ''}
+        ${presencaTxt(a)}
         <div class="origem">${origemTxt(a.marcado_por)} · ${esc(quando(a.criado_em))}</div>
       </div>
       <div class="actions">${bts.join('')}</div>
@@ -485,7 +512,7 @@
     const novo = b.dataset.st;
     if (novo === 'cancelado' && !confirm('Cancelar este horário? Ele volta a ficar livre no site.')) return;
     b.disabled = true;
-    const { error } = await sb.from('agendamentos').update({ status: novo }).eq('id', b.dataset.id);
+    const { error } = await sb.from('agendamentos').update(novo === 'confirmado' ? { status: novo, presenca: null } : { status: novo }).eq('id', b.dataset.id);
     if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
     aviso('#appMsg', novo === 'cancelado' ? 'Horário cancelado.' : novo === 'concluido' ? 'Atendimento concluído.' : 'Horário confirmado.', 'ok');
     carregarAgenda();
@@ -515,6 +542,141 @@
     ['#nNome','#nTel','#nObs','#nHora'].forEach(s => $(s).value = '');
     $('#boxNovo').open = false;
     carregarAgenda();
+  });
+
+  // ----- lembretes e lista de espera -----
+  const LINK_REMARCAR = 'https://sante-excellence.github.io/remarcar/?t=';
+  const ENDERECO = 'Rua Jorge da Veiga, 632';
+  // Início do atendimento como instante real (Fortaleza = UTC-3, sem horário de verão).
+  const inicioTs = a => Date.parse(`${a.data}T${hhmm(a.inicio)}:00-03:00`);
+  const st2 = { cfg: { cancelamento_horas: 24 } };
+
+  function presencaTxt(a) {
+    const p = [];
+    if (a.presenca === 'confirmada') p.push('<strong>Presença confirmada</strong>');
+    if (a.presenca === 'sem_resposta') p.push('<strong>Não respondeu, vaga liberada</strong>');
+    if (a.lembrete_24h_em) p.push('confirmação pedida ' + esc(quando(a.lembrete_24h_em)));
+    if (a.lembrete_2h_em) p.push('lembrete de 2h ' + esc(quando(a.lembrete_2h_em)));
+    return p.length ? `<div class="origem">${p.join(' · ')}</div>` : '';
+  }
+
+  function msg24h(a) {
+    const nome = a.nome.split(' ')[0];
+    const dentroDoPrazo = Date.now() < inicioTs(a) - st2.cfg.cancelamento_horas * 3600e3;
+    return `Olá, ${nome}! Aqui é da Santé Excellence. Passando pra lembrar do seu horário amanhã, ${dataCurta(a.data)}, às ${hhmm(a.inicio)}: ${servicoNome(a.servico_id)}.\n\n` +
+      `Pode confirmar respondendo *SIM*?\n\n` +
+      (dentroDoPrazo && a.token ? `Se precisar remarcar ou cancelar: ${LINK_REMARCAR}${a.token}\n\n` : `Se não puder vir, responda aqui que a gente procura outro horário.\n\n`) +
+      `Endereço: ${ENDERECO}.`;
+  }
+  const msg2h = a => `Oi, ${a.nome.split(' ')[0]}! Seu horário na Santé Excellence é hoje às ${hhmm(a.inicio)}. Estamos te esperando na ${ENDERECO}. Até já!`;
+  const msgVaga = l => `Olá, ${(l.nome || '').split(' ')[0]}! Aqui é da Santé Excellence. Você pediu pra avisar se abrisse horário para ${servicoNome(l.servico_id)}${l.data_desejada ? ` perto de ${dataCurta(l.data_desejada)}` : ''}. Abriu uma vaga. Quer que a gente reserve pra você?`;
+
+  async function carregarCfg() {
+    const { data } = await sb.from('config_agenda').select('*').eq('id', 1);
+    if (data && data[0]) st2.cfg = data[0];
+  }
+
+  async function contarLembretes() {
+    const h = hojeISO(), am = addDias(h, 1);
+    const [a, e] = await Promise.all([
+      sb.from('agendamentos').select('id,data,inicio,lembrete_24h_em,lembrete_2h_em,presenca').in('data', [h, am]).eq('status', 'confirmado'),
+      sb.from('lista_espera').select('id', { count: 'exact', head: true }).eq('status', 'aguardando'),
+    ]);
+    const agora = Date.now();
+    const pend = (a.data || []).filter(x => x.data === am ? !x.lembrete_24h_em && !x.presenca : !x.lembrete_2h_em && inicioTs(x) > agora).length + (e.count || 0);
+    const c = $('#cLemb'); c.textContent = pend || ''; c.classList.toggle('hidden', !pend);
+  }
+
+  function cardLembrete(a, tipo) {
+    const wa = waLink(a.telefone, tipo === '24h' ? msg24h(a) : msg2h(a));
+    const feito = tipo === '24h' ? a.lembrete_24h_em : a.lembrete_2h_em;
+    const bts = [];
+    if (wa) bts.push(`<a class="btn sm ${feito ? '' : 'wa'}" href="${esc(wa)}" target="_blank" rel="noopener" data-marca="${tipo}" data-id="${a.id}">${tipo === '24h' ? (feito ? 'Pedir de novo' : 'Pedir confirmação') : (feito ? 'Mandar de novo' : 'Mandar lembrete')}</a>`);
+    if (tipo === '24h' && a.presenca !== 'confirmada') bts.push(`<button class="btn sm" data-pres="confirmada" data-id="${a.id}">Confirmou</button>`);
+    if (tipo === '24h' && a.presenca !== 'confirmada') bts.push(`<button class="btn sm" data-pres="liberar" data-id="${a.id}">Não respondeu, liberar vaga</button>`);
+    if (tipo === '24h' && a.presenca === 'confirmada') bts.push(`<button class="btn sm" data-pres="" data-id="${a.id}">Desfazer confirmação</button>`);
+    return `<article class="card appt">
+      <div class="time">${hhmm(a.inicio)}<small>até ${hhmm(a.fim)}</small></div>
+      <div class="body">
+        <div class="who">${esc(a.nome)}${a.presenca === 'confirmada' ? ' <span class="badge b-confirmado">Confirmou</span>' : ''}</div>
+        <div class="meta">${esc(servicoNome(a.servico_id))} · ${esc(a.telefone)}</div>
+        ${feito ? `<div class="origem">${tipo === '24h' ? 'Confirmação pedida' : 'Lembrete mandado'} ${esc(quando(feito))}</div>` : ''}
+      </div>
+      <div class="actions">${bts.join('')}</div>
+    </article>`;
+  }
+
+  async function carregarLembretes() {
+    ['#lembAmanha', '#lembHoje', '#lembEspera'].forEach(s => $(s).innerHTML = '<p class="meta">Carregando…</p>');
+    await carregarCfg();
+    const h = hojeISO(), am = addDias(h, 1), agora = Date.now();
+    const [a, e] = await Promise.all([
+      sb.from('agendamentos').select('*').in('data', [h, am]).eq('status', 'confirmado').order('data').order('inicio'),
+      sb.from('lista_espera').select('*').in('status', ['aguardando', 'avisada']).order('criado_em'),
+    ]);
+    if (a.error || e.error) { aviso('#appMsg', erroAmigavel(a.error || e.error)); return; }
+    const amanha = a.data.filter(x => x.data === am);
+    const hoje = a.data.filter(x => x.data === h && inicioTs(x) > agora);
+    $('#lembAmanha').innerHTML = amanha.length ? amanha.map(x => cardLembrete(x, '24h')).join('') : '<div class="empty">Nenhum horário confirmado para amanhã.</div>';
+    $('#lembHoje').innerHTML = hoje.length ? hoje.map(x => cardLembrete(x, '2h')).join('') : '<div class="empty">Nenhum horário mais tarde hoje.</div>';
+    $('#lembEspera').innerHTML = e.data.length ? e.data.map(l => {
+      const wa = waLink(l.telefone, msgVaga(l));
+      return `<article class="card">
+        <div class="who" style="font-weight:600;font-size:16px">${esc(l.nome)} ${l.status === 'avisada' ? '<span class="badge b-atendido">Avisada</span>' : '<span class="badge b-novo">Aguardando</span>'}</div>
+        <div class="meta">${esc(servicoNome(l.servico_id))}${l.data_desejada ? ' · queria ' + esc(dataLonga(l.data_desejada)) : ''}${l.periodo ? ' · ' + esc(l.periodo) : ''} · ${esc(l.telefone)}</div>
+        <div class="origem">Entrou na lista ${esc(quando(l.criado_em))}</div>
+        <div class="actions">
+          ${wa ? `<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener" data-avisar="${l.id}">Avisar vaga</a>` : ''}
+          <button class="btn sm" data-esp="encaixada" data-id="${l.id}">Já marquei</button>
+          <button class="btn sm" data-esp="removida" data-id="${l.id}">Remover</button>
+        </div>
+      </article>`;
+    }).join('') : '<div class="empty">Ninguém na lista de espera.</div>';
+  }
+
+  $('#tLembretes').addEventListener('click', async e => {
+    const el = e.target.closest('[data-marca],[data-pres],[data-avisar],[data-esp]'); if (!el) return;
+    let tabela = 'agendamentos', id = el.dataset.id, mudanca, ok;
+    if (el.dataset.marca) {
+      // Deixa o link abrir o WhatsApp e só anota a hora em que o lembrete foi mandado.
+      mudanca = { [el.dataset.marca === '24h' ? 'lembrete_24h_em' : 'lembrete_2h_em']: new Date().toISOString() };
+    } else if (el.dataset.avisar) {
+      tabela = 'lista_espera'; id = el.dataset.avisar; mudanca = { status: 'avisada' };
+    } else if (el.dataset.esp) {
+      if (el.dataset.esp === 'removida' && !confirm('Tirar esta pessoa da lista de espera?')) return;
+      tabela = 'lista_espera'; mudanca = { status: el.dataset.esp };
+      ok = el.dataset.esp === 'encaixada' ? 'Anotado. Saiu da lista de espera.' : 'Removida da lista de espera.';
+    } else if (el.dataset.pres === 'liberar') {
+      if (!confirm('Cancelar este horário porque a pessoa não respondeu? Ele volta a ficar livre no site.')) return;
+      mudanca = { status: 'cancelado', presenca: 'sem_resposta' };
+      ok = 'Vaga liberada. Veja se alguém da lista de espera quer o horário.';
+    } else {
+      mudanca = { presenca: el.dataset.pres || null };
+      ok = el.dataset.pres ? 'Presença confirmada.' : 'Confirmação desfeita.';
+    }
+    if (el.tagName === 'BUTTON') el.disabled = true;
+    const { error } = await sb.from(tabela).update(mudanca).eq('id', id);
+    if (error) { if (el.tagName === 'BUTTON') el.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+    if (ok) aviso('#appMsg', ok, 'ok');
+    carregarLembretes(); contarLembretes();
+  });
+
+  // Regras da agenda (folga, antecedência, prazo para remarcar)
+  async function carregarRegras() {
+    await carregarCfg();
+    $('#rFolga').value = st2.cfg.folga_min ?? 15;
+    $('#rAntec').value = Math.round((st2.cfg.antecedencia_min ?? 120) / 60);
+    $('#rPrazo').value = st2.cfg.cancelamento_horas ?? 24;
+  }
+  $('#fRegras').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.submitter || e.target.querySelector('[type=submit]'); btn.disabled = true;
+    const { error } = await sb.from('config_agenda').update({
+      folga_min: Number($('#rFolga').value), antecedencia_min: Number($('#rAntec').value) * 60, cancelamento_horas: Number($('#rPrazo').value)
+    }).eq('id', 1);
+    btn.disabled = false;
+    aviso('#appMsg', error ? erroAmigavel(error) : 'Regras salvas. O site já usa as novas.', error ? 'err' : 'ok');
+    if (!error) carregarCfg();
   });
 
   // ----- pedidos -----
@@ -618,6 +780,7 @@
         <td><input type="time" step="300" data-f="pausa_inicio" value="${hhmm(h.pausa_inicio)}"></td>
         <td><input type="time" step="300" data-f="pausa_fim" value="${hhmm(h.pausa_fim)}"></td>
       </tr>`).join('');
+    carregarRegras();
   }
   $('#hSave').onclick = async () => {
     const linhas = $$('#hoursBody tr').map(tr => {

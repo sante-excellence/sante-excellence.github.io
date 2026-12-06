@@ -1150,8 +1150,22 @@ const toHHMM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padSta
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const brData=x=>{const[y,m,d]=x.split('-');return `${d}/${m}`};
 function agoraFortaleza(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{data:`${g('year')}-${g('month')}-${g('day')}`,min:(+g('hour')%24)*60+ +g('minute')}}
-let AG={servicos:null,horarios:{}};
-async function carregarAgenda(){if(AG.servicos)return;const[sv,hr]=await Promise.all([sbGet('servicos?select=*&ativo=eq.true&order=ordem'),sbGet('horarios_funcionamento?select=*')]);AG.servicos=sv;hr.forEach(h=>AG.horarios[h.dia_semana]=h)}
+let AG={servicos:null,horarios:{},cfg:{folga_min:15,antecedencia_min:120,cancelamento_horas:24}};
+async function carregarAgenda(){if(AG.servicos)return;const[sv,hr,cf]=await Promise.all([sbGet('servicos?select=*&ativo=eq.true&order=ordem'),sbGet('horarios_funcionamento?select=*'),sbGet('config_agenda?select=*').catch(()=>[])]);AG.servicos=sv;hr.forEach(h=>AG.horarios[h.dia_semana]=h);if(cf&&cf[0])AG.cfg=cf[0]}
+/* link pessoal pra paciente remarcar ou cancelar sozinha */
+const linkRemarcar=tok=>`https://sante-excellence.github.io/remarcar/?t=${tok}`;
+/* evento de calendário com aviso 24h e 2h antes (horário de Fortaleza = UTC-3) */
+function calDatas(r){const[y,m,d]=r.data.split('-').map(Number),[hh,mm]=r.hora.split(':').map(Number);const ini=new Date(Date.UTC(y,m-1,d,hh+3,mm)),fim=new Date(ini.getTime()+r.serv.duracao_min*60000);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');return[f(ini),f(fim)]}
+function icsReserva(r){const[a,b]=calDatas(r);const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');const det=`${r.serv.nome}${r.token?`\nPrecisa remarcar? ${linkRemarcar(r.token)}`:''}`;
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sante Excellence//Lis//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${r.token||Date.now()}@sante-excellence`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART:${a}`,`DTEND:${b}`,`SUMMARY:${e('Santé Excellence · '+r.serv.nome)}`,`LOCATION:${e(CLINICA.endereco)}`,`DESCRIPTION:${e(det)}`,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Amanhã: consulta na Santé Excellence','TRIGGER:-P1D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Daqui a 2 horas: consulta na Santé Excellence','TRIGGER:-PT2H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function googleAgenda(r){const[a,b]=calDatas(r);return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Santé Excellence · '+r.serv.nome,dates:`${a}/${b}`,location:CLINICA.endereco,details:r.token?`Precisa remarcar? ${linkRemarcar(r.token)}`:''})}
+/* lista de espera: avisa a paciente se abrir vaga */
+function oferecerListaEspera(){fala(`Se abrir um horário no dia ${brData(S.reserva.data)}, quer que a clínica te avise no WhatsApp?`);opcoes([{t:'Sim, me avisa',go:true,f:()=>{if(S.reserva.tel){entrarLista();return}fala('Me passa seu WhatsApp com DDD?');S.esperaTel=true;S.depoisTel=entrarLista;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100)}},{t:'Escolher outro dia',f:escolherDia}])}
+async function entrarLista(){const r=S.reserva;const h=AG.horarios[new Date(r.data+'T12:00').getDay()];
+  try{await sbRpc('entrar_lista_espera',{p_nome:S.nomeCompleto||S.nome,p_telefone:r.tel,p_servico:r.serv.id,p_data:r.data,p_periodo:''});
+    fala(`Pronto, você está na lista de espera do dia ${brData(r.data)}. Se alguém desmarcar, a equipe te chama no WhatsApp. Enquanto isso, quer garantir outro dia?`);opcoes([{t:'Ver outros dias',go:true,f:escolherDia},...MENU().slice(1,3)])}
+  catch(e){fala(e.negocio?`Não deu: ${e.message}`:'Não consegui te colocar na lista agora. Tenta de novo daqui a pouco?');opcoes([{t:'Ver outros dias',f:escolherDia}])}}
 function fluxoAgendar(){
   if(!S.nome){fala('Vamos marcar. Leva menos de um minuto.\n\nComo você se chama?');S.esperaNome=true;S.depoisNome=fluxoAgendar;zone.innerHTML='';return}
   S.reserva={};S.agenda={};
@@ -1186,10 +1200,11 @@ async function escolherHora(){
   msg.remove();
   const ini=toMin(hf.inicio),fim=toMin(hf.fim),dur=sv.duracao_min,ag=agoraFortaleza(),ehHoje=dt===ag.data;
   const busy=(ocup||[]).map(o=>[toMin(o.inicio),toMin(o.fim)]);const livres=[];
-  for(let t=ini;t+dur<=fim;t+=AGENDA.passo){if(ehHoje&&t<ag.min+60)continue;if(!busy.some(([a,b])=>t<b&&t+dur>a))livres.push(toHHMM(t))}
-  if(!livres.length){fala(`Dia ${brData(dt)} já lotou pra ${sv.nome.toLowerCase()}. Escolhe outro?`);escolherDia();return}
+  const antec=+AG.cfg.antecedencia_min||0;
+  for(let t=ini;t+dur<=fim;t+=AGENDA.passo){if(ehHoje&&t<ag.min+antec)continue;if(!busy.some(([a,b])=>t<b&&t+dur>a))livres.push(toHHMM(t))}
+  if(!livres.length){fala(`Dia ${brData(dt)} já lotou pra ${sv.nome.toLowerCase()}.`);oferecerListaEspera();return}
   fala(livres.length<=3?`Sobraram poucos horários no dia ${brData(dt)}. O atendimento leva ${sv.duracao_min} min. Qual você pega?`:`No dia ${brData(dt)} tenho estes horários. O atendimento leva ${sv.duracao_min} min.`);
-  opcoes([...livres.map(h=>({t:h,f:()=>{S.reserva.hora=h;pedirTelefone()}})),{t:'← Outro dia',f:escolherDia}]);
+  opcoes([...livres.map(h=>({t:h,f:()=>{S.reserva.hora=h;pedirTelefone()}})),{t:'← Outro dia',f:escolherDia},{t:'Nenhum serve, me avisa se abrir vaga',f:oferecerListaEspera}]);
 }
 function pedirTelefone(){
   if(S.reserva.tel){confirmarReserva();return}
@@ -1197,17 +1212,19 @@ function pedirTelefone(){
 }
 function confirmarReserva(){
   const r=S.reserva;
-  fala(`Dá uma olhada se está tudo certo:\n\n${r.serv.nome}\n${SEM[new Date(r.data+'T12:00').getDay()]}, ${brData(r.data)} às ${r.hora} (${r.serv.duracao_min} min)\n${S.nomeCompleto||S.nome} · ${r.tel}${/avalia/i.test(r.serv.nome)?'\n\nA avaliação custa R$ 100,00. Se você fizer algum procedimento, esse valor não é cobrado.':''}`);
+  fala(`Dá uma olhada se está tudo certo:\n\n${r.serv.nome}\n${SEM[new Date(r.data+'T12:00').getDay()]}, ${brData(r.data)} às ${r.hora} (${r.serv.duracao_min} min)\n${S.nomeCompleto||S.nome} · ${r.tel}${/avalia/i.test(r.serv.nome)?'\n\nA avaliação custa R$ 100,00. Se você fizer algum procedimento, esse valor não é cobrado.':''}\n\nImportante: dá pra remarcar ou cancelar sem custo até ${AG.cfg.cancelamento_horas}h antes, pelo link que eu te mando depois de confirmar. Com menos de ${AG.cfg.cancelamento_horas}h, só falando com a clínica no WhatsApp.`);
   opcoes([{t:'Confirmar agendamento',go:true,f:reservar},{t:'Trocar horário',f:escolherHora},{t:'Trocar atendimento',f:fluxoAgendar}]);
 }
 async function reservar(){
   const r=S.reserva;const msg=fala('Segurando esse horário pra você…');
-  try{await sbRpc('agendar',{p_servico:r.serv.id,p_data:r.data,p_hora:r.hora,p_nome:S.nomeCompleto||S.nome,p_telefone:r.tel,p_obs:'Agendado pela Lis no site'+(S.resp.jaFez?` · já fez procedimento: ${S.resp.jaFez}`:'')})}
+  try{const tok=await sbRpc('agendar',{p_servico:r.serv.id,p_data:r.data,p_hora:r.hora,p_nome:S.nomeCompleto||S.nome,p_telefone:r.tel,p_obs:'Agendado pela Lis no site'+(S.resp.jaFez?` · já fez procedimento: ${S.resp.jaFez}`:'')});if(typeof tok==='string')r.token=tok}
   catch(e){msg.remove();fala(e.negocio?`Não deu: ${e.message}`:'Não consegui segurar esse horário. Escolhe outro?');escolherHora();return}
   msg.remove();r.ok=true;setTimeout(()=>salvarPedido(false),50);
-  fala(`Marcado, ${S.nome}!\n\n${r.serv.nome} · ${SEM[new Date(r.data+'T12:00').getDay()]}, ${brData(r.data)} às ${r.hora}\n${CLINICA.endereco}. Pode estacionar no pátio.\n\nSe precisar remarcar, chama a clínica no WhatsApp. Até lá!`);
+  fala(`Marcado, ${S.nome}!\n\n${r.serv.nome} · ${SEM[new Date(r.data+'T12:00').getDay()]}, ${brData(r.data)} às ${r.hora}\n${CLINICA.endereco}. Pode estacionar no pátio.\n\nSalva no calendário do celular: ele te avisa um dia antes e 2 horas antes.${r.token?`\n\nPrecisa remarcar ou cancelar? Use este link até ${AG.cfg.cancelamento_horas}h antes:\n${linkRemarcar(r.token)}`:''}`);
   const txt=`Olá! Acabei de agendar pelo site com a Lis:\n• ${r.serv.nome}\n• ${brData(r.data)} às ${r.hora}\n• Nome: ${S.nomeCompleto||S.nome}\n• WhatsApp: ${r.tel}`;
-  zone.innerHTML=`<div class="rev"><a class="btn wa" style="width:100%" href="${wa(txt)}" target="_blank" rel="noopener">Avisar a clínica no WhatsApp</a><div class="opts" style="padding:12px 0 0"><button class="opt" id="agMais">Ver outras coisas</button></div></div>`;
+  const ics='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsReserva(r));
+  zone.innerHTML=`<div class="rev"><div class="opts" style="padding:0 0 10px"><a class="opt go" href="${ics}" download="consulta-sante-excellence.ics" style="text-decoration:none;display:inline-flex;align-items:center">Salvar no calendário</a><a class="opt" href="${escH(googleAgenda(r))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Google Agenda</a>${r.token?`<button class="opt" id="agLink">Copiar link de remarcar</button>`:''}</div><a class="btn wa" style="width:100%" href="${wa(txt)}" target="_blank" rel="noopener">Avisar a clínica no WhatsApp</a><div class="opts" style="padding:12px 0 0"><button class="opt" id="agMais">Ver outras coisas</button></div></div>`;
+  if(r.token)$('#agLink').onclick=async e=>{try{await navigator.clipboard.writeText(linkRemarcar(r.token));e.target.textContent='Link copiado'}catch(_){e.target.textContent='Copie o link da mensagem acima'}};
   $('#agMais').onclick=()=>{zone.innerHTML='';opcoes(MENU())};
 }
 /* agendamento da avaliação (plano B: preferência pelo WhatsApp) */
@@ -1335,7 +1352,7 @@ let sample=null;
 const KB=()=>JSON.stringify({clinica:CLINICA,produtos:P.map(p=>({id:p.id,nome:p.nome,categoria:p.cat,preco:p.preco,descricao:p.desc,uso:p.uso})),procedimentos:PROCEDIMENTOS.map(p=>({id:p[0],nome:p[1],descricao:p[2],precos:p[5].length?p[5].map(([o,v])=>o+': '+fmtR(v)):'após avaliação'})),combos:COMBOS.map(c=>({id:c[0],nome:c[1],descricao:c[2],preco:fmtR(c[3])})),mentoria:{dias:MENTORIA_DIAS,inscricao:'R$ 200 até 20/12',valor:'R$ 3.000 em até 10x no cartão ou 5% de desconto à vista até o dia da mentoria',condicao:'pagamento integral até 20/12 isenta a inscrição',bonus:'cada aluno ganha ou pode levar um paciente para fazer gratuitamente botox, nariz, boca ou mento',local:'Santé Excellence'}});
 async function perguntar(txt){
   fala(txt,'u');zone.innerHTML='';
-  if(S.esperaTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}S.esperaTel=false;const v=dg.slice(-11);S.reserva.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;setTimeout(confirmarReserva,250);return}
+  if(S.esperaTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}S.esperaTel=false;const v=dg.slice(-11);S.reserva.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;if(S.depoisTel){const f=S.depoisTel;S.depoisTel=null;setTimeout(f,250);return}setTimeout(confirmarReserva,250);return}
   if(S.esperaNome){S.esperaNome=false;S.nomeCompleto=txt.trim().replace(/\s+/g,' ').slice(0,120);S.nome=txt.trim().split(/\s+/)[0].replace(/[^\p{L}'-]/gu,'');S.nome=S.nome.charAt(0).toUpperCase()+S.nome.slice(1).toLowerCase();store.set({nome:S.nome});if(S.depoisNome){const f=S.depoisNome;S.depoisNome=null;digitando(()=>{fala(um(`Prazer, ${S.nome}!`,`Oi, ${S.nome}!`));setTimeout(f,350)},500);return}digitando(()=>{fala(um(`Prazer, ${S.nome}! O que te trouxe aqui hoje? Pode tocar numa opção ou escrever do seu jeito.`,`Oi, ${S.nome}! Me conta o que você quer melhorar. Pode escolher abaixo ou escrever.`));opcoes(MENU())},600);return}
   if(sample){const d=fala('digitando…','t');
     try{const hist=[...msgs.querySelectorAll('.m.b,.m.u')].slice(-10).map(m=>(m.classList.contains('u')?'Cliente: ':'Atendente: ')+m.textContent).join('\n');

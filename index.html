@@ -92,6 +92,13 @@
     
     
     @media(min-width:700px){.sheet{align-items:flex-end;justify-content:flex-end;padding:0 24px 24px}.panel{border-radius:24px;height:min(80vh,720px)}}
+    /* Lis aberta: a tela fica só com a Lis e o site para por trás */
+    html.lis-aberta,html.lis-aberta body{overflow:hidden;overscroll-behavior:none}
+    html.lis-aberta body>a,html.lis-aberta body>header,html.lis-aberta body>main,html.lis-aberta body>footer,html.lis-aberta #bag,html.lis-aberta #lisBubble{visibility:hidden}
+    .sheet.open{background:var(--bg);align-items:stretch;justify-content:center;padding:0}
+    .sheet.open .panel{width:100%;max-width:760px;height:100%;height:100dvh;border-radius:0}
+    @media(min-width:700px){.sheet.open{padding:0}.sheet.open .panel{border-radius:0;height:100dvh;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+    .msgs,#zone{overscroll-behavior:contain}
     /* balão */
     #lisBubble{position:fixed;right:20px;bottom:20px;z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
     #lisBubble{pointer-events:none}#lisBubble>*{pointer-events:auto}
@@ -1029,8 +1036,12 @@ function cards(lista,titulo){
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div>${titulo?`<small>${titulo(p)}</small>`:''}<b>${p.nome}</b><span>${brl(p.preco)} · ${p.desc}</span></div><button class="opt${S.cart[p.id]?' on':''}" data-pk="${p.id}">${S.cart[p.id]?'✓':'Adicionar'}</button></div>`).join('')}</div>`;
   zone.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(S.cart[id])delete S.cart[id];else{S.cart[id]=1;mostrarDica(byId(id))}b.classList.toggle('on');b.textContent=S.cart[id]?'✓':'Adicionar';refresh()});
 }
-function abrirChat(){$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');if(!msgs.children.length)inicio();setTimeout(()=>$('#q').focus(),200)}
-function fechar(){$('#sheet').classList.remove('open');document.getElementById('lisBubble').classList.remove('lis-hide')}
+/* trava o site por trás enquanto a Lis está aberta (inclusive no iPhone) e volta pro mesmo ponto ao fechar */
+let _rolagem=0;
+function travarSite(){if(document.documentElement.classList.contains('lis-aberta'))return;_rolagem=window.scrollY;document.documentElement.classList.add('lis-aberta');Object.assign(document.body.style,{position:'fixed',top:`-${_rolagem}px`,left:'0',right:'0',width:'100%'})}
+function liberarSite(){if(!document.documentElement.classList.contains('lis-aberta'))return;document.documentElement.classList.remove('lis-aberta');Object.assign(document.body.style,{position:'',top:'',left:'',right:'',width:''});window.scrollTo({top:_rolagem,left:0,behavior:'instant'})}
+function abrirChat(){travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');if(!msgs.children.length)inicio();setTimeout(()=>$('#q').focus(),200)}
+function fechar(){$('#sheet').classList.remove('open');document.getElementById('lisBubble').classList.remove('lis-hide');liberarSite()}
 const MENU=()=>[{t:'Agendar avaliação',f:fluxoAgendar},{t:'Valores e combos',f:fluxoValores},{t:'Montar minha rotina',f:fluxoRotina},{t:'Skincare por necessidade',f:fluxoSkin},{t:'Procedimentos',f:fluxoProc},{t:'Mentoria A Chave da HOF',f:fluxoMent},{t:'Endereço e contato',f:contato}];
 function inicio(){
   if(!S.nome){fala(um(
@@ -1360,7 +1371,7 @@ refresh();
 {const n=store.get().nome;if(n)S.nome=n;}
 $('#atName').textContent=`${ASSISTENTE} · ${CLINICA.nome}`;
 document.querySelectorAll('[data-lis]').forEach(b=>b.addEventListener('click',abrirChat));
-document.querySelectorAll('[data-agendar]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}));
+document.querySelectorAll('[data-agendar]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}));
 $('#close').onclick=fechar;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')fechar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('open'))fechar()});

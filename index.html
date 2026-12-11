@@ -134,8 +134,8 @@
 
       <nav class="hidden lg:block" aria-label="Menu principal">
         <ul class="flex items-center gap-1 text-[15px]">
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#servicos">Tratamentos</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#skincare">Skincare</a></li>
+          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#tratamentos" data-tratcat="Todos">Tratamentos</a></li>
+          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#sobre">Sobre</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#depoimentos">Resultados</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#duvidas">Dúvidas</a></li>
@@ -154,8 +154,8 @@
     <!-- menu mobile -->
     <nav id="menuMobile" class="hidden border-t border-linha bg-gelo lg:hidden" aria-label="Menu mobile">
       <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3 text-base">
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#servicos">Tratamentos</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#skincare">Skincare</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#tratamentos" data-tratcat="Todos">Tratamentos</a></li>
+        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#sobre">Sobre</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#depoimentos">Resultados</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#duvidas">Dúvidas</a></li>
@@ -198,10 +198,10 @@
     <!-- ===================== 3. AUTORIDADE ===================== -->
     <section aria-label="Destaques da clínica" class="border-y border-linha bg-creme px-5 py-8">
       <ul class="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <li><a href="#servicos" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">23</p><p class="mt-1 text-sm text-suave">procedimentos estéticos</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver tratamentos <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="#tratamentos" data-tratcat="Todos" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">23</p><p class="mt-1 text-sm text-suave">procedimentos estéticos</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver tratamentos <span aria-hidden="true">→</span></span></a></li>
         <li><a id="lnkCatalogo2" href="#produtos" data-abrecat="Todos" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">33</p><p class="mt-1 text-sm text-suave">produtos de skincare coreano</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver catálogo <span aria-hidden="true">→</span></span></a></li>
         <li><a href="#contato" data-agendar class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">1:1</p><p class="mt-1 text-sm text-suave">avaliação individual</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Agendar <span aria-hidden="true">→</span></span></a></li>
-        <li><button type="button" data-modal="mentoria" class="w-full group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">VIP</p><p class="mt-1 text-sm text-suave">mentoria em HOF</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver mentoria <span aria-hidden="true">→</span></span></button></li>
+        <li><button type="button" data-pagina="mentoria" class="w-full group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">VIP</p><p class="mt-1 text-sm text-suave">mentoria em HOF</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver mentoria <span aria-hidden="true">→</span></span></button></li>
       </ul>
     </section>
 
@@ -240,7 +240,7 @@
               <h3 class="mt-1 font-serif text-2xl">Mentoria A Chave da HOF</h3>
               <p class="mt-2 text-[#E6D9C8]">Teoria, prática supervisionada e gestão financeira. Módulos em 15–16/01 e 29–30/01.</p>
             </div>
-            <button data-modal="mentoria" class="shrink-0 rounded-full bg-gold px-5 py-3 font-semibold text-choc transition hover:brightness-105">Saiba mais</button>
+            <button data-pagina="mentoria" class="shrink-0 rounded-full bg-gold px-5 py-3 font-semibold text-choc transition hover:brightness-105">Saiba mais</button>
           </article>
         </div>
       </div>
@@ -455,8 +455,8 @@
       <nav aria-label="Links rápidos">
         <p class="mb-3 text-sm font-semibold text-gelo">Links rápidos</p>
         <ul class="space-y-2 text-sm">
-          <li><a class="hover:text-gold" href="#servicos">Tratamentos</a></li>
-          <li><a class="hover:text-gold" href="#skincare">Skincare</a></li>
+          <li><a class="hover:text-gold" href="#tratamentos" data-tratcat="Todos">Tratamentos</a></li>
+          <li><a class="hover:text-gold" href="#produtos" data-abrecat="Todos">Skincare</a></li>
           <li><a class="hover:text-gold" href="#sobre">Sobre</a></li>
           <li><a class="hover:text-gold" href="#duvidas">Dúvidas</a></li>
           <li><a class="hover:text-gold" href="#contato">Contato</a></li>
@@ -503,6 +503,27 @@
         <div id="lojaGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
         <button data-lis-rotina class="mt-8 w-full rounded-full bg-choc px-6 py-3 font-semibold text-gelo sm:hidden">Não sei qual escolher · falar com a Lis</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================== PÁGINAS DE TRATAMENTOS E MENTORIA ===================== -->
+  <!-- Mesmo jeito da página de produtos: abre por cima do site (#tratamentos ou #mentoria). -->
+  <div id="pag" class="fixed inset-0 z-40 hidden flex-col bg-gelo" role="dialog" aria-modal="true" aria-labelledby="pagTit">
+    <div class="border-b border-linha bg-gelo">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3">
+        <button data-fecharpag class="inline-flex shrink-0 items-center gap-1 rounded-full border-[1.5px] border-choc px-4 py-2 text-sm font-semibold transition hover:bg-choc hover:text-gelo" aria-label="Voltar ao site">← Voltar</button>
+        <div class="min-w-0 flex-1">
+          <h2 id="pagTit" class="truncate font-serif text-2xl leading-tight lg:text-3xl"></h2>
+          <p id="pagSub" class="truncate text-xs text-suave"></p>
+        </div>
+        <button id="pagAcao" class="hidden shrink-0 rounded-full bg-choc px-4 py-2 text-sm font-semibold text-gelo transition hover:brightness-125 sm:inline-flex"></button>
+      </div>
+      <div id="pagCatsBox" class="mx-auto max-w-6xl px-5 pb-3">
+        <div id="pagCats" class="flex gap-2 overflow-x-auto pb-1" role="toolbar" aria-label="Áreas"></div>
+      </div>
+    </div>
+    <div id="pagScroll" class="flex-1 overflow-y-auto overscroll-contain">
+      <div id="pagCorpo" class="mx-auto max-w-6xl px-5 pb-32 pt-5"></div>
     </div>
   </div>
 
@@ -559,6 +580,7 @@ seringa:'data:image/webp;base64,UklGRnJZAQBXRUJQVlA4IGZZAQAQdQadASpWAwAFPjEYikQi
     horario: 'Somente com agendamento · Seg e qua: 9h–12h e 15h30–19h30 · Ter, qui e sex: 9h–13h e 14h–18h · Sáb e dom: 8h–12h',
     cnpj: null,             // ex.: '00.000.000/0001-00'
   };
+  window.SANTE_IMG = IMG; // usado pelas páginas de tratamentos e mentoria
 
   // Depoimentos REAIS (com autorização da paciente). Enquanto vazio, a seção mostra fotos e o Instagram.
   // Formato: { nome: 'Maria S.', perfil: 'Paciente de preenchimento labial', texto: '...', foto: null }
@@ -682,7 +704,7 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
       <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-creme text-goldd transition group-hover:bg-choc group-hover:text-gold"><svg class="ico" viewBox="0 0 24 24">${s.icone}</svg></span>
       <h3 class="mt-5 font-serif text-2xl">${s.titulo}</h3>
       <p class="mt-2 flex-1 text-[15px] leading-relaxed text-suave">${s.texto}</p>
-      <button data-servico="${i}" class="mt-5 inline-flex items-center gap-2 self-start font-semibold text-goldd transition group-hover:gap-3">Saiba mais <span aria-hidden="true">→</span></button>
+      <button data-tratcat="${s.cat}${s.extra ? '|' + s.extra : ''}" class="mt-5 inline-flex items-center gap-2 self-start font-semibold text-goldd transition group-hover:gap-3">Saiba mais <span aria-hidden="true">→</span></button>
     </article>`).join('') + `
     <article class="reveal flex flex-col rounded-3xl bg-choc p-6 text-gelo transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-choc"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
@@ -734,38 +756,8 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
   modal.addEventListener('click', e => { if (e.target === modal) fecharModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) fecharModal(); });
 
-  const lista = itens => `<ul class="divide-y divide-linha border-y border-linha">${itens.map(([, n, d, , pr]) => `<li class="flex items-start justify-between gap-4 py-4"><div><p class="font-semibold">${n}</p><p class="mt-1 text-sm text-suave">${d}</p><p class="mt-2 flex flex-wrap gap-1.5">${(pr && pr.length ? pr : [['Valor após avaliação', null]]).map(([o, v]) => `<span class="rounded-full bg-creme px-2.5 py-1 text-xs text-suave">${o}${v ? ` <b class="font-semibold text-choc">${fmtR(v)}</b>` : ''}</span>`).join('')}</p></div><a href="${wa(`Olá! Gostaria de saber sobre ${n} na Santé Excellence.`)}" target="_blank" rel="noopener" class="shrink-0 rounded-full border border-choc px-4 py-2 text-sm font-semibold transition hover:bg-choc hover:text-gelo">Perguntar</a></li>`).join('')}</ul><p class="mt-4 text-sm text-suave">${NOTA_PRECO} Avaliação personalizada: R$ 100,00, não cobrados se você fizer algum procedimento. Dia e horário combinados pelo WhatsApp.</p>`;
-
   document.addEventListener('click', e => {
-    const sv = e.target.closest('[data-servico]');
-    if (sv) {
-      const s = SERVICOS[sv.dataset.servico];
-      const itens = PROC_CATS.filter(c => c[0] === s.cat || c[0] === s.extra).flatMap(c => c[3]);
-      abrirModal(s.titulo, lista(itens));
-      return;
-    }
     const md = e.target.closest('[data-modal]');
-    if (md && md.dataset.modal === 'mentoria') {
-      abrirModal('Mentoria A Chave da HOF', `
-        <p class="text-suave">Mentoria VIP com a Dra. Angélica César, na Santé Excellence. <b class="text-choc">Vagas limitadas — estão acabando!</b></p>
-        <ul class="mt-4 divide-y divide-linha border-y border-linha text-[15px]">
-          <li class="py-3"><b>15/01 · Módulo 1</b> — Toxina botulínica, estética regenerativa, precificação e skincare coreano</li>
-          <li class="py-3"><b>16/01 · Módulo 1</b> — Prática clínica supervisionada de toxina</li>
-          <li class="py-3"><b>29/01 · Módulo 2</b> — Perfilplastia e retorno dos pacientes do módulo 1</li>
-          <li class="py-3"><b>30/01 · Módulo 2</b> — Prática de preenchimentos e encerramento</li>
-        </ul>
-        <ul class="mt-4 list-disc space-y-1 pl-5 text-[15px] text-suave">
-          <li>Para profissionais da saúde que atuam na harmonização facial · só 4 vagas por turma</li>
-          <li>Sexta das 9h às 19h e sábado das 9h às 13h · certificado, materiais inclusos e pacientes modelo fornecidos</li>
-          <li>Cancelamento até 1 semana antes para reembolso; depois, realocação em outra turma mediante taxa</li>
-          <li>Inscrição: R$ 200 até 20/12</li>
-          <li>Mentoria: R$ 3.000 em até 10x no cartão ou 5% de desconto à vista até o dia da mentoria</li>
-          <li>Pagamento integral até 20/12: isenção da inscrição</li>
-          <li>Bônus: um procedimento gratuito (botox, nariz, boca ou mento) para você ou seu paciente</li>
-        </ul>
-        <a href="${wa('Olá! Tenho interesse na Mentoria A Chave da HOF.')}" target="_blank" rel="noopener" class="mt-6 inline-flex w-full justify-center rounded-full bg-choc px-6 py-4 font-semibold text-gelo">Quero minha vaga</a>`);
-      return;
-    }
     if (md && md.dataset.modal === 'privacidade') {
       abrirModal('Política de Privacidade', `<div class="space-y-3 text-[15px] leading-relaxed text-suave">
         <p>A Santé Excellence respeita a sua privacidade e segue a Lei Geral de Proteção de Dados (LGPD).</p>
@@ -1017,18 +1009,129 @@ function renderLoja(){
 }
 function abrirLoja(cat){
   catSel=cat||'Todos';busca='';document.getElementById('lojaBusca').value='';
+  if(pagAberta())esconderPag();
   const el=document.getElementById('loja');el.classList.remove('hidden');el.classList.add('flex');
   document.documentElement.classList.add('loja-aberta');
   renderLoja();document.getElementById('lojaScroll').scrollTop=0;
   if(!(history.state&&history.state.loja))history.pushState({loja:1},'','#produtos');
   setTimeout(()=>el.querySelector('[data-fecharloja]').focus({preventScroll:true}),50);
 }
+/* a classe loja-aberta trava o site por trás enquanto qualquer página (produtos, tratamentos, mentoria) está aberta */
+const travaPaginas=()=>document.documentElement.classList.toggle('loja-aberta',lojaAberta()||pagAberta());
 function esconderLoja(){
   const el=document.getElementById('loja');el.classList.add('hidden');el.classList.remove('flex');
-  document.documentElement.classList.remove('loja-aberta');
+  travaPaginas();
 }
 function fecharLoja(){if(history.state&&history.state.loja){history.back();return}esconderLoja();if(location.hash==='#produtos')history.replaceState(null,'',location.pathname+location.search)}
-addEventListener('popstate',()=>{if(history.state&&history.state.loja){if(!lojaAberta())abrirLoja(catSel)}else if(lojaAberta())esconderLoja()});
+addEventListener('popstate',()=>{const st=history.state||{};
+  if(st.loja){if(pagAberta())esconderPag();if(!lojaAberta())abrirLoja(catSel)}
+  else if(st.pag){if(lojaAberta())esconderLoja();mostrarPag(st.pag,st.cats,false)}
+  else{if(lojaAberta())esconderLoja();if(pagAberta())esconderPag()}});
+
+/* ===== páginas de tratamentos e mentoria ===== */
+const PAG={tipo:null,cats:['Todos']};
+const pagAberta=()=>!document.getElementById('pag').classList.contains('hidden');
+const fotoSite=k=>(window.SANTE_IMG||{})[k]||'';
+const botaoInteresse=(attr,id,on)=>`<button ${attr}="${id}" class="whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold transition ${on?'bg-gold text-choc':'bg-choc text-gelo hover:brightness-125'}">${on?'✓ Tenho interesse':'Tenho interesse'}</button>`;
+function bannerFoto(foto,titulo,frase,pos){
+  return `<div class="relative mb-5 overflow-hidden rounded-3xl bg-creme">
+    <img src="${fotoSite(foto)}" alt="" class="aspect-[16/9] w-full object-cover sm:aspect-[21/8]" style="object-position:center ${pos||'30%'}">
+    <div class="absolute inset-0 bg-gradient-to-t from-[#3A2418]/90 via-[#3A2418]/35 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 p-5 text-gelo sm:p-7"><h3 class="font-serif text-3xl leading-tight sm:text-4xl">${titulo}</h3><p class="mt-1 max-w-xl text-sm text-[#F1E7DA] sm:text-base">${frase}</p></div>
+  </div>`;
+}
+function cartaoProc(p){
+  const pr=p[4]||[];
+  return `<article class="flex flex-col rounded-2xl border border-linha bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
+    <h4 class="text-lg font-semibold leading-snug">${p[1]}</h4>
+    <p class="mt-2 text-sm leading-relaxed text-suave"><b class="font-semibold text-choc">O que faz:</b> ${p[2]}</p>
+    <div class="mt-auto pt-4"><div class="border-t border-linha pt-3">${pr.length?pr.map(([o,v])=>`<p class="flex items-baseline justify-between gap-3 py-0.5 text-sm"><span class="text-suave">${o}</span><b class="whitespace-nowrap font-serif text-xl">${fmtR(v)}</b></p>`).join(''):'<p class="flex items-baseline justify-between gap-3 text-sm"><span class="text-suave">Valor</span><b class="font-serif text-lg">na avaliação</b></p>'}</div></div>
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <a href="${wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Gostaria de saber sobre ${p[1]} na Santé Excellence.`)}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-choc px-3 py-2.5 text-center text-sm font-semibold transition hover:bg-creme">Perguntar</a>
+      ${botaoInteresse('data-interesse',p[0],S.procs.has(p[0]))}
+    </div></article>`;
+}
+function cartaoCombo([id,n,d,v]){
+  return `<article class="flex flex-col rounded-2xl border border-gold/50 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
+    <span class="text-xs font-semibold text-goldd">Combo</span>
+    <h4 class="mt-1 text-lg font-semibold leading-snug">${n}</h4>
+    <p class="mt-2 text-sm leading-relaxed text-suave"><b class="font-semibold text-choc">O que faz:</b> ${d}</p>
+    <b class="mt-auto pt-4 font-serif text-2xl">${fmtR(v)}</b>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <a href="${wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Tenho interesse no combo ${n} (${fmtR(v)}).`)}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-choc px-3 py-2.5 text-center text-sm font-semibold transition hover:bg-creme">Perguntar</a>
+      ${botaoInteresse('data-combo',id,S.combos.has(id))}
+    </div></article>`;
+}
+const notaTrat=()=>`<div class="mt-4 rounded-3xl border border-linha bg-white p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+  <p class="text-sm leading-relaxed text-suave">${NOTA_PRECO} A avaliação com a Dra. Angélica custa <b class="text-choc">R$ 100,00</b> e não é cobrada se você fizer algum procedimento.</p>
+  <button data-agendar class="mt-4 w-full shrink-0 rounded-full bg-choc px-6 py-3 font-semibold text-gelo sm:mt-0 sm:w-auto">Agendar avaliação</button></div>`;
+function renderTratamentos(){
+  const nomes=['Todos',...PROC_CATS.map(c=>c[0]),'Combos'];
+  const sel=PAG.cats.includes('Todos')?nomes.slice(1):PAG.cats;
+  document.getElementById('pagCats').innerHTML=nomes.map(c=>{const on=c==='Todos'?PAG.cats.includes('Todos'):PAG.cats.includes(c);return `<button class="shrink-0 rounded-full border px-4 py-2 text-sm transition ${on?'border-choc bg-choc text-gelo':'border-linha bg-white hover:border-goldd'}" data-pagcat="${c}" aria-pressed="${on}">${c}</button>`}).join('');
+  const ativo=document.querySelector('#pagCats [aria-pressed="true"]');if(ativo)ativo.scrollIntoView({block:'nearest',inline:'center'});
+  const um=sel.length===1?PROC_CATS.find(c=>c[0]===sel[0]):null;
+  document.getElementById('pagTit').textContent=PAG.cats.includes('Todos')?'Tratamentos':sel.length===1?sel[0]:'Tratamentos';
+  document.getElementById('pagSub').textContent=um?um[2]:sel[0]==='Combos'&&sel.length===1?'Protocolos que juntam tratamentos com preço especial.':`${PROCEDIMENTOS.length} procedimentos e ${COMBOS.length} combos`;
+  document.getElementById('pagCorpo').innerHTML=sel.map(c=>{
+    if(c==='Combos')return `<section class="mb-12"><div class="mb-5 rounded-3xl bg-choc p-6 text-gelo sm:p-7"><h3 class="font-serif text-3xl sm:text-4xl">Combos queridinhos</h3><p class="mt-1 text-sm text-[#E6D9C8] sm:text-base">Mais resultado em um só plano, com preço especial.</p></div><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${COMBOS.map(cartaoCombo).join('')}</div></section>`;
+    const cat=PROC_CATS.find(x=>x[0]===c);if(!cat)return '';
+    return `<section class="mb-12">${bannerFoto(cat[1],cat[0],cat[2])}<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cat[3].map(cartaoProc).join('')}</div></section>`;
+  }).join('')+notaTrat();
+}
+function renderMentoria(){
+  const M=MENTORIA_INFO;
+  document.getElementById('pagTit').textContent='Mentoria A Chave da HOF';
+  document.getElementById('pagSub').textContent='Com a Dra. Angélica César · 4 vagas por turma';
+  document.getElementById('pagCats').innerHTML='';
+  document.getElementById('pagCorpo').innerHTML=`${bannerFoto('procedimento','Mentoria A Chave da HOF','Teoria, prática supervisionada e gestão financeira, na Santé Excellence. '+M.vagas,'25%')}
+  <div class="grid gap-5 lg:grid-cols-3">
+    <div class="space-y-4 lg:col-span-2">
+      <h3 class="font-serif text-3xl">Programação</h3>
+      ${MENTORIA_DIAS.map(([dia,tit,blocos])=>`<article class="rounded-2xl border border-linha bg-white p-5">
+        <p class="text-xs font-semibold text-goldd">${dia}</p><h4 class="mt-1 text-lg font-semibold leading-snug">${tit.replace(/^[^—]*— /,'')}</h4>
+        <p class="text-xs text-suave">${tit.split(' — ')[0]}</p>
+        ${blocos.map(([b,itens])=>`<div class="mt-3"><p class="text-sm font-semibold">${b}</p><ul class="mt-1 list-disc space-y-0.5 pl-5 text-sm text-suave">${itens.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')}
+      </article>`).join('')}
+    </div>
+    <aside class="order-first space-y-4 lg:order-none">
+      <div class="rounded-2xl bg-choc p-6 text-gelo lg:sticky lg:top-4">
+        <p class="text-sm font-semibold text-gold">Investimento</p>
+        <p class="mt-1 font-serif text-4xl">R$ 3.000</p>
+        <p class="text-sm text-[#E6D9C8]">em até 10x no cartão, ou 5% de desconto à vista (R$ 2.850) até o dia da mentoria</p>
+        <ul class="mt-4 space-y-2 border-t border-gold/30 pt-4 text-sm text-[#F1E7DA]">
+          <li>Inscrição: R$ 200 até 20/12</li>
+          <li>Pagando o valor integral até 20/12, você não paga a inscrição</li>
+          <li><b class="text-gold">Bônus:</b> um procedimento gratuito (botox, nariz, boca ou mento) para você ou seu paciente</li>
+        </ul>
+        <a href="${wa('Olá! Tenho interesse na Mentoria A Chave da HOF.')}" target="_blank" rel="noopener" class="mt-5 flex w-full justify-center rounded-full bg-gold px-6 py-3 font-semibold text-choc">Quero minha vaga</a>
+        <button data-ment-lis class="mt-2 flex w-full justify-center rounded-full border border-gold px-6 py-3 font-semibold text-gold">Tirar dúvidas com a Lis</button>
+      </div>
+      <div class="rounded-2xl border border-linha bg-white p-5 text-sm leading-relaxed text-suave">
+        <p class="font-semibold text-choc">Como funciona</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5"><li>${M.publico}</li><li>${M.horario}</li><li>${M.certificado} ${M.materiais}</li><li>${M.paciente}</li><li>${M.cancelamento}</li></ul>
+      </div>
+    </aside>
+  </div>`;
+}
+function renderPag(){
+  if(!pagAberta())return;
+  document.getElementById('pagCatsBox').classList.toggle('hidden',PAG.tipo!=='tratamentos');
+  const ac=document.getElementById('pagAcao');
+  if(PAG.tipo==='mentoria'){renderMentoria();ac.textContent='Quero minha vaga';ac.dataset.acao='mentoria'}
+  else{renderTratamentos();ac.textContent='Agendar avaliação';ac.dataset.acao='agendar'}
+}
+function mostrarPag(tipo,cats,push){
+  PAG.tipo=tipo;PAG.cats=cats&&cats.length?cats:['Todos'];
+  if(lojaAberta())esconderLoja();
+  const el=document.getElementById('pag');el.classList.remove('hidden');el.classList.add('flex');travaPaginas();
+  renderPag();document.getElementById('pagScroll').scrollTop=0;
+  const hash=tipo==='mentoria'?'#mentoria':'#tratamentos';
+  if(push){const st=history.state||{};(st.pag||st.loja?history.replaceState:history.pushState).call(history,{pag:tipo,cats:PAG.cats},'',hash)}
+  setTimeout(()=>el.querySelector('[data-fecharpag]').focus({preventScroll:true}),50);
+}
+function esconderPag(){const el=document.getElementById('pag');el.classList.add('hidden');el.classList.remove('flex');travaPaginas()}
+function fecharPag(){if(history.state&&history.state.pag){history.back();return}esconderPag();if(/^#(tratamentos|mentoria)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function renderCatalogo(){
   const el=document.getElementById('prods');if(!el)return;
   {
@@ -1048,7 +1151,7 @@ function renderBag(){
   document.getElementById('bagQ').textContent=n?`${n} ${n>1?'itens':'item'} na sacola${extra?` + ${extra} interesse${extra>1?'s':''}`:''}`:`${extra} interesse${extra>1?'s':''} selecionado${extra>1?'s':''}`;
   document.getElementById('bagT').textContent=n?`${brl(total())} · Finalizar`:'Enviar no WhatsApp';
 }
-function refresh(){renderCatalogo();renderLoja();renderBag()}
+function refresh(){renderCatalogo();renderLoja();renderPag();renderBag()}
 /* sugestões da Lis: complementos que fazem sentido */
 const DICAS=[
   {se:p=>['Clareadores e vitamina C','Retinal e anti-idade','Tônicos e pads'].includes(p.cat),falta:'Proteção solar',id:'pce',txt:'Uma dica de amiga: quem usa clareador, ácido ou retinal precisa de protetor solar todos os dias, senão a pele mancha de novo. O Protetor Centella (R$ 156,00) é leve, sem cheiro e serve pra todo tipo de pele.'},
@@ -1446,11 +1549,20 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cat]');if(c){catSel=c.dataset.cat;renderLoja();document.getElementById('lojaScroll').scrollTop=0;return}
   const ac=e.target.closest('[data-abrecat]');if(ac){e.preventDefault();abrirLoja(ac.dataset.abrecat);return}
   if(e.target.closest('[data-fecharloja]')){fecharLoja();return}
+  const tc=e.target.closest('[data-tratcat]');if(tc){e.preventDefault();mostrarPag('tratamentos',tc.dataset.tratcat.split('|'),true);return}
+  const pg=e.target.closest('[data-pagina]');if(pg){e.preventDefault();mostrarPag(pg.dataset.pagina,null,true);return}
+  const pc=e.target.closest('[data-pagcat]');if(pc){PAG.cats=[pc.dataset.pagcat];if(history.state&&history.state.pag)history.replaceState({pag:PAG.tipo,cats:PAG.cats},'');renderPag();document.getElementById('pagScroll').scrollTop=0;return}
+  if(e.target.closest('[data-fecharpag]')){fecharPag();return}
+  const it=e.target.closest('[data-interesse]');if(it){const id=it.dataset.interesse,pr=PROCEDIMENTOS.find(x=>x[0]===id);if(S.procs.has(id)){S.procs.delete(id);refresh();toast('Tirei '+pr[1]+' da sua lista.')}else{S.procs.add(id);refresh();toast('Anotei seu interesse em '+pr[1]+'. Toque na sacola pra enviar tudo no WhatsApp.')}return}
+  const cb=e.target.closest('[data-combo]');if(cb){const id=cb.dataset.combo,co=COMBOS.find(x=>x[0]===id);if(S.combos.has(id)){S.combos.delete(id);refresh();toast('Tirei o combo '+co[1]+' da sua lista.')}else{S.combos.add(id);refresh();toast('Anotei seu interesse no combo '+co[1]+'. Toque na sacola pra enviar tudo no WhatsApp.')}return}
+  if(e.target.closest('[data-ment-lis]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Quero saber da mentoria','u');setTimeout(fluxoMent,300)}return}
+  const pa=e.target.closest('#pagAcao');if(pa){if(pa.dataset.acao==='mentoria')window.open(wa('Olá! Tenho interesse na Mentoria A Chave da HOF.'),'_blank','noopener');else agendarComLis();return}
   if(e.target.closest('[data-lis-rotina]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Não sei qual escolher','u');setTimeout(fluxoRotina,300)}return}
 });
 document.getElementById('lojaBusca').addEventListener('input',e=>{busca=e.target.value;if(busca.trim())catSel='Todos';renderLoja()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lojaAberta()&&!$('#sheet').classList.contains('open'))fecharLoja()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#sheet').classList.contains('open'))return;if(pagAberta())fecharPag();else if(lojaAberta())fecharLoja()});
 if(location.hash==='#produtos'){history.replaceState({loja:1},'','#produtos');abrirLoja('Todos')}
+else if(location.hash==='#tratamentos'||location.hash==='#mentoria'){const t=location.hash.slice(1);history.replaceState({pag:t,cats:['Todos']},'',location.hash);mostrarPag(t,['Todos'],false)}
 document.getElementById('bag').addEventListener('click',()=>{abrirChat();if(S.nome){zone.innerHTML='';setTimeout(revisao,200)}});
 function toast(txt,q){
   let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.className='fixed left-1/2 top-20 z-50 w-[min(92vw,460px)] -translate-x-1/2 rounded-2xl border border-linha bg-white p-4 text-sm shadow-2xl';document.body.appendChild(t)}
@@ -1462,8 +1574,12 @@ refresh();
 /* abrir e fechar */
 {const n=store.get().nome;if(n)S.nome=n;}
 $('#atName').textContent=`${ASSISTENTE} · ${CLINICA.nome}`;
-document.querySelectorAll('[data-lis]').forEach(b=>b.addEventListener('click',abrirChat));
-document.querySelectorAll('[data-agendar]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}));
+/* botões da Lis e de agendar, inclusive os que aparecem depois (páginas de tratamentos e mentoria) */
+function agendarComLis(){const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}
+document.addEventListener('click',e=>{
+  const ag=e.target.closest('[data-agendar]');if(ag){e.preventDefault();agendarComLis();return}
+  if(e.target.closest('[data-lis]'))abrirChat();
+});
 $('#close').onclick=fechar;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')fechar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('open'))fechar()});

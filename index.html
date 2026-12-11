@@ -1043,18 +1043,44 @@ function bannerFoto(foto,titulo,frase,pos){
 // foto de cada procedimento: número = antes e depois real da clínica (img/resultados); @nome = foto da clínica
 const FOTO_PROC={labial:1,rino:4,mento:10,mandibula:15,malar:12,sulco:11,marionete:16,mdcodes:13,botox:18,recontorno:6,lentes:9,
   'c-botoxboca':2,'c-perfil':14,'c-rugas':7,'c-pele':19,
-  olheiras:'@marcacao',temporas:'@ombro',masseter:'@procedimento',nefertiti:'@marcacao',gengival:'@consultorio',
-  bioestimulador:'@seringa',ultrassom:'@procedimento',fios:'@marcacao',papada:'@ombro',emptiers:'@ombro',bichectomia:'@consultorio',
-  glassskin:'@logo',pdrn:'@procedimento',laser:'@procedimento',microagulhamento:'@marcacao',skinbooster:'@seringa',peeling:'@logo',
-  avalodonto:'@consultorio',limpeza:'@estante',facetas:'@consultorio',diastema:'@estante',clarcaseiro:'@estante',clarconsultorio:'@consultorio',
-  'c-ultrabio':'@seringa','c-lifting':'@procedimento'};
+  olheiras:'*olheiras',temporas:'#temporas',masseter:'#masseter',nefertiti:'#nefertiti',gengival:'#gengival',
+  bioestimulador:'#bioestimulador',ultrassom:'#ultrassom',fios:'#fios',papada:'@ombro',emptiers:'@ombro',bichectomia:'#bichectomia',
+  glassskin:'#glassskin',pdrn:'#pdrn',laser:'#laser',microagulhamento:'#microagulhamento',skinbooster:'#skinbooster',peeling:'#peeling',
+  avalodonto:'#avalodonto',limpeza:'#limpeza',facetas:'#facetas',diastema:'#diastema',clarcaseiro:'#clarcaseiro',clarconsultorio:'#clarconsultorio',
+  'c-ultrabio':'#c-ultrabio','c-lifting':'@procedimento'};
 function fotoProc(id,nome){
   const f=FOTO_PROC[id]; if(f==null) return '';
-  const real=typeof f==='number';
-  const src=real?`img/resultados/${String(f).padStart(2,'0')}.webp`:fotoSite(f.slice(1));
-  return `<div class="relative aspect-[4/3] w-full overflow-hidden bg-creme"><img src="${src}" alt="${real?'Antes e depois de '+nome+' na Santé':''}" loading="lazy" class="h-full w-full object-cover" style="object-position:center 30%">${real?'<span class="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-choc shadow-sm">Resultado na Santé</span>':''}</div>`;
+  const real=typeof f==='number', net=!real&&f[0]==='#', ia=!real&&f[0]==='*';
+  const src=real?`img/resultados/${String(f).padStart(2,'0')}.webp`:net?`img/procedimentos/${f.slice(1)}.jpg`:ia?`img/ia/${f.slice(1)}.jpg`:fotoSite(f.slice(1));
+  return `<div class="relative aspect-[4/3] w-full overflow-hidden bg-creme"><img src="${src}" alt="${real?'Antes e depois de '+nome+' na Santé':''}" loading="lazy" class="h-full w-full object-cover" style="object-position:center 30%">${real?'<span class="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-choc shadow-sm">Resultado na Santé</span>':net?'<span class="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white">Imagem ilustrativa</span>':ia?'<span class="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white">Imagem feita por IA</span>':''}</div>`;
 }
-function cartaoProc(p){  const pr=p[4]||[];
+// créditos das imagens ilustrativas (licenças livres, via Openverse): [título, autor, licença, link da licença, página original]
+const CREDITOS_IMG=[
+ ['Beauty Skincare','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/beauty-skincare-LRSAT4NCLS'],
+ ['Beauty Skincare','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/beauty-skincare-CC9TYE8VJY'],
+ ['Beauty Skincare','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/beauty-skincare-U5MEPX1OVV'],
+ ['Woman Skin','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/woman-skin-3AECYIAEDE'],
+ ['Woman Skin','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/woman-skin-VEP8AYJMNI'],
+ ['Woman Skin','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/woman-skin-0CAUJR8SRJ'],
+ ['Woman Skin','Authentic Stock','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','https://stocksnap.io/photo/woman-skin-HIZNJOUVSY'],
+ ['facial','Zenspa1','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/93609956@N05/9865582355'],
+ ['Syringe 5 With Drops','ZaldyImg','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/8499561@N02/2755481069'],
+ ['Syringe 2 With Drops','ZaldyImg','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/8499561@N02/2756332192'],
+ ['Skinovatio-SRM facial treatment room','kurmanstaff','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/62558987@N07/52669834880'],
+ ['Doctor performs Botox injection','celizabethwriter','PDM 1.0','https://creativecommons.org/publicdomain/mark/1.0/','https://www.flickr.com/photos/195530668@N05/52057809396'],
+ ['Chest and Neck','elements_of_this_world','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/135717563@N05/43059251662'],
+ ['Side Facing Woman with Black Headphones','bradjavernick','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/156466858@N02/30762692837'],
+ ['January 5, 2011','Jeremy Jenum','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/63947148@N00/5347010719'],
+ ['Pearly Whites Dental Clinic','dbgg1979','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/11538141@N08/3754556565'],
+ ['USS Ronald Reagan (CVN 76) Dental','NavyMedicine','PDM 1.0','https://creativecommons.org/publicdomain/mark/1.0/','https://www.flickr.com/photos/61270229@N05/51345023322'],
+ ['USS Ronald Reagan (CVN 76) Dental','NavyMedicine','PDM 1.0','https://creativecommons.org/publicdomain/mark/1.0/','https://www.flickr.com/photos/61270229@N05/51346488924'],
+ ['Needlicious','Conor Lawless','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/15489034@N00/1573132880'],
+ ['a tooth','Dr. Partha Sarathi Sahana','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/124018523@N04/14848998042'],
+ ['dentist','wonderferret','BY 2.0','https://creativecommons.org/licenses/by/2.0/','https://www.flickr.com/photos/65555826@N00/395162287']
+];
+const creditosImg=()=>`<details class="mt-8 rounded-2xl border border-linha bg-white/60 p-4 text-xs text-suave"><summary class="cursor-pointer font-semibold">Créditos das imagens ilustrativas</summary><p class="mt-2">Imagens de bancos com licença livre, usadas só para ilustrar o procedimento. Não são resultados da clínica.</p><ul class="mt-2 space-y-1">${CREDITOS_IMG.map(([t,a,l,lu,f])=>`<li>&ldquo;${t}&rdquo; por ${a} · <a class="underline" href="${f}" target="_blank" rel="noopener">fonte</a> · ${lu?`<a class="underline" href="${lu}" target="_blank" rel="noopener">${l}</a>`:l}</li>`).join('')}</ul></details>`;
+function cartaoProc(p){
+  const pr=p[4]||[];
   return `<article class="flex flex-col overflow-hidden rounded-2xl border border-linha bg-white transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">${fotoProc(p[0],p[1])}<div class="flex flex-1 flex-col p-5">
     <h4 class="text-lg font-semibold leading-snug">${p[1]}</h4>
     <p class="mt-2 text-sm leading-relaxed text-suave"><b class="font-semibold text-choc">O que faz:</b> ${p[2]}</p>
@@ -1090,7 +1116,7 @@ function renderTratamentos(){
     if(c==='Combos')return `<section class="mb-12"><div class="mb-5 rounded-3xl bg-choc p-6 text-gelo sm:p-7"><h3 class="font-serif text-3xl sm:text-4xl">Combos queridinhos</h3><p class="mt-1 text-sm text-[#E6D9C8] sm:text-base">Mais resultado em um só plano, com preço especial.</p></div><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${COMBOS.map(cartaoCombo).join('')}</div></section>`;
     const cat=PROC_CATS.find(x=>x[0]===c);if(!cat)return '';
     return `<section class="mb-12">${bannerFoto(cat[1],cat[0],cat[2])}<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cat[3].map(cartaoProc).join('')}</div></section>`;
-  }).join('')+notaTrat();
+  }).join('')+notaTrat()+creditosImg();
 }
 function renderMentoria(){
   const M=MENTORIA_INFO;

@@ -53,6 +53,7 @@
     html.loja-aberta #bag, html.loja-aberta #lisBubble { z-index: 45; }
     html.loja-aberta #lisTip { display: none; }
     #loja .foto svg { width: 100%; height: 100%; }
+    @media (min-width:1024px){ #resGrid.res-poucos .res-card:nth-child(n+7){ display:none; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; } }
   </style>
   <style>
@@ -135,10 +136,10 @@
       <nav class="hidden lg:block" aria-label="Menu principal">
         <ul class="flex items-center gap-1 text-[15px]">
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#servicos">Tratamentos</a></li>
+          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#resultados">Resultados</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#sobre">Sobre</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#depoimentos">Resultados</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#duvidas">Dúvidas</a></li>
+                    <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#duvidas">Dúvidas</a></li>
           <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#contato">Contato</a></li>
         </ul>
       </nav>
@@ -155,10 +156,10 @@
     <nav id="menuMobile" class="hidden border-t border-linha bg-gelo lg:hidden" aria-label="Menu mobile">
       <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3 text-base">
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#servicos">Tratamentos</a></li>
+          <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#resultados">Resultados</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#sobre">Sobre</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#depoimentos">Resultados</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#duvidas">Dúvidas</a></li>
+                <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#duvidas">Dúvidas</a></li>
         <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#contato">Contato</a></li>
         <li class="pt-2"><button data-agendar class="flex w-full justify-center rounded-full bg-choc px-5 py-3 font-semibold text-gelo">Agendar avaliação</button></li>
       </ul>
@@ -224,67 +225,6 @@
           </div>
           <div id="combos" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
         </div>
-        <!-- skincare e mentoria -->
-        <div class="mt-5 grid gap-5 lg:grid-cols-2">
-          <article class="reveal flex flex-col justify-between gap-6 rounded-3xl border border-linha bg-white p-7 transition hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center">
-            <div>
-              <p class="text-sm font-semibold text-goldd">Skincare coreano</p>
-              <h3 class="mt-1 font-serif text-2xl">Continue o cuidado em casa</h3>
-              <p class="mt-2 text-suave">Protetores, clareadores, ampolas, retinal e kits selecionados pela Santé. Entrega em Fortaleza.</p>
-            </div>
-            <a id="lnkCatalogo" href="#produtos" data-abrecat="Todos" class="shrink-0 rounded-full border-[1.5px] border-choc px-5 py-3 text-center font-semibold transition hover:bg-choc hover:text-gelo">Ver catálogo</a>
-          </article>
-          <article class="reveal flex flex-col justify-between gap-6 rounded-3xl bg-choc p-7 text-gelo transition hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center">
-            <div>
-              <p class="text-sm font-semibold text-gold">Profissionais da saúde · 4 vagas por turma</p>
-              <h3 class="mt-1 font-serif text-2xl">Mentoria A Chave da HOF</h3>
-              <p class="mt-2 text-[#E6D9C8]">Teoria, prática supervisionada e gestão financeira. Módulos em 15–16/01 e 29–30/01.</p>
-            </div>
-            <button data-pagina="mentoria" class="shrink-0 rounded-full bg-gold px-5 py-3 font-semibold text-choc transition hover:brightness-105">Saiba mais</button>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== CATÁLOGO DE SKINCARE ===================== -->
-    <!-- Os produtos vêm da lista CATEGORIAS no script da Lis. A sacola é a mesma da Lis. -->
-    <section id="skincare" class="bg-creme px-5 py-16 lg:py-24">
-      <div class="mx-auto max-w-6xl">
-        <div class="reveal flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-2xl">
-            <p class="mb-3 text-sm font-semibold text-goldd">Skincare coreano</p>
-            <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Catálogo de produtos</h2>
-            <p class="mt-4 text-lg text-suave">Produtos originais e importados. Toque numa categoria, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
-          </div>
-          <button data-lis-rotina class="inline-flex items-center gap-2 rounded-full bg-choc px-6 py-3 font-semibold text-gelo transition hover:-translate-y-0.5 hover:shadow-lg">Não sei qual escolher</button>
-        </div>
-        <div id="prods" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-      </div>
-    </section>
-
-    <!-- ===================== 5. SOBRE / DIFERENCIAIS ===================== -->
-    <section id="sobre" class="px-5 py-16 lg:py-24">
-      <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-        <div class="reveal mx-auto w-full max-w-md">
-          <div class="arch aspect-[4/5] overflow-hidden shadow-xl">
-            <img data-img="logo" alt="Dra. Angélica César na recepção da Santé Excellence, com a logo da clínica ao fundo" class="h-full w-full object-cover" style="object-position:45% 25%">
-          </div>
-        </div>
-        <div class="reveal">
-          <p class="mb-3 text-sm font-semibold text-goldd">Sobre a Santé</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Técnica, cuidado e um olhar só seu</h2>
-          <p class="mt-5 text-lg leading-relaxed text-suave">A Santé Excellence une odontologia e estética avançada em um espaço acolhedor, em Fortaleza. À frente da clínica, a Dra. Angélica César conduz cada tratamento do começo ao fim.</p>
-          <div class="mt-6 rounded-2xl border border-linha bg-white/60 p-5">
-            <p class="font-serif text-2xl">Dra. Angélica César</p>
-            <p class="mt-2 leading-relaxed text-suave">Cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia. Une conhecimento científico, precisão técnica e olhar estético para resultados naturais, sofisticados e individualizados.</p>
-          </div>
-          <p class="mt-4 leading-relaxed text-suave"><b class="font-semibold text-choc">Nossa missão:</b> realçar a beleza de cada paciente com segurança, planejamento individual e resultados naturais.</p>
-          <ul class="mt-8 space-y-5">
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Avaliação individual</p><p class="text-suave">Nada de protocolo pronto: o plano é feito para o seu rosto e o seu objetivo.</p></div></li>
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Foco em resultado natural</p><p class="text-suave">Equilíbrio e proporção para você continuar parecendo você, só que com um ar mais descansado.</p></div></li>
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Cuidado que continua em casa</p><p class="text-suave">Skincare coreano para manter e potencializar o resultado dos tratamentos.</p></div></li>
-          </ul>
-        </div>
       </div>
     </section>
 
@@ -294,9 +234,9 @@
       <div class="reveal max-w-2xl">
         <p class="mb-3 text-sm font-semibold text-goldd">Resultados</p>
         <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Antes e depois na Santé</h2>
-        <p class="mt-4 text-suave">Registros de pacientes atendidos na clínica.<span class="lg:hidden"> Arraste para ver mais.</span></p>
+        <p class="mt-4 text-suave">Registros de pacientes atendidos na clínica.<span class="lg:hidden"> Arraste para o lado para ver mais.</span></p>
       </div>
-      <div class="mt-10 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0">
+      <div id="resGrid" class="res-poucos mt-10 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0">
         <figure class="res-card snap-start shrink-0 w-[80%] sm:w-[46%] lg:w-auto overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm">
           <img src="img/resultados/01.webp" width="675" height="900" loading="lazy" decoding="async" alt="Lábios" class="aspect-square w-full object-cover">
           <figcaption class="p-5"><p class="font-semibold">Lábios</p><p class="mt-1.5 text-sm leading-relaxed text-suave">Contorno bem definido, tom rosado e acabamento brilhante.</p></figcaption>
@@ -378,8 +318,65 @@
           <figcaption class="p-5"><p class="font-semibold">Linhas na testa masculina</p><p class="mt-1.5 text-sm leading-relaxed text-suave">Na foto da esquerda, as sobrancelhas elevadas deixam as linhas horizontais da testa mais visíveis. Na direita, com a expressão mais relaxada, elas ficam menos perceptíveis.</p></figcaption>
         </figure>
       </div>
+      <div class="mt-8 hidden text-center lg:block"><button id="resMais" type="button" class="rounded-full border-[1.5px] border-choc px-6 py-3 font-semibold transition hover:bg-choc hover:text-gelo">Ver mais resultados</button></div>
     </div>
   </section>
+
+    <!-- ===================== CATÁLOGO DE SKINCARE ===================== -->
+    <!-- Os produtos vêm da lista CATEGORIAS no script da Lis. A sacola é a mesma da Lis. -->
+    <section id="skincare" class="bg-creme px-5 py-16 lg:py-24">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal flex flex-wrap items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <p class="mb-3 text-sm font-semibold text-goldd">Skincare coreano</p>
+            <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Catálogo de produtos</h2>
+            <p class="mt-4 text-lg text-suave">Produtos originais e importados. Toque numa categoria, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
+          </div>
+          <button data-lis-rotina class="inline-flex items-center gap-2 rounded-full bg-choc px-6 py-3 font-semibold text-gelo transition hover:-translate-y-0.5 hover:shadow-lg">Não sei qual escolher</button>
+        </div>
+        <div id="prods" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. SOBRE / DIFERENCIAIS ===================== -->
+    <section id="sobre" class="px-5 py-16 lg:py-24">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+        <div class="reveal mx-auto w-full max-w-md">
+          <div class="arch aspect-[4/5] overflow-hidden shadow-xl">
+            <img data-img="logo" alt="Dra. Angélica César na recepção da Santé Excellence, com a logo da clínica ao fundo" class="h-full w-full object-cover" style="object-position:45% 25%">
+          </div>
+        </div>
+        <div class="reveal">
+          <p class="mb-3 text-sm font-semibold text-goldd">Sobre a Santé</p>
+          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Técnica, cuidado e um olhar só seu</h2>
+          <p class="mt-5 text-lg leading-relaxed text-suave">A Santé Excellence une odontologia e estética avançada em um espaço acolhedor, em Fortaleza. À frente da clínica, a Dra. Angélica César conduz cada tratamento do começo ao fim.</p>
+          <div class="mt-6 rounded-2xl border border-linha bg-white/60 p-5">
+            <p class="font-serif text-2xl">Dra. Angélica César</p>
+            <p class="mt-2 leading-relaxed text-suave">Cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia. Une conhecimento científico, precisão técnica e olhar estético para resultados naturais, sofisticados e individualizados.</p>
+          </div>
+          <p class="mt-4 leading-relaxed text-suave"><b class="font-semibold text-choc">Nossa missão:</b> realçar a beleza de cada paciente com segurança, planejamento individual e resultados naturais.</p>
+          <ul class="mt-8 space-y-5">
+            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Avaliação individual</p><p class="text-suave">Nada de protocolo pronto: o plano é feito para o seu rosto e o seu objetivo.</p></div></li>
+            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Foco em resultado natural</p><p class="text-suave">Equilíbrio e proporção para você continuar parecendo você, só que com um ar mais descansado.</p></div></li>
+            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Cuidado que continua em casa</p><p class="text-suave">Skincare coreano para manter e potencializar o resultado dos tratamentos.</p></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MENTORIA (para profissionais) ===================== -->
+    <section id="mentoria-home" class="px-5 pb-16 lg:pb-24">
+      <div class="mx-auto max-w-6xl">
+        <article class="reveal flex flex-col justify-between gap-6 rounded-3xl bg-choc p-7 text-gelo transition hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center">
+            <div>
+              <p class="text-sm font-semibold text-gold">Profissionais da saúde · 4 vagas por turma</p>
+              <h3 class="mt-1 font-serif text-2xl">Mentoria A Chave da HOF</h3>
+              <p class="mt-2 text-[#E6D9C8]">Teoria, prática supervisionada e gestão financeira. Módulos em 15–16/01 e 29–30/01.</p>
+            </div>
+            <button data-pagina="mentoria" class="shrink-0 rounded-full bg-gold px-5 py-3 font-semibold text-choc transition hover:brightness-105">Saiba mais</button>
+          </article>
+      </div>
+    </section>
 
   <!-- ===================== 6. DEPOIMENTOS ===================== -->
     <!-- Os cards aparecem quando a lista DEPOIMENTOS (no script) tiver depoimentos reais.
@@ -387,7 +384,7 @@
     <section id="depoimentos" class="px-5 py-16 lg:py-24">
       <div class="mx-auto max-w-6xl">
         <div class="reveal max-w-2xl">
-          <p class="mb-3 text-sm font-semibold text-goldd">Resultados</p>
+          <p class="mb-3 text-sm font-semibold text-goldd">Depoimentos</p>
           <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Quem passa pela Santé, recomenda</h2>
           <p class="mt-4 text-lg text-suave" id="depIntro">Veja resultados reais e o dia a dia da clínica no nosso Instagram.</p>
         </div>
@@ -456,8 +453,10 @@
         <p class="mb-3 text-sm font-semibold text-gelo">Links rápidos</p>
         <ul class="space-y-2 text-sm">
           <li><a class="hover:text-gold" href="#servicos">Tratamentos</a></li>
+          <li><a class="hover:text-gold" href="#resultados">Resultados</a></li>
           <li><a class="hover:text-gold" href="#produtos" data-abrecat="Todos">Skincare</a></li>
           <li><a class="hover:text-gold" href="#sobre">Sobre</a></li>
+          <li><a class="hover:text-gold" href="#mentoria" data-pagina="mentoria">Mentoria</a></li>
           <li><a class="hover:text-gold" href="#duvidas">Dúvidas</a></li>
           <li><a class="hover:text-gold" href="#contato">Contato</a></li>
         </ul>
@@ -689,7 +688,9 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
   $('#cWa').textContent = CONFIG.whatsappTexto;
   $('#cEnd').textContent = CONFIG.endereco;
   $('#cMap').href = CONFIG.mapa;
-  $('#cHor').textContent = CONFIG.horario;
+  const resMais=document.getElementById('resMais');
+  if(resMais) resMais.onclick=()=>{const g=document.getElementById('resGrid');const abrir=g.classList.toggle('res-poucos')===false;resMais.textContent=abrir?'Ver menos':'Ver mais resultados';if(!abrir)g.scrollIntoView({block:'start'});};
+  $('#cHor').innerHTML = CONFIG.horario.split(' · ').map(t=>'<span class="block">'+t+'</span>').join('');
   $('#ano').textContent = new Date().getFullYear();
   if (CONFIG.cnpj) $('#cnpj').textContent = ` CNPJ ${CONFIG.cnpj}.`;
 

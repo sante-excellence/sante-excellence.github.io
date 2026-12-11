@@ -47,6 +47,12 @@
     .reveal.on { opacity: 1; transform: none; }
     details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
     details[open] .faq-plus { transform: rotate(45deg); }
+    /* página de produtos: cobre o site, que fica parado por trás */
+    html.loja-aberta body { overflow: hidden; }
+    html.loja-aberta body > header, html.loja-aberta body > main, html.loja-aberta body > footer { visibility: hidden; }
+    html.loja-aberta #bag, html.loja-aberta #lisBubble { z-index: 45; }
+    html.loja-aberta #lisTip { display: none; }
+    #loja .foto svg { width: 100%; height: 100%; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; } }
   </style>
   <style>
@@ -193,7 +199,7 @@
     <section aria-label="Destaques da clínica" class="border-y border-linha bg-creme px-5 py-8">
       <ul class="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <li><a href="#servicos" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">23</p><p class="mt-1 text-sm text-suave">procedimentos estéticos</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver tratamentos <span aria-hidden="true">→</span></span></a></li>
-        <li><a id="lnkCatalogo2" href="#skincare" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">33</p><p class="mt-1 text-sm text-suave">produtos de skincare coreano</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver catálogo <span aria-hidden="true">→</span></span></a></li>
+        <li><a id="lnkCatalogo2" href="#produtos" data-abrecat="Todos" class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">33</p><p class="mt-1 text-sm text-suave">produtos de skincare coreano</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver catálogo <span aria-hidden="true">→</span></span></a></li>
         <li><a href="#contato" data-agendar class="group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">1:1</p><p class="mt-1 text-sm text-suave">avaliação individual</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Agendar <span aria-hidden="true">→</span></span></a></li>
         <li><button type="button" data-modal="mentoria" class="w-full group flex h-full flex-col items-center justify-center rounded-2xl border border-linha bg-white px-4 py-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl focus-visible:outline-2 focus-visible:outline-gold"><p class="font-serif text-4xl text-goldd">VIP</p><p class="mt-1 text-sm text-suave">mentoria em HOF</p><span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-goldd transition-all group-hover:gap-2">Ver mentoria <span aria-hidden="true">→</span></span></button></li>
       </ul>
@@ -226,7 +232,7 @@
               <h3 class="mt-1 font-serif text-2xl">Continue o cuidado em casa</h3>
               <p class="mt-2 text-suave">Protetores, clareadores, ampolas, retinal e kits selecionados pela Santé. Entrega em Fortaleza.</p>
             </div>
-            <a id="lnkCatalogo" href="#skincare" class="shrink-0 rounded-full border-[1.5px] border-choc px-5 py-3 text-center font-semibold transition hover:bg-choc hover:text-gelo">Ver catálogo</a>
+            <a id="lnkCatalogo" href="#produtos" data-abrecat="Todos" class="shrink-0 rounded-full border-[1.5px] border-choc px-5 py-3 text-center font-semibold transition hover:bg-choc hover:text-gelo">Ver catálogo</a>
           </article>
           <article class="reveal flex flex-col justify-between gap-6 rounded-3xl bg-choc p-7 text-gelo transition hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center">
             <div>
@@ -252,11 +258,7 @@
           </div>
           <button data-lis-rotina class="inline-flex items-center gap-2 rounded-full bg-choc px-6 py-3 font-semibold text-gelo transition hover:-translate-y-0.5 hover:shadow-lg">Não sei qual escolher</button>
         </div>
-        <div id="catTools" class="sticky top-[68px] z-20 -mx-5 mt-8 hidden border-b border-linha bg-creme/95 px-5 py-3 backdrop-blur">
-          <input id="busca" type="search" placeholder="Buscar por nome, marca ou necessidade (ex.: manchas)" aria-label="Buscar produto" class="w-full rounded-full border border-linha bg-white px-5 py-3 text-base outline-none focus:border-goldd focus:ring-2 focus:ring-gold/40">
-          <div id="cats" class="mt-3 flex gap-2 overflow-x-auto pb-1" role="toolbar" aria-label="Categorias"></div>
-        </div>
-        <div id="prods" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="prods" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
     </section>
 
@@ -477,6 +479,32 @@
 
 
 
+
+  <!-- ===================== PÁGINA DE PRODUTOS ===================== -->
+  <!-- Abre por cima do site (endereço #produtos). Os cartões vêm da lista CATEGORIAS; a sacola é a mesma da Lis. -->
+  <div id="loja" class="fixed inset-0 z-40 hidden flex-col bg-gelo" role="dialog" aria-modal="true" aria-labelledby="lojaTit">
+    <div class="border-b border-linha bg-gelo">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 pt-3">
+        <button data-fecharloja class="inline-flex shrink-0 items-center gap-1 rounded-full border-[1.5px] border-choc px-4 py-2 text-sm font-semibold transition hover:bg-choc hover:text-gelo" aria-label="Voltar ao site">← Voltar</button>
+        <div class="min-w-0 flex-1">
+          <h2 id="lojaTit" class="font-serif text-2xl leading-tight lg:text-3xl">Produtos</h2>
+          <p id="lojaSub" class="truncate text-xs text-suave"></p>
+        </div>
+        <button data-lis-rotina class="hidden shrink-0 rounded-full bg-choc px-4 py-2 text-sm font-semibold text-gelo transition hover:brightness-125 sm:inline-flex">Não sei qual escolher</button>
+      </div>
+      <div class="mx-auto max-w-6xl px-5 pb-3 pt-3">
+        <input id="lojaBusca" type="search" placeholder="Buscar por nome, marca ou necessidade (ex.: manchas)" aria-label="Buscar produto" class="w-full rounded-full border border-linha bg-white px-5 py-2.5 text-base outline-none focus:border-goldd focus:ring-2 focus:ring-gold/40">
+        <div id="lojaCats" class="mt-3 flex gap-2 overflow-x-auto pb-1" role="toolbar" aria-label="Categorias"></div>
+      </div>
+    </div>
+    <div id="lojaScroll" class="flex-1 overflow-y-auto overscroll-contain">
+      <div class="mx-auto max-w-6xl px-5 pb-32 pt-5">
+        <p class="mb-5 text-sm text-suave">Originais e importados · Pix, dinheiro ou cartão em até 10x · Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
+        <div id="lojaGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <button data-lis-rotina class="mt-8 w-full rounded-full bg-choc px-6 py-3 font-semibold text-gelo sm:hidden">Não sei qual escolher · falar com a Lis</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================== LIS · ATENDENTE VIRTUAL ===================== -->
   <button id="bag" class="fixed bottom-5 left-4 z-30 hidden items-center gap-3 rounded-full bg-choc py-2 pl-3 pr-5 text-left text-gelo shadow-xl transition hover:-translate-y-0.5" aria-label="Ver sacola e enviar pedido">
@@ -936,36 +964,81 @@ const wa=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 const S={nome:'',cart:{},procs:new Set(),combos:new Set(),ment:false,resp:{}};
 const store={get(){try{return JSON.parse(localStorage.getItem('sante')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('sante',JSON.stringify(v))}catch(e){}}};
 /* catálogo do site (mesma sacola da Lis) */
-let catSel='Todos',busca='',catAberto=false;
+let catSel='Todos',busca='';
+/* Fotos reais dos produtos: coloque o arquivo em produtos/fotos/ e ligue aqui, ex.: anuo:'produtos/fotos/anuo.jpg'.
+   Enquanto um produto não tem foto, aparece um desenho da embalagem. */
+const FOTOS_PRODUTOS={};
+const EMBALAGEM={anuo:'pump',kitc:'caixa',sabc:'bisnaga',sabp:'bisnaga',zpp:'pote',pdsp:'pote',amp55:'conta',amp100:'conta',amptb:'conta',anus:'conta',axy:'conta',pdrn:'conta',ods25:'bisnaga',ods2:'bisnaga',reed:'conta',pdsc:'pote',vca:'conta',vcm:'pote',reta:'bisnaga',retc:'bisnaga',arc:'pote',nad:'pote',eye:'pote',h345:'pote',b345:'spray',masc:'sache',bj:'bisnaga',pce:'bisnaga',abg:'bastao',abm:'bastao',cel:'bastao',kmp:'caixa',kmc:'caixa'};
+const TOM={'Limpeza':'#E3ECE4','Tônicos e pads':'#E2E8EE','Ampolas e séruns':'#EFE3D7','Clareadores e vitamina C':'#F4E7C9','Retinal e anti-idade':'#EADFEA','Hidratação':'#DDEBEE','Proteção solar':'#F6E4C8','Kits de viagem':'#EDE3DA'};
+function desenhoEmbalagem(tipo,tom){
+  const s='stroke="#3A2418" stroke-width="2.5" stroke-linejoin="round"',F='fill="#FFFDF9"',G='fill="#C9A466"',C='fill="#3A2418"',L=`fill="${tom}"`;
+  const formas={
+    conta:`<rect x="72" y="70" width="56" height="74" rx="12" ${F} ${s}/><rect x="80" y="92" width="40" height="30" rx="4" ${L}/><rect x="88" y="54" width="24" height="18" rx="3" ${G} ${s}/><path d="M92 54V34a8 8 0 0 1 16 0v20z" ${C} ${s}/>`,
+    pump:`<rect x="68" y="66" width="64" height="78" rx="16" ${F} ${s}/><rect x="80" y="90" width="40" height="34" rx="4" ${L}/><rect x="88" y="52" width="24" height="16" rx="3" ${G} ${s}/><rect x="96" y="40" width="8" height="12" ${C}/><rect x="82" y="30" width="30" height="12" rx="4" ${C}/><rect x="108" y="33" width="22" height="6" rx="3" ${C}/>`,
+    bisnaga:`<rect x="72" y="18" width="56" height="10" rx="2" ${F} ${s}/><path d="M74 28H126L120 116H80Z" ${F} ${s}/><rect x="86" y="52" width="28" height="44" rx="4" ${L}/><rect x="84" y="116" width="32" height="28" rx="5" ${G} ${s}/>`,
+    pote:`<rect x="58" y="88" width="84" height="56" rx="14" ${F} ${s}/><rect x="74" y="104" width="52" height="24" rx="4" ${L}/><rect x="54" y="66" width="92" height="24" rx="6" ${G} ${s}/>`,
+    bastao:`<rect x="82" y="26" width="36" height="118" rx="18" ${F} ${s}/><rect x="90" y="82" width="20" height="44" rx="4" ${L}/><path d="M82 64V44a18 18 0 0 1 36 0v20z" ${G} ${s}/>`,
+    spray:`<rect x="72" y="70" width="56" height="74" rx="14" ${F} ${s}/><rect x="80" y="92" width="40" height="32" rx="4" ${L}/><rect x="88" y="58" width="24" height="14" ${G} ${s}/><rect x="84" y="32" width="32" height="28" rx="8" ${F} ${s}/><circle cx="112" cy="42" r="2.5" ${C}/>`,
+    caixa:`<rect x="56" y="48" width="88" height="96" rx="6" ${F} ${s}/><rect x="57.5" y="82" width="85" height="24" ${L}/><path d="M56 62h88" ${s} fill="none"/><path d="M92 48l8 8 8-8" ${s} fill="none"/>`,
+    sache:`<rect x="64" y="28" width="72" height="116" rx="6" ${F} ${s}/><path d="M64 42h72" ${s} stroke-dasharray="4 4" fill="none"/><circle cx="100" cy="94" r="22" ${L}/>`,
+  };
+  return `<svg viewBox="0 0 200 160" role="img" aria-hidden="true"><ellipse cx="100" cy="146" rx="48" ry="6" fill="rgba(58,36,24,.12)"/>${formas[tipo]||formas.pote}</svg>`;
+}
+function fotoProduto(p){
+  return FOTOS_PRODUTOS[p.id]?`<img src="${FOTOS_PRODUTOS[p.id]}" alt="${p.nome}" loading="lazy" class="h-full w-full object-cover">`:desenhoEmbalagem(EMBALAGEM[p.id],TOM[p.cat]||'#EEE5D8');
+}
+function cartaoProduto(p){
+  return `<article class="flex flex-col overflow-hidden rounded-2xl border border-linha bg-white transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
+    <div class="foto aspect-[16/10] w-full overflow-hidden sm:aspect-[5/4]" style="background:linear-gradient(160deg,${TOM[p.cat]||'#EEE5D8'},#FFFDF9)">${fotoProduto(p)}</div>
+    <div class="flex flex-1 flex-col p-5">
+      <span class="text-xs font-semibold text-goldd">${p.cat}</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug">${p.nome}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-suave"><b class="font-semibold text-choc">O que faz:</b> ${p.desc}</p>
+      <p class="mt-2 text-xs leading-relaxed text-suave"><b class="font-semibold text-choc">Como usar:</b> ${p.uso}</p>
+      <div class="mt-auto flex items-baseline justify-between gap-2 pt-4"><b class="whitespace-nowrap font-serif text-2xl">${brl(p.preco)}</b><span class="text-right text-xs text-suave">${p.preco==null?'preço pelo WhatsApp':'até 10x no cartão'}</span></div>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <a href="${wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Quero o ${p.nome} (${brl(p.preco)}). Está disponível?`)}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-choc px-3 py-2.5 text-center text-sm font-semibold transition hover:bg-creme">Pedir agora</a>
+        <button data-add="${p.id}" class="whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold transition ${S.cart[p.id]?'bg-gold text-choc':'bg-choc text-gelo hover:brightness-125'}">${S.cart[p.id]?`✓ Na sacola (${S.cart[p.id]})`:'Adicionar'}</button>
+      </div>
+    </div></article>`;
+}
+const lojaAberta=()=>!document.getElementById('loja').classList.contains('hidden');
+function renderLoja(){
+  if(!lojaAberta())return;
+  const cats=['Todos',...CATEGORIAS.map(c=>c[0])];
+  document.getElementById('lojaCats').innerHTML=cats.map(c=>`<button class="shrink-0 rounded-full border px-4 py-2 text-sm transition ${c===catSel?'border-choc bg-choc text-gelo':'border-linha bg-white hover:border-goldd'}" data-cat="${c}" aria-pressed="${c===catSel}">${c}</button>`).join('');
+  const t=norm(busca).trim();
+  const l=P.filter(p=>(catSel==='Todos'||p.cat===catSel)&&(!t||norm(p.nome+' '+p.desc+' '+p.tags.join(' ')+' '+p.cat).includes(t)));
+  const etapa=(CATEGORIAS.find(c=>c[0]===catSel)||[])[1];
+  const ativo=document.querySelector('#lojaCats [aria-pressed="true"]');if(ativo)ativo.scrollIntoView({block:'nearest',inline:'center'});
+  document.getElementById('lojaTit').textContent=catSel==='Todos'?'Produtos':catSel;
+  document.getElementById('lojaSub').textContent=t?`${l.length} ${l.length===1?'resultado':'resultados'} para “${busca.trim()}”`:(etapa||`${P.length} produtos de skincare coreano`);
+  document.getElementById('lojaGrid').innerHTML=l.length?l.map(cartaoProduto).join(''):'<p class="col-span-full py-10 text-center text-suave">Nada encontrado. Tente outra palavra ou peça ajuda para a Lis.</p>';
+}
+function abrirLoja(cat){
+  catSel=cat||'Todos';busca='';document.getElementById('lojaBusca').value='';
+  const el=document.getElementById('loja');el.classList.remove('hidden');el.classList.add('flex');
+  document.documentElement.classList.add('loja-aberta');
+  renderLoja();document.getElementById('lojaScroll').scrollTop=0;
+  if(!(history.state&&history.state.loja))history.pushState({loja:1},'','#produtos');
+  setTimeout(()=>el.querySelector('[data-fecharloja]').focus({preventScroll:true}),50);
+}
+function esconderLoja(){
+  const el=document.getElementById('loja');el.classList.add('hidden');el.classList.remove('flex');
+  document.documentElement.classList.remove('loja-aberta');
+}
+function fecharLoja(){if(history.state&&history.state.loja){history.back();return}esconderLoja();if(location.hash==='#produtos')history.replaceState(null,'',location.pathname+location.search)}
+addEventListener('popstate',()=>{if(history.state&&history.state.loja){if(!lojaAberta())abrirLoja(catSel)}else if(lojaAberta())esconderLoja()});
 function renderCatalogo(){
   const el=document.getElementById('prods');if(!el)return;
-  const tools=document.getElementById('catTools');
-  if(!catAberto){
-    tools.classList.add('hidden');
+  {
     el.innerHTML=CATEGORIAS.map(([c,d,l])=>`<button data-abrecat="${c}" class="group flex flex-col rounded-2xl border border-linha bg-white p-5 text-left transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
       <span class="text-xs font-semibold text-goldd">${l.length} ${l.length>1?'produtos':'produto'}</span>
       <span class="mt-1 font-serif text-2xl">${c}</span>
       <span class="mt-2 flex-1 text-sm leading-relaxed text-suave">${d}</span>
       <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-goldd transition-all group-hover:gap-2">Ver produtos <span aria-hidden="true">→</span></span>
     </button>`).join('')+`<button data-abrecat="Todos" class="flex flex-col items-center justify-center rounded-2xl bg-choc p-5 text-center text-gelo transition duration-300 hover:-translate-y-1 hover:shadow-xl"><span class="font-serif text-2xl">Ver todos os produtos</span><span class="mt-2 text-sm text-[#E6D9C8]">${P.length} produtos de skincare coreano</span></button>`;
-    return;
   }
-  tools.classList.remove('hidden');
-  const cats=['Todos',...CATEGORIAS.map(c=>c[0])];
-  document.getElementById('cats').innerHTML=cats.map(c=>`<button class="shrink-0 rounded-full border px-4 py-2 text-sm transition ${c===catSel?'border-choc bg-choc text-gelo':'border-linha bg-white hover:border-goldd'}" data-cat="${c}">${c}</button>`).join('');
-  const t=norm(busca).trim();
-  const l=P.filter(p=>(catSel==='Todos'||p.cat===catSel)&&(!t||norm(p.nome+' '+p.desc+' '+p.tags.join(' ')+' '+p.cat).includes(t)));
-  el.innerHTML=l.length?l.map(p=>`<article class="flex flex-col rounded-2xl border border-linha bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
-    <span class="text-xs font-semibold text-goldd">${p.cat}</span>
-    <h3 class="mt-1 text-[17px] font-semibold leading-snug">${p.nome}</h3>
-    <p class="mt-2 flex-1 text-sm leading-relaxed text-suave">${p.desc}</p>
-    <p class="mt-3 text-xs text-suave"><b class="font-semibold text-choc">Como usar:</b> ${p.uso}</p>
-    <b class="mt-4 whitespace-nowrap font-serif text-2xl">${brl(p.preco)}</b>
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      <a href="${wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Quero o ${p.nome} (${brl(p.preco)}). Está disponível?`)}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-choc px-3 py-2.5 text-center text-sm font-semibold transition hover:bg-creme">Pedir agora</a>
-      <button data-add="${p.id}" class="whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold transition ${S.cart[p.id]?'bg-gold text-choc':'bg-choc text-gelo hover:brightness-125'}">${S.cart[p.id]?`✓ Na sacola (${S.cart[p.id]})`:'Adicionar'}</button>
-    </div></article>`).join(''):'<p class="py-6 text-suave">Nada encontrado. Tente outra palavra ou peça ajuda para a Lis.</p>';
-  el.insertAdjacentHTML('beforeend',`<div class="col-span-full flex justify-center pt-2"><button data-fechacat class="rounded-full border-[1.5px] border-choc px-6 py-3 font-semibold transition hover:bg-choc hover:text-gelo">← Voltar às categorias</button></div>`);
 }
 function renderBag(){
   const b=document.getElementById('bag');if(!b)return;const n=qtd();
@@ -975,7 +1048,7 @@ function renderBag(){
   document.getElementById('bagQ').textContent=n?`${n} ${n>1?'itens':'item'} na sacola${extra?` + ${extra} interesse${extra>1?'s':''}`:''}`:`${extra} interesse${extra>1?'s':''} selecionado${extra>1?'s':''}`;
   document.getElementById('bagT').textContent=n?`${brl(total())} · Finalizar`:'Enviar no WhatsApp';
 }
-function refresh(){renderCatalogo();renderBag()}
+function refresh(){renderCatalogo();renderLoja();renderBag()}
 /* sugestões da Lis: complementos que fazem sentido */
 const DICAS=[
   {se:p=>['Clareadores e vitamina C','Retinal e anti-idade','Tônicos e pads'].includes(p.cat),falta:'Proteção solar',id:'pce',txt:'Uma dica de amiga: quem usa clareador, ácido ou retinal precisa de protetor solar todos os dias, senão a pele mancha de novo. O Protetor Centella (R$ 156,00) é leve, sem cheiro e serve pra todo tipo de pele.'},
@@ -1370,12 +1443,14 @@ if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{if(s)s
 /* eventos do catálogo */
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;const novo=!S.cart[id];S.cart[id]=(S.cart[id]||0)+1;refresh();if(novo){const d=dica(byId(id));if(d){const q=byId(d.id);toast(`${byId(id).nome} na sacola! Dica da Lis: ${d.txt}`,q)}else toast(`${byId(id).nome} foi pra sacola.`)}return}
-  const c=e.target.closest('[data-cat]');if(c){catSel=c.dataset.cat;renderCatalogo();return}
-  const ac=e.target.closest('[data-abrecat]');if(ac){catAberto=true;catSel=ac.dataset.abrecat;renderCatalogo();document.getElementById('skincare').scrollIntoView({behavior:'smooth'});return}
-  if(e.target.closest('[data-fechacat]')){catAberto=false;busca='';const bi=document.getElementById('busca');if(bi)bi.value='';renderCatalogo();document.getElementById('skincare').scrollIntoView({behavior:'smooth'});return}
+  const c=e.target.closest('[data-cat]');if(c){catSel=c.dataset.cat;renderLoja();document.getElementById('lojaScroll').scrollTop=0;return}
+  const ac=e.target.closest('[data-abrecat]');if(ac){e.preventDefault();abrirLoja(ac.dataset.abrecat);return}
+  if(e.target.closest('[data-fecharloja]')){fecharLoja();return}
   if(e.target.closest('[data-lis-rotina]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Não sei qual escolher','u');setTimeout(fluxoRotina,300)}return}
 });
-const bus=document.getElementById('busca');if(bus)bus.addEventListener('input',e=>{busca=e.target.value;renderCatalogo()});
+document.getElementById('lojaBusca').addEventListener('input',e=>{busca=e.target.value;if(busca.trim())catSel='Todos';renderLoja()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lojaAberta()&&!$('#sheet').classList.contains('open'))fecharLoja()});
+if(location.hash==='#produtos'){history.replaceState({loja:1},'','#produtos');abrirLoja('Todos')}
 document.getElementById('bag').addEventListener('click',()=>{abrirChat();if(S.nome){zone.innerHTML='';setTimeout(revisao,200)}});
 function toast(txt,q){
   let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.className='fixed left-1/2 top-20 z-50 w-[min(92vw,460px)] -translate-x-1/2 rounded-2xl border border-linha bg-white p-4 text-sm shadow-2xl';document.body.appendChild(t)}

@@ -528,7 +528,7 @@ seringa:'data:image/webp;base64,UklGRnJZAQBXRUJQVlA4IGZZAQAQdQadASpWAwAFPjEYikQi
     whatsappTexto: '(85) 9 9203-2525',
     endereco: 'Rua Jorge da Veiga, 632 · Fortaleza – CE',
     mapa: 'https://maps.app.goo.gl/QcMD2RY3eRRaG12t6',
-    horario: 'Somente com agendamento · Seg e qua: 9h–12h e 15h30–19h30 · Ter, qui e sex: 9h–13h e 14h–18h',
+    horario: 'Somente com agendamento · Seg e qua: 9h–12h e 15h30–19h30 · Ter, qui e sex: 9h–13h e 14h–18h · Sáb e dom: 8h–12h',
     cnpj: null,             // ex.: '00.000.000/0001-00'
   };
 
@@ -767,7 +767,7 @@ const CLINICA = {
   endereco: 'Rua Jorge da Veiga, 632 · Fortaleza – CE',
   whatsappTexto: '(85) 9 9203-2525',
   mapa: 'https://maps.app.goo.gl/QcMD2RY3eRRaG12t6',
-  horario: 'Somente com agendamento. Segunda e quarta: 9h às 12h e 15h30 às 19h30. Terça, quinta e sexta: 9h às 13h e 14h às 18h',          // ex.: 'Seg a sex, 9h às 18h · Sáb, 9h às 13h'
+  horario: 'Somente com agendamento. Segunda e quarta: 9h às 12h e 15h30 às 19h30. Terça, quinta e sexta: 9h às 13h e 14h às 18h. Sábado e domingo: 8h às 12h',          // ex.: 'Seg a sex, 9h às 18h · Sáb, 9h às 13h'
   avaliacao: 'A avaliação (planejamento facial em harmonização) custa R$ 100,00 e dura cerca de 30 min: você avalia junto com a especialista todos os procedimentos pra prevenir e corrigir suas queixas. E o diferencial: esse valor não é cobrado se você fizer algum procedimento.',        // ex.: 'A avaliação é gratuita.'
   pagamento: 'Aceitamos dinheiro, Pix e cartão em até 10x.',
   entrega: 'Entregamos em domicílio em Fortaleza e região por R$ 15,00 (a combinar), ou você retira grátis na clínica no horário de funcionamento.',
@@ -1235,7 +1235,7 @@ function fluxoAgendarPref(){
   opcoes([['Botox e linhas de expressão'],['Preenchimentos (lábios, mento, mandíbula, nariz…)'],['Sorriso (lentes, clareamento, diastema)'],['Flacidez e firmeza (bioestimulador, ultrassom)'],['Qualidade da pele (Glass Skin, laser, manchas)'],['Afinar o rosto (papada, bichectomia)'],['Ainda não sei, quero orientação']].map(([t])=>({t,f:()=>{S.agenda.interesse=t;ag2()}})));
 }
 function ag2(){fala(S.agenda.interesse.startsWith('Ainda')?'Normal não saber ainda. A Dra. Angélica olha seu rosto e te diz o que faz sentido.\n\nVocê prefere vir de manhã ou à tarde?':um('Certo. Manhã ou tarde?','Anotei. Que período é melhor pra você?'));opcoes(['Manhã','Tarde','Tanto faz'].map(t=>({t,f:()=>{S.agenda.periodo=t;ag3()}})))}
-function ag3(){const per=S.agenda.periodo;fala(`E o dia da semana? A clínica atende ${per==='Manhã'?'de manhã de segunda a sexta (seg e qua 9h–12h; ter, qui e sex 9h–13h)':per==='Tarde'?'à tarde de segunda a sexta (seg e qua 15h30–19h30; ter, qui e sex 14h–18h)':'de segunda a sexta, com hora marcada'}.`);opcoes(['O quanto antes','Segunda','Terça','Quarta','Quinta','Sexta','Tanto faz'].map(t=>({t,f:()=>{S.agenda.quando=t;ag4()}})))}
+function ag3(){const per=S.agenda.periodo;fala(`E o dia da semana? A clínica atende ${per==='Manhã'?'de manhã todos os dias (seg e qua 9h–12h; ter, qui e sex 9h–13h; sáb e dom 8h–12h)':per==='Tarde'?'à tarde de segunda a sexta (seg e qua 15h30–19h30; ter, qui e sex 14h–18h). Sábado e domingo é só de manhã':'todos os dias, com hora marcada (sábado e domingo só de manhã)'}.`);opcoes(['O quanto antes','Segunda','Terça','Quarta','Quinta','Sexta',...(per==='Tarde'?[]:['Sábado','Domingo']),'Tanto faz'].map(t=>({t,f:()=>{S.agenda.quando=t;ag4()}})))}
 function ag4(){fala('Última pergunta: você já fez algum procedimento estético?');opcoes([{t:'Sim, já fiz',f:()=>{S.resp.jaFez='Sim';agFim()}},{t:'Não, seria a primeira vez',f:()=>{S.resp.jaFez='Não, primeira vez';agFim()}}])}
 function agFim(){
   const q=S.agenda.quando;const quando=['O quanto antes','Tanto faz'].includes(q)?q.toLowerCase():(['Segunda','Terça','Quarta','Quinta','Sexta'].includes(q)?q.toLowerCase()+'-feira':q.toLowerCase());
@@ -1321,7 +1321,7 @@ function responder(txt){
   if(tem('pagamento','pagar','pix','cartao','parcel','dinheiro'))return{r:CLINICA.pagamento||'As formas de pagamento a equipe informa pelo WhatsApp.'};
   if(tem('estacion','parar o carro','vaga de carro'))return{r:CLINICA.estacionamento+' O endereço é '+CLINICA.endereco+'.'};
   if(tem('origina','importad','falsificad','paralelo','procedencia','sao da coreia','vem da coreia'))return{r:CLINICA.produtos+' Se quiser saber de algum produto específico, me diz o nome 😊'};
-  if(w('funciona','funcionam','abre','abrem','fecha','fecham','sabado','domingo')||tem('que horas','horario de atendimento','horario da clinica','horario de funcionamento'))return{r:CLINICA.horario+'.'+(tem('sabado','domingo')?' Aos sábados e domingos a clínica não atende.':'')+' Quer que eu já faça seu pré-agendamento?',o:[{t:'Agendar avaliação',go:true,f:fluxoAgendar},...MENU().slice(1,3)]};
+  if(w('funciona','funcionam','abre','abrem','fecha','fecham','sabado','domingo')||tem('que horas','horario de atendimento','horario da clinica','horario de funcionamento'))return{r:CLINICA.horario+'.'+' Quer que eu já faça seu pré-agendamento?',o:[{t:'Agendar avaliação',go:true,f:fluxoAgendar},...MENU().slice(1,3)]};
   if(tem('entreg','frete','envia','retirar','retirada','correio'))return{r:CLINICA.entrega||'Sobre entrega e retirada dos produtos, a equipe confirma pelo WhatsApp.'};
   if(w('doutora','dra','angelica','experiencia','formacao','formada','especializacao','curriculo'))return{r:'A Dra. Angélica César é cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia.\n\nNa prática, ela planeja cada caso olhando o rosto inteiro, pra mudar o que incomoda sem apagar sua expressão. É ela quem comanda a Santé Excellence, aqui em Fortaleza.'};if(0)return{r:CLINICA.sobreDoutora||'A Dra. Angélica César está à frente da Santé Excellence, clínica de odontologia e estética avançada em Fortaleza, e é a mentora da Mentoria A Chave da HOF.'};
   if(tem('retinal','retinol')&&tem('vitamina c'))return{r:'O mais comum é vitamina C de manhã e retinal à noite. O retinal pede protetor solar todos os dias e não é indicado para gestantes e lactantes.'};

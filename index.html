@@ -52,7 +52,12 @@
     html.loja-aberta body > header, html.loja-aberta body > main, html.loja-aberta body > footer { visibility: hidden; }
     html.loja-aberta #bag, html.loja-aberta #lisBubble { z-index: 45; }
     html.loja-aberta #lisTip { display: none; }
-    #loja .foto svg { width: 100%; height: 100%; }
+    #loja .foto svg, #prod .foto svg { width: 100%; height: 100%; }
+    html.prod-aberta #bag, html.prod-aberta #lisBubble, html.prod-aberta #lisTip { display: none !important; }
+    .estr { position: relative; display: inline-block; color: #E3D8C8; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+    .estr::before { content: '★★★★★'; position: absolute; left: 0; top: 0; width: var(--p, 0%); overflow: hidden; color: #E8A33D; }
+    .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .rolagem { scrollbar-width: none; } .rolagem::-webkit-scrollbar { display: none; }
     @media (min-width:1024px){ #resGrid.res-poucos .res-card:nth-child(n+7){ display:none; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; } }
   </style>
@@ -496,10 +501,66 @@
       </div>
     </div>
     <div id="lojaScroll" class="flex-1 overflow-y-auto overscroll-contain">
-      <div class="mx-auto max-w-6xl px-5 pb-32 pt-5">
-        <p class="mb-5 text-sm text-suave">Originais e importados · Pix, dinheiro ou cartão em até 10x · Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
-        <div id="lojaGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <div class="mx-auto max-w-6xl px-3 pb-32 pt-4 sm:px-5">
+        <p class="mb-4 text-sm text-suave">Originais e importados · Pix, dinheiro ou cartão em até 10x · Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
+        <div id="lojaGrid" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4"></div>
         <button data-lis-rotina class="mt-8 w-full rounded-full bg-choc px-6 py-3 font-semibold text-gelo sm:hidden">Não sei qual escolher · falar com a Lis</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================== PÁGINA DO PRODUTO ===================== -->
+  <!-- Abre por cima da loja (endereço #produto-ID). Conteúdo montado por renderProduto(); avaliações vêm do Supabase. -->
+  <div id="prod" class="fixed inset-0 z-[42] hidden flex-col bg-[#F5F0E8]" role="dialog" aria-modal="true" aria-labelledby="prodTit">
+    <div class="border-b border-[#E9DFD1] bg-white">
+      <div class="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5">
+        <button data-fecharprod class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#B5562F] transition hover:bg-[#FBEEE8]" aria-label="Voltar"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:2"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <p class="min-w-0 flex-1 truncate text-base font-semibold">Detalhes do produto</p>
+        <button data-compartilhar class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#B5562F] transition hover:bg-[#FBEEE8]" aria-label="Compartilhar produto"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
+        <button data-prodsacola class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#B5562F] transition hover:bg-[#FBEEE8]" aria-label="Ver sacola"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="prodSacolaN" class="absolute right-0.5 top-0.5 hidden min-w-[18px] rounded-full bg-[#B5562F] px-1 text-center text-[11px] font-bold leading-[18px] text-white"></span></button>
+      </div>
+    </div>
+    <div id="prodScroll" class="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+      <div id="prodCorpo" class="mx-auto max-w-5xl lg:px-4"></div>
+    </div>
+    <div class="border-t border-[#E9DFD1] bg-white" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="mx-auto flex max-w-5xl items-stretch gap-2 px-2 py-2 lg:px-4">
+        <a id="prodPerg" href="#" target="_blank" rel="noopener" class="flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold text-suave transition hover:bg-creme"><svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px;stroke-width:1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Perguntar</a>
+        <button id="prodAdd" class="min-w-0 flex-1 rounded-lg border-[1.5px] border-[#B5562F] bg-[#FBEEE8] px-2 py-3 text-sm font-semibold leading-tight text-[#B5562F] transition hover:bg-[#F7E1D6]">Adicionar à sacola</button>
+        <button id="prodComprar" class="min-w-0 flex-1 rounded-lg bg-[#B5562F] px-2 py-3 text-sm font-semibold leading-tight text-white transition hover:brightness-110">Comprar agora</button>
+      </div>
+    </div>
+    <!-- formulário de avaliação -->
+    <div id="avalModal" class="absolute inset-0 z-10 hidden items-end justify-center bg-[#1E120A]/55 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="avalTit">
+      <form id="avalF" class="max-h-[92%] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl" novalidate>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0"><h3 id="avalTit" class="font-serif text-2xl leading-tight">Avaliar produto</h3><p id="avalProdNome" class="mt-0.5 text-sm text-suave"></p></div>
+          <button type="button" data-fecharaval class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl hover:bg-creme" aria-label="Fechar">×</button>
+        </div>
+        <p class="mt-4 text-sm font-semibold" id="avalNotaRot">Sua nota</p>
+        <div id="avalEstrelas" class="mt-1 flex gap-1" role="radiogroup" aria-labelledby="avalNotaRot">
+          <button type="button" data-avalnota="1" role="radio" aria-checked="false" aria-label="1 estrela, ruim" class="text-4xl leading-none">★</button>
+          <button type="button" data-avalnota="2" role="radio" aria-checked="false" aria-label="2 estrelas, regular" class="text-4xl leading-none">★</button>
+          <button type="button" data-avalnota="3" role="radio" aria-checked="false" aria-label="3 estrelas, bom" class="text-4xl leading-none">★</button>
+          <button type="button" data-avalnota="4" role="radio" aria-checked="false" aria-label="4 estrelas, muito bom" class="text-4xl leading-none">★</button>
+          <button type="button" data-avalnota="5" role="radio" aria-checked="false" aria-label="5 estrelas, excelente" class="text-4xl leading-none">★</button>
+        </div>
+        <p id="avalNotaTxt" class="mt-1 text-xs text-suave">Toque nas estrelas</p>
+        <label class="mt-4 block text-sm font-semibold" for="avalNome">Seu nome</label>
+        <input id="avalNome" maxlength="60" autocomplete="given-name" class="mt-1 w-full rounded-xl border border-linha px-4 py-2.5 text-base outline-none focus:border-goldd focus:ring-2 focus:ring-gold/40">
+        <label class="mt-4 block text-sm font-semibold" for="avalCom">Comentário <span class="font-normal text-suave">(opcional)</span></label>
+        <textarea id="avalCom" maxlength="800" rows="4" placeholder="Conte como foi usar o produto" class="mt-1 w-full resize-y rounded-xl border border-linha px-4 py-2.5 text-base outline-none focus:border-goldd focus:ring-2 focus:ring-gold/40"></textarea>
+        <p class="text-right text-xs text-suave"><span id="avalConta">0</span>/800</p>
+        <p class="mt-2 rounded-xl bg-creme px-4 py-3 text-xs leading-relaxed text-suave">A avaliação aparece no site depois que a clínica confere.</p>
+        <p id="avalErro" class="mt-3 hidden text-sm font-semibold text-[#B5562F]" role="alert"></p>
+        <button id="avalEnviar" type="submit" class="mt-4 w-full rounded-full bg-[#B5562F] px-6 py-3 font-semibold text-white transition hover:brightness-110 disabled:opacity-60">Enviar avaliação</button>
+      </form>
+      <div id="avalOk" class="hidden w-full max-w-md rounded-t-3xl bg-white p-6 text-center sm:rounded-3xl" role="status">
+        <p class="text-4xl" aria-hidden="true">💛</p>
+        <p class="mt-3 font-serif text-2xl leading-tight">Obrigada pela avaliação!</p>
+        <p class="mt-2 text-sm leading-relaxed text-suave">Ela aparece aqui assim que a clínica conferir.</p>
+        <button type="button" data-fecharaval class="mt-5 w-full rounded-full bg-choc px-6 py-3 font-semibold text-gelo">Fechar</button>
       </div>
     </div>
   </div>
@@ -979,21 +1040,6 @@ function desenhoEmbalagem(tipo,tom){
 function fotoProduto(p){
   return FOTOS_PRODUTOS[p.id]?`<img src="${FOTOS_PRODUTOS[p.id]}" alt="${p.nome}" loading="lazy" class="h-full w-full object-contain p-2">`:desenhoEmbalagem(EMBALAGEM[p.id],TOM[p.cat]||'#EEE5D8');
 }
-function cartaoProduto(p){
-  return `<article class="flex flex-col overflow-hidden rounded-2xl border border-linha bg-white transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
-    <div class="foto aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4]" style="background:${FOTOS_PRODUTOS[p.id]?'#fff':`linear-gradient(160deg,${TOM[p.cat]||'#EEE5D8'},#FFFDF9)`}">${fotoProduto(p)}</div>
-    <div class="flex flex-1 flex-col p-5">
-      <span class="text-xs font-semibold text-goldd">${p.cat}</span>
-      <h3 class="mt-1 text-lg font-semibold leading-snug">${p.nome}</h3>
-      <p class="mt-2 text-sm leading-relaxed text-suave"><b class="font-semibold text-choc">O que faz:</b> ${p.desc}</p>
-      <p class="mt-2 text-xs leading-relaxed text-suave"><b class="font-semibold text-choc">Como usar:</b> ${p.uso}</p>
-      <div class="mt-auto flex items-baseline justify-between gap-2 pt-4"><b class="whitespace-nowrap font-serif text-2xl">${brl(p.preco)}</b><span class="text-right text-xs text-suave">${p.preco==null?'preço pelo WhatsApp':'até 10x no cartão'}</span></div>
-      <div class="mt-3 grid grid-cols-2 gap-2">
-        <a href="${wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Quero o ${p.nome} (${brl(p.preco)}). Está disponível?`)}" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full border border-choc px-3 py-2.5 text-center text-sm font-semibold transition hover:bg-creme">Pedir agora</a>
-        <button data-add="${p.id}" class="whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold transition ${S.cart[p.id]?'bg-gold text-choc':'bg-choc text-gelo hover:brightness-125'}">${S.cart[p.id]?`✓ Na sacola (${S.cart[p.id]})`:'Adicionar'}</button>
-      </div>
-    </div></article>`;
-}
 const lojaAberta=()=>!document.getElementById('loja').classList.contains('hidden');
 function renderLoja(){
   if(!lojaAberta())return;
@@ -1012,7 +1058,7 @@ function abrirLoja(cat){
   if(pagAberta())esconderPag();
   const el=document.getElementById('loja');el.classList.remove('hidden');el.classList.add('flex');
   document.documentElement.classList.add('loja-aberta');
-  renderLoja();document.getElementById('lojaScroll').scrollTop=0;
+  renderLoja();document.getElementById('lojaScroll').scrollTop=0;carregarAval();
   if(!(history.state&&history.state.loja))history.pushState({loja:1},'','#produtos');
   setTimeout(()=>el.querySelector('[data-fecharloja]').focus({preventScroll:true}),50);
 }
@@ -1024,9 +1070,214 @@ function esconderLoja(){
 }
 function fecharLoja(){if(history.state&&history.state.loja){history.back();return}esconderLoja();if(location.hash==='#produtos')history.replaceState(null,'',location.pathname+location.search)}
 addEventListener('popstate',()=>{const st=history.state||{};
+  if(st.prod){if(pagAberta())esconderPag();abrirProduto(st.prod,false);return}
+  if(prodAberto())esconderProduto();
   if(st.loja){if(pagAberta())esconderPag();if(!lojaAberta())abrirLoja(catSel)}
   else if(st.pag){if(lojaAberta())esconderLoja();mostrarPag(st.pag,st.cats,false)}
   else{if(lojaAberta())esconderLoja();if(pagAberta())esconderPag()}});
+/* ===== página do produto (estilo marketplace) e avaliações das clientes ===== */
+/* As avaliações ficam no Supabase (tabela avaliacoes_produtos). Só aparecem as que a clínica publicou no painel. */
+const AVAL={lista:{},carregado:false,erro:false,promessa:null};
+const fmtNota=m=>m.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtReais=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const estrelasHtml=(m,cls)=>`<span class="estr ${cls||''}" style="--p:${Math.max(0,Math.min(5,m))/5*100}%" role="img" aria-label="Nota ${fmtNota(m)} de 5">★★★★★</span>`;
+function resumoAval(id){const l=AVAL.lista[id]||[];const n=l.length;return{n,l,media:n?l.reduce((s,a)=>s+a.nota,0)/n:0}}
+function carregarAval(){
+  if(AVAL.promessa)return AVAL.promessa;
+  AVAL.erro=false;
+  AVAL.promessa=fetch(`${AGENDA.url}/rest/v1/avaliacoes_produtos?select=produto_id,nome,nota,comentario,criado_em&status=eq.aprovado&order=criado_em.desc`,{headers:{apikey:AGENDA.key}})
+    .then(r=>{if(!r.ok)throw new Error('aval');return r.json()})
+    .then(l=>{const m={};(Array.isArray(l)?l:[]).forEach(a=>{const n=Math.round(Number(a.nota));if(!(n>=1&&n<=5)||!a.produto_id)return;(m[a.produto_id]=m[a.produto_id]||[]).push({nome:String(a.nome||''),nota:n,comentario:a.comentario?String(a.comentario):'',criado_em:a.criado_em})});AVAL.lista=m;AVAL.carregado=true})
+    .catch(()=>{AVAL.erro=true;AVAL.promessa=null})
+    .then(()=>{renderLoja();if(prodAberto())renderProduto(true)});
+  return AVAL.promessa;
+}
+const fundoFoto=p=>FOTOS_PRODUTOS[p.id]?'#fff':`linear-gradient(160deg,${TOM[p.cat]||'#EEE5D8'},#FFFDF9)`;
+const linhaEstrelas=(r,cls)=>r.n?`${estrelasHtml(r.media,cls)}<span>${fmtNota(r.media)} (${r.n})</span>`:'<span>Ainda sem avaliações</span>';
+function cartaoProduto(p){
+  const r=resumoAval(p.id),q=S.cart[p.id]||0;
+  return `<article class="relative flex flex-col overflow-hidden rounded-lg border border-[#E9DFD1] bg-white transition hover:-translate-y-0.5 hover:border-[#B5562F] hover:shadow-lg">
+    <a href="#produto-${p.id}" data-produto="${p.id}" class="flex flex-1 flex-col" aria-label="${p.nome}, ${p.preco==null?'preço sob consulta':brl(p.preco)}">
+      <div class="foto aspect-square w-full overflow-hidden" style="background:${fundoFoto(p)}">${fotoProduto(p)}</div>
+      <div class="flex flex-1 flex-col p-2 pb-2.5 sm:p-3">
+        <h3 class="clamp2 min-h-[2.5em] text-[13px] leading-[1.25] text-choc sm:text-sm">${p.nome}</h3>
+        <div class="mt-1.5 flex flex-wrap gap-1"><span class="rounded-sm border border-[#B5562F] px-1 text-[10px] font-semibold leading-4 text-[#B5562F]">Original</span>${p.preco!=null?'<span class="rounded-sm bg-[#FBEEE8] px-1 text-[10px] font-semibold leading-4 text-[#B5562F]">até 10x</span>':''}</div>
+        <b class="mt-auto block pr-9 pt-1.5 text-base font-bold leading-tight text-[#B5562F] sm:text-lg">${p.preco==null?'Consultar':brl(p.preco)}</b>
+        <div class="mt-1 flex min-h-[16px] items-center gap-1 pr-9 text-[11px] leading-none text-suave">${linhaEstrelas(r,'text-[11px]')}</div>
+      </div>
+    </a>
+    <button data-add="${p.id}" class="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-[#B5562F] text-white shadow-md transition hover:brightness-110 active:scale-95" aria-label="Adicionar ${p.nome} à sacola${q?` (já tem ${q})`:''}"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${q?`<span class="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full border-2 border-white bg-choc px-1 text-[10px] font-bold leading-[14px] text-white">${q}</span>`:''}</button>
+  </article>`;
+}
+let prodAtual=null,prodQtd=1,avalFiltro='todas',avalNota=0;
+const prodAberto=()=>!document.getElementById('prod').classList.contains('hidden');
+function garantirLoja(){
+  if(lojaAberta())return;if(pagAberta())esconderPag();
+  const el=document.getElementById('loja');el.classList.remove('hidden');el.classList.add('flex');
+  document.documentElement.classList.add('loja-aberta');renderLoja();
+}
+function abrirProduto(id,push=true){
+  const p=byId(id);if(!p)return;
+  garantirLoja();
+  const novo=prodAtual!==id||!prodAberto();
+  prodAtual=id;if(novo){prodQtd=1;avalFiltro='todas'}
+  const el=document.getElementById('prod');el.classList.remove('hidden');el.classList.add('flex');
+  document.documentElement.classList.add('prod-aberta');
+  fecharAval();renderProduto();if(novo)document.getElementById('prodScroll').scrollTop=0;
+  if(push){const n=(history.state&&history.state.prod?(history.state.n||1):0)+1;history.pushState({prod:id,n},'','#produto-'+id)}
+  carregarAval();
+  setTimeout(()=>el.querySelector('[data-fecharprod]').focus({preventScroll:true}),50);
+}
+function esconderProduto(){
+  const el=document.getElementById('prod');el.classList.add('hidden');el.classList.remove('flex');
+  document.documentElement.classList.remove('prod-aberta');fecharAval();prodAtual=null;
+}
+function fecharProduto(){if(history.state&&history.state.prod){history.back();return}esconderProduto();history.replaceState({loja:1},'','#produtos')}
+function verLoja(cat){
+  if(cat){catSel=cat;busca='';document.getElementById('lojaBusca').value=''}
+  renderLoja();document.getElementById('lojaScroll').scrollTop=0;
+  const n=history.state&&history.state.prod?(history.state.n||1):0;
+  if(n)history.go(-n);else{esconderProduto();history.replaceState({loja:1},'','#produtos')}
+}
+function renderProdTopo(){
+  const b=document.getElementById('prodSacolaN');if(!b)return;const n=qtd();
+  b.textContent=n>99?'99+':n;b.classList.toggle('hidden',!n);
+  document.querySelector('[data-prodsacola]').setAttribute('aria-label',n?`Ver sacola, ${n} ${n>1?'itens':'item'}`:'Ver sacola');
+}
+const secao=(conteudo,extra,id)=>`<section${id?` id="${id}"`:''} class="mt-2 bg-white px-4 py-4 lg:mt-3 lg:rounded-xl lg:px-6 ${extra||''}">${conteudo}</section>`;
+function renderProduto(soAval){
+  const p=byId(prodAtual);if(!p)return;
+  document.getElementById('prodPerg').href=wa(`Olá! ${S.nome?`Sou ${S.nome}. `:''}Tenho uma dúvida sobre o ${p.nome} (${brl(p.preco)}).`);
+  renderProdTopo();
+  if(soAval&&document.getElementById('prodAval')){renderAvalSecao();renderResumoTopo();return}
+  const rel=P.filter(x=>x.cat===p.cat&&x.id!==p.id);
+  const lista=rel.length?rel:P.filter(x=>x.id!==p.id).slice(0,8);
+  const info=(rot,val)=>`<div class="flex gap-3 px-3 py-3"><dt class="w-24 shrink-0 text-suave">${rot}</dt><dd class="min-w-0 flex-1">${val}</dd></div>`;
+  document.getElementById('prodCorpo').innerHTML=`
+  <div class="bg-white lg:mt-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8 lg:rounded-xl lg:p-6">
+    <div class="foto mx-auto aspect-square w-full max-w-[560px] overflow-hidden lg:rounded-lg" style="background:${fundoFoto(p)}">${fotoProduto(p)}</div>
+    <div class="min-w-0 px-4 py-4 lg:px-0 lg:py-0">
+      <b class="block text-3xl font-bold leading-tight text-[#B5562F]">${p.preco==null?'Consultar preço':brl(p.preco)}</b>
+      <p class="mt-1 text-sm text-suave">${p.preco!=null?`ou até 10x de <b class="font-semibold text-choc">${fmtReais(p.preco/10)}</b> no cartão`:'Pergunte o preço pelo WhatsApp'}</p>
+      <h1 id="prodTit" class="mt-3 text-lg font-semibold leading-snug lg:text-2xl">${p.nome}</h1>
+      <button data-iraval id="prodResumo" class="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-left text-sm text-suave hover:underline"></button>
+      <p class="mt-2 text-sm text-suave">Categoria: <button data-prodcat="${p.cat}" class="font-semibold text-goldd hover:underline">${p.cat}</button></p>
+      <dl class="mt-4 divide-y divide-[#EFE6DA] rounded-xl border border-[#E9DFD1] text-sm">
+        ${info('Entrega','Fortaleza e região: <b class="font-semibold">R$ 15,00</b><br><span class="text-suave">ou retirada grátis na clínica</span>')}
+        ${info('Pagamento','Pix, dinheiro ou cartão em até 10x')}
+        ${info('Garantia','Produto original e importado, vendido pela própria clínica')}
+        <div class="flex items-center gap-3 px-3 py-3"><dt class="w-24 shrink-0 text-suave" id="prodQtdRot">Quantidade</dt><dd class="flex items-center" role="group" aria-labelledby="prodQtdRot">
+          <button data-qtd="-1" class="grid h-9 w-9 place-items-center rounded-l-md border border-[#E2D6C6] text-lg disabled:opacity-40" aria-label="Diminuir quantidade">−</button>
+          <span id="prodQtdN" class="grid h-9 w-12 place-items-center border-y border-[#E2D6C6] font-semibold" aria-live="polite">${prodQtd}</span>
+          <button data-qtd="1" class="grid h-9 w-9 place-items-center rounded-r-md border border-[#E2D6C6] text-lg disabled:opacity-40" aria-label="Aumentar quantidade">+</button>
+        </dd></div>
+      </dl>
+    </div>
+  </div>
+  ${secao(`<div class="flex items-center gap-3">
+      <img src="${fotoSite('logo')}" alt="" class="h-12 w-12 shrink-0 rounded-full border-2 border-gold object-cover" style="object-position:50% 18%">
+      <div class="min-w-0 flex-1"><p class="font-semibold leading-tight">Santé Excellence</p><p class="mt-0.5 text-xs leading-snug text-suave">Odontologia e estética avançada · Fortaleza</p></div>
+      <button data-verloja class="shrink-0 rounded-md border border-[#B5562F] px-3 py-1.5 text-sm font-semibold text-[#B5562F] transition hover:bg-[#FBEEE8]">Ver loja</button>
+    </div>`)}
+  ${secao(`<h2 class="text-base font-semibold">Descrição do produto</h2>
+      <h3 class="mt-3 text-sm font-semibold">O que faz</h3><p class="mt-1 text-sm leading-relaxed text-suave">${p.desc}</p>
+      <h3 class="mt-3 text-sm font-semibold">Como usar</h3><p class="mt-1 text-sm leading-relaxed text-suave">${p.uso}</p>`)}
+  ${secao(`<div class="flex items-center justify-between gap-3"><h2 class="text-base font-semibold">Avaliações do produto</h2><button data-avaliar class="shrink-0 rounded-md border border-[#B5562F] px-3 py-1.5 text-sm font-semibold text-[#B5562F] transition hover:bg-[#FBEEE8]">Avaliar este produto</button></div><div id="prodAvalCorpo"></div>`,'scroll-mt-2','prodAval')}
+  ${secao(`<h2 class="text-base font-semibold">Você também pode gostar</h2>
+      <div class="rolagem -mx-4 mt-3 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:-mx-6 lg:px-6">${lista.map(x=>{const r=resumoAval(x.id);return `<a href="#produto-${x.id}" data-produto="${x.id}" class="flex w-[40%] max-w-[176px] shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-[#E9DFD1] bg-white transition hover:border-[#B5562F] sm:w-44">
+        <div class="foto aspect-square w-full overflow-hidden" style="background:${fundoFoto(x)}">${fotoProduto(x)}</div>
+        <div class="flex flex-1 flex-col p-2"><p class="clamp2 min-h-[2.5em] text-xs leading-[1.25]">${x.nome}</p><b class="mt-auto block pt-1 text-sm font-bold text-[#B5562F]">${x.preco==null?'Consultar':brl(x.preco)}</b><span class="mt-1 flex items-center gap-1 text-[10px] leading-none text-suave">${linhaEstrelas(r,'text-[10px]')}</span></div></a>`}).join('')}</div>`,'mb-2')}`;
+  renderResumoTopo();renderAvalSecao();atualizarQtd();
+}
+function renderResumoTopo(){
+  const b=document.getElementById('prodResumo');if(!b)return;const r=resumoAval(prodAtual);
+  b.innerHTML=r.n?`${estrelasHtml(r.media)}<b class="text-choc">${fmtNota(r.media)}</b><span>· ${r.n} ${r.n>1?'avaliações':'avaliação'}</span>`:`${estrelasHtml(0)}<span>${AVAL.carregado?'Ainda sem avaliações':'Ver avaliações'}</span>`;
+}
+function renderAvalSecao(){
+  const el=document.getElementById('prodAvalCorpo');if(!el)return;
+  if(!AVAL.carregado){el.innerHTML=`<p class="py-6 text-center text-sm text-suave">${AVAL.erro?'Não consegui carregar as avaliações agora. <button data-recarregaraval class="font-semibold text-[#B5562F] underline">Tentar de novo</button>':'Carregando avaliações…'}</p>`;return}
+  const r=resumoAval(prodAtual);
+  if(!r.n){el.innerHTML='<p class="py-6 text-center text-sm text-suave">Este produto ainda não tem avaliações.</p>';return}
+  const cont=[5,4,3,2,1].map(n=>r.l.filter(a=>a.nota===n).length);
+  const comCom=r.l.filter(a=>a.comentario.trim()).length;
+  const filtros=[['todas',`Todas (${r.n})`],['com',`Com comentário (${comCom})`],...[5,4,3,2,1].map((n,i)=>[String(n),`${n} ${n>1?'estrelas':'estrela'} (${cont[i]})`])];
+  const lista=r.l.filter(a=>avalFiltro==='todas'||(avalFiltro==='com'?!!a.comentario.trim():a.nota===Number(avalFiltro)));
+  const data=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('pt-BR')};
+  el.innerHTML=`<div class="mt-3 flex items-center gap-5 rounded-xl bg-[#FBF5EF] p-4">
+      <div class="shrink-0 text-center"><p class="text-4xl font-bold leading-none text-[#B5562F]">${fmtNota(r.media)}<span class="text-base font-semibold text-suave"> de 5</span></p><div class="mt-2">${estrelasHtml(r.media,'text-lg')}</div><p class="mt-1 text-xs text-suave">${r.n} ${r.n>1?'avaliações':'avaliação'}</p></div>
+      <div class="min-w-0 flex-1 space-y-1">${[5,4,3,2,1].map((n,i)=>`<div class="flex items-center gap-2 text-xs"><span class="w-7 shrink-0 text-right">${n} ★</span><div class="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EADFD2]"><div class="h-full rounded-full bg-[#E8A33D]" style="width:${cont[i]/r.n*100}%"></div></div><span class="w-5 shrink-0 text-suave">${cont[i]}</span></div>`).join('')}</div>
+    </div>
+    <div class="rolagem -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 lg:-mx-6 lg:px-6" role="group" aria-label="Filtrar avaliações">${filtros.map(([v,t])=>`<button data-avalfiltro="${v}" aria-pressed="${avalFiltro===v}" class="shrink-0 rounded-md border px-3 py-1.5 text-xs ${avalFiltro===v?'border-[#B5562F] bg-[#FBEEE8] font-semibold text-[#B5562F]':'border-[#E2D6C6] bg-white text-choc'}">${t}</button>`).join('')}</div>
+    ${lista.length?`<ul class="mt-1 divide-y divide-[#EFE6DA]">${lista.map(a=>`<li class="flex gap-3 py-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-creme text-sm font-semibold text-goldd" aria-hidden="true">${escH(([...a.nome.trim()][0]||'?').toUpperCase())}</span><div class="min-w-0 flex-1"><p class="break-words text-sm font-semibold">${escH(a.nome)}</p><p class="mt-1 flex items-center gap-2 text-xs text-suave">${estrelasHtml(a.nota,'text-xs')}<span>${data(a.criado_em)}</span></p>${a.comentario.trim()?`<p class="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">${escH(a.comentario.trim())}</p>`:''}</div></li>`).join('')}</ul>`:'<p class="py-6 text-center text-sm text-suave">Nenhuma avaliação neste filtro.</p>'}`;
+}
+function atualizarQtd(){
+  const s=document.getElementById('prodQtdN');if(!s)return;s.textContent=prodQtd;
+  document.querySelector('[data-qtd="-1"]').disabled=prodQtd<=1;document.querySelector('[data-qtd="1"]').disabled=prodQtd>=10;
+}
+function abrirSacola(){abrirChat();if(S.nome){zone.innerHTML='';setTimeout(revisao,200)}}
+function adicionarProd(){const p=byId(prodAtual);if(!p)return null;S.cart[p.id]=(S.cart[p.id]||0)+prodQtd;refresh();return p}
+async function compartilharProduto(){
+  const p=byId(prodAtual);if(!p)return;const url=location.origin+location.pathname+'#produto-'+p.id;
+  if(navigator.share){try{await navigator.share({title:`${p.nome} · Santé Excellence`,text:`${p.nome} na loja da Santé Excellence`,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('Link do produto copiado. É só colar onde quiser.')}catch(e){toast('Copie o link do produto: '+url)}
+}
+const NOTA_TXT=['Toque nas estrelas','Ruim','Regular','Bom','Muito bom','Excelente'];
+function pintarNota(){
+  document.querySelectorAll('[data-avalnota]').forEach(b=>{const n=Number(b.dataset.avalnota);b.style.color=n<=avalNota?'#E8A33D':'#E3D8C8';b.setAttribute('aria-checked',n===avalNota)});
+  document.getElementById('avalNotaTxt').textContent=NOTA_TXT[avalNota];
+}
+const avalErro=t=>{const x=document.getElementById('avalErro');x.textContent=t||'';x.classList.toggle('hidden',!t)};
+function abrirAval(){
+  const p=byId(prodAtual);if(!p)return;
+  avalNota=0;pintarNota();avalErro('');
+  document.getElementById('avalProdNome').textContent=p.nome;
+  document.getElementById('avalNome').value=S.nome||'';document.getElementById('avalCom').value='';document.getElementById('avalConta').textContent='0';
+  document.getElementById('avalF').classList.remove('hidden');document.getElementById('avalOk').classList.add('hidden');
+  const m=document.getElementById('avalModal');m.classList.remove('hidden');m.classList.add('flex');
+  setTimeout(()=>document.querySelector('[data-avalnota="5"]').focus(),50);
+}
+function fecharAval(){const m=document.getElementById('avalModal');if(!m||m.classList.contains('hidden'))return;m.classList.add('hidden');m.classList.remove('flex');const b=document.querySelector('[data-avaliar]');if(b)b.focus({preventScroll:true})}
+const avalAberta=()=>!document.getElementById('avalModal').classList.contains('hidden');
+document.getElementById('prod').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='avalModal'){fecharAval();return}
+  if(t.closest('[data-fecharprod]')){fecharProduto();return}
+  if(t.closest('[data-verloja]')){verLoja();return}
+  const pc=t.closest('[data-prodcat]');if(pc){verLoja(pc.dataset.prodcat);return}
+  if(t.closest('[data-compartilhar]')){compartilharProduto();return}
+  if(t.closest('[data-prodsacola]')){abrirSacola();return}
+  const q=t.closest('[data-qtd]');if(q){prodQtd=Math.max(1,Math.min(10,prodQtd+Number(q.dataset.qtd)));atualizarQtd();return}
+  if(t.closest('[data-iraval]')){document.getElementById('prodAval').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const f=t.closest('[data-avalfiltro]');if(f){avalFiltro=f.dataset.avalfiltro;renderAvalSecao();return}
+  if(t.closest('[data-recarregaraval]')){AVAL.erro=false;renderAvalSecao();carregarAval();return}
+  if(t.closest('[data-avaliar]')){abrirAval();return}
+  const an=t.closest('[data-avalnota]');if(an){avalNota=Number(an.dataset.avalnota);pintarNota();avalErro('');return}
+  if(t.closest('[data-fecharaval]')){fecharAval();return}
+  if(t.closest('#prodAdd')){const p=adicionarProd();if(p)toast(`${prodQtd>1?prodQtd+' unidades de ':''}${p.nome} ${prodQtd>1?'foram':'foi'} pra sacola.`);return}
+  if(t.closest('#prodComprar')){if(adicionarProd())abrirSacola();return}
+});
+document.getElementById('avalCom').addEventListener('input',e=>{document.getElementById('avalConta').textContent=e.target.value.length});
+document.getElementById('avalEstrelas').addEventListener('keydown',e=>{
+  if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return;e.preventDefault();
+  avalNota=Math.max(1,Math.min(5,(avalNota||0)+(/Right|Up/.test(e.key)?1:-1)));pintarNota();document.querySelector(`[data-avalnota="${avalNota}"]`).focus();
+});
+document.getElementById('avalF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=byId(prodAtual);if(!p)return;
+  const nome=document.getElementById('avalNome').value.trim(),com=document.getElementById('avalCom').value.trim();
+  if(!avalNota){avalErro('Escolha de 1 a 5 estrelas.');return}
+  if(nome.length<2){avalErro('Digite seu nome.');document.getElementById('avalNome').focus();return}
+  if(com.length>800){avalErro('O comentário pode ter até 800 letras.');return}
+  avalErro('');const b=document.getElementById('avalEnviar');b.disabled=true;b.textContent='Enviando…';
+  try{
+    const r=await fetch(`${AGENDA.url}/rest/v1/rpc/enviar_avaliacao`,{method:'POST',headers:{apikey:AGENDA.key,'Content-Type':'application/json'},body:JSON.stringify({p_produto:p.id,p_produto_nome:p.nome,p_nome:nome,p_nota:avalNota,p_comentario:com||null})});
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(_){}const er=new Error(m);er.servidor=!!m;throw er}
+    document.getElementById('avalF').classList.add('hidden');document.getElementById('avalOk').classList.remove('hidden');
+    setTimeout(()=>document.querySelector('#avalOk [data-fecharaval]').focus(),50);
+  }catch(err){avalErro(err&&err.servidor?err.message:'Não consegui enviar agora. Verifique a internet e tente de novo.')}
+  finally{b.disabled=false;b.textContent='Enviar avaliação'}
+});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-produto]');if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();abrirProduto(a.dataset.produto)}});
 
 /* ===== páginas de tratamentos e mentoria ===== */
 const PAG={tipo:null,cats:['Todos']};
@@ -1190,7 +1441,7 @@ function renderBag(){
   document.getElementById('bagQ').textContent=n?`${n} ${n>1?'itens':'item'} na sacola${extra?` + ${extra} interesse${extra>1?'s':''}`:''}`:`${extra} interesse${extra>1?'s':''} selecionado${extra>1?'s':''}`;
   document.getElementById('bagT').textContent=n?`${brl(total())} · Finalizar`:'Enviar no WhatsApp';
 }
-function refresh(){renderCatalogo();renderLoja();renderPag();renderBag()}
+function refresh(){renderCatalogo();renderLoja();renderPag();renderBag();renderProdTopo()}
 /* sugestões da Lis: complementos que fazem sentido */
 const DICAS=[
   {se:p=>['Clareadores e vitamina C','Retinal e anti-idade','Tônicos e pads'].includes(p.cat),falta:'Proteção solar',id:'pce',txt:'Uma dica de amiga: quem usa clareador, ácido ou retinal precisa de protetor solar todos os dias, senão a pele mancha de novo. O Protetor Centella (R$ 156,00) é leve, sem cheiro e serve pra todo tipo de pele.'},
@@ -1599,10 +1850,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-lis-rotina]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Não sei qual escolher','u');setTimeout(fluxoRotina,300)}return}
 });
 document.getElementById('lojaBusca').addEventListener('input',e=>{busca=e.target.value;if(busca.trim())catSel='Todos';renderLoja()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#sheet').classList.contains('open'))return;if(pagAberta())fecharPag();else if(lojaAberta())fecharLoja()});
-if(location.hash==='#produtos'){history.replaceState({loja:1},'','#produtos');abrirLoja('Todos')}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#sheet').classList.contains('open'))return;if(prodAberto()){if(avalAberta())fecharAval();else fecharProduto();return}if(pagAberta())fecharPag();else if(lojaAberta())fecharLoja()});
+const hashProd=/^#produto-([a-z0-9-]+)$/.exec(location.hash);
+if(hashProd&&byId(hashProd[1])){history.replaceState({loja:1},'','#produtos');abrirLoja('Todos');abrirProduto(hashProd[1])}
+else if(location.hash==='#produtos'){history.replaceState({loja:1},'','#produtos');abrirLoja('Todos')}
 else if(location.hash==='#tratamentos'||location.hash==='#mentoria'){const t=location.hash.slice(1);history.replaceState({pag:t,cats:['Todos']},'',location.hash);mostrarPag(t,['Todos'],false)}
-document.getElementById('bag').addEventListener('click',()=>{abrirChat();if(S.nome){zone.innerHTML='';setTimeout(revisao,200)}});
+document.getElementById('bag').addEventListener('click',abrirSacola);
 function toast(txt,q){
   let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.className='fixed left-1/2 top-20 z-50 w-[min(92vw,460px)] -translate-x-1/2 rounded-2xl border border-linha bg-white p-4 text-sm shadow-2xl';document.body.appendChild(t)}
   t.innerHTML=`<p class="leading-relaxed">${txt}</p>${q?`<div class="mt-3 flex gap-2"><button id="tAdd" class="rounded-full bg-choc px-4 py-2 font-semibold text-gelo">Adicionar ${q.nome.split(' ').slice(0,3).join(' ')}</button><button id="tNo" class="rounded-full border border-linha px-4 py-2">Agora não</button></div>`:''}`;

@@ -79,6 +79,11 @@
   .b-novo{background:#F6EBD6;color:var(--goldd)}
   .b-atendido{background:var(--okbg);color:var(--ok)}
   .b-arquivado{background:var(--bg2);color:var(--soft)}
+  .b-pendente{background:#F6EBD6;color:var(--goldd)}
+  .b-aprovado{background:var(--okbg);color:var(--ok)}
+  .b-rejeitado{background:var(--nobg);color:var(--no)}
+  .estr{color:#E8A33D;letter-spacing:1px;font-size:16px}
+  .btn.danger{border-color:var(--no);color:var(--no)}
   .is-cancelado{opacity:.62}
 
   .empty{text-align:center;color:var(--soft);padding:40px 16px;border:1px dashed var(--line);border-radius:16px}
@@ -175,6 +180,7 @@
       <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
       <button role="tab" data-tab="lembretes" aria-selected="false">Lembretes <span id="cLemb" class="count hidden"></span></button>
       <button role="tab" data-tab="pedidos" aria-selected="false">Pedidos da Lis <span id="cPedidos" class="count hidden"></span></button>
+      <button role="tab" data-tab="avaliacoes" aria-selected="false">Avaliações <span id="cAval" class="count hidden"></span></button>
       <button role="tab" data-tab="bloqueios" aria-selected="false">Bloqueios</button>
       <button role="tab" data-tab="horarios" aria-selected="false">Horários</button>
     </div>
@@ -242,6 +248,20 @@
         </div>
       </div>
       <div id="pedidosList"></div>
+    </section>
+
+    <!-- Avaliações dos produtos -->
+    <section id="tAvaliacoes" class="hidden">
+      <div class="bar">
+        <h2>Avaliações dos produtos</h2>
+        <div class="seg" role="group" aria-label="Filtro das avaliações">
+          <button data-af="pendente" aria-pressed="true">Para conferir</button>
+          <button data-af="aprovado" aria-pressed="false">Publicadas</button>
+          <button data-af="rejeitado" aria-pressed="false">Recusadas</button>
+        </div>
+      </div>
+      <p class="meta" style="margin-top:-8px">As clientes avaliam os produtos na loja do site. Só aparecem lá as avaliações que você publicar.</p>
+      <div id="avalList"></div>
     </section>
 
     <!-- Bloqueios -->
@@ -317,7 +337,7 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-  const STATUS_TXT = {confirmado:'Confirmado', concluido:'Concluído', cancelado:'Cancelado', novo:'Novo', atendido:'Atendido', arquivado:'Arquivado'};
+  const STATUS_TXT = {confirmado:'Confirmado', concluido:'Concluído', cancelado:'Cancelado', novo:'Novo', atendido:'Atendido', arquivado:'Arquivado', pendente:'Para conferir', aprovado:'Publicada', rejeitado:'Recusada'};
 
   // ----- datas (fuso de Fortaleza, sem horário de verão: UTC-3) -----
   const hojeISO = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(new Date());
@@ -352,7 +372,7 @@
   }
 
   // ----- estado -----
-  const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', tab: 'agenda' };
+  const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', af: 'pendente', tab: 'agenda' };
 
   // ----- telas -----
   function mostrar(v) { ['vLogin','vChave','vDenied','vApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== v)); }
@@ -369,6 +389,7 @@
     abrirTab(st.tab);
     contarPedidos();
     contarLembretes();
+    contarAvaliacoes();
   }
 
   // Entrada por palavra-chave: é a senha de uma conta fixa da clínica (CONTA_CHAVE), cadastrada no Supabase.
@@ -400,9 +421,9 @@
   function abrirTab(t) {
     st.tab = t;
     $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-    ['agenda','lembretes','pedidos','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
+    ['agenda','lembretes','pedidos','avaliacoes','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
     aviso('#appMsg', '');
-    ({ agenda: carregarAgenda, lembretes: carregarLembretes, pedidos: carregarPedidos, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
+    ({ agenda: carregarAgenda, lembretes: carregarLembretes, pedidos: carregarPedidos, avaliacoes: carregarAvaliacoes, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
   }
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.tab)));
 
@@ -731,6 +752,60 @@
       const { error } = await sb.from('pedidos').update({ nota_clinica: document.querySelector(`[data-nota="${id}"]`).value.trim() || null }).eq('id', id);
       b.disabled = false;
       aviso('#appMsg', error ? erroAmigavel(error) : 'Nota salva.', error ? 'err' : 'ok');
+    }
+  });
+
+  // ----- avaliações dos produtos (tabela avaliacoes_produtos) -----
+  $$('[data-af]').forEach(b => b.addEventListener('click', () => {
+    st.af = b.dataset.af;
+    $$('[data-af]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    carregarAvaliacoes();
+  }));
+
+  async function contarAvaliacoes() {
+    const { count } = await sb.from('avaliacoes_produtos').select('id', { count: 'exact', head: true }).eq('status', 'pendente');
+    const c = $('#cAval');
+    c.textContent = count || ''; c.classList.toggle('hidden', !count);
+  }
+
+  async function carregarAvaliacoes() {
+    const list = $('#avalList');
+    list.innerHTML = '<p class="meta">Carregando…</p>';
+    const { data, error } = await sb.from('avaliacoes_produtos').select('id,produto_id,produto_nome,nome,nota,comentario,status,criado_em').eq('status', st.af).order('criado_em', { ascending: false }).limit(200);
+    if (error) { list.innerHTML = ''; aviso('#appMsg', erroAmigavel(error)); return; }
+    if (!data.length) { list.innerHTML = `<div class="empty">${({ pendente: 'Nenhuma avaliação para conferir.', aprovado: 'Nenhuma avaliação publicada ainda.', rejeitado: 'Nenhuma avaliação recusada.' })[st.af]}</div>`; return; }
+    list.innerHTML = data.map(a => {
+      const n = Math.max(0, Math.min(5, Math.round(Number(a.nota) || 0)));
+      const bts = [];
+      if (a.status !== 'aprovado') bts.push(`<button class="btn sm primary" data-as="aprovado" data-id="${esc(a.id)}">Publicar no site</button>`);
+      if (a.status === 'pendente') bts.push(`<button class="btn sm" data-as="rejeitado" data-id="${esc(a.id)}">Recusar</button>`);
+      if (a.status === 'aprovado') bts.push(`<button class="btn sm" data-as="rejeitado" data-id="${esc(a.id)}">Tirar do site</button>`);
+      if (a.status === 'rejeitado') bts.push(`<button class="btn sm danger" data-adel="${esc(a.id)}">Apagar</button>`);
+      return `<article class="card">
+        <div class="meta" style="font-weight:600;color:var(--goldd)">${esc(a.produto_nome || a.produto_id)}</div>
+        <div class="who" style="font-weight:600;font-size:16px;margin-top:2px"><span class="estr" role="img" aria-label="${n} de 5 estrelas">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span> ${esc(a.nome)} <span class="badge b-${esc(a.status)}">${STATUS_TXT[a.status] || esc(a.status)}</span></div>
+        <div class="meta">${esc(quando(a.criado_em))}</div>
+        ${a.comentario ? `<div class="obs">${esc(a.comentario)}</div>` : '<div class="meta"><em>Sem comentário, só a nota.</em></div>'}
+        <div class="actions">${bts.join('')}</div>
+      </article>`;
+    }).join('');
+  }
+
+  $('#avalList').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.as) {
+      b.disabled = true;
+      const { error } = await sb.from('avaliacoes_produtos').update({ status: b.dataset.as }).eq('id', b.dataset.id);
+      if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+      aviso('#appMsg', b.dataset.as === 'aprovado' ? 'Avaliação publicada no site.' : 'Avaliação fora do site.', 'ok');
+      carregarAvaliacoes(); contarAvaliacoes();
+    } else if (b.dataset.adel) {
+      if (!confirm('Apagar esta avaliação de vez? Não dá para desfazer.')) return;
+      b.disabled = true;
+      const { error } = await sb.from('avaliacoes_produtos').delete().eq('id', b.dataset.adel);
+      if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+      aviso('#appMsg', 'Avaliação apagada.', 'ok');
+      carregarAvaliacoes(); contarAvaliacoes();
     }
   });
 

@@ -1177,7 +1177,6 @@ function renderProduto(soAval){
   ${secao(`<div class="flex items-center gap-3">
       <img src="${fotoSite('logo')}" alt="" class="h-12 w-12 shrink-0 rounded-full border-2 border-gold object-cover" style="object-position:50% 18%">
       <div class="min-w-0 flex-1"><p class="font-semibold leading-tight">Santé Excellence</p><p class="mt-0.5 text-xs leading-snug text-suave">Odontologia e estética avançada · Fortaleza</p></div>
-      <button data-verloja class="shrink-0 rounded-md border border-[#B5562F] px-3 py-1.5 text-sm font-semibold text-[#B5562F] transition hover:bg-[#FBEEE8]">Ver loja</button>
     </div>`)}
   ${secao(`<h2 class="text-base font-semibold">Descrição do produto</h2>
       <h3 class="mt-3 text-sm font-semibold">O que faz</h3><p class="mt-1 text-sm leading-relaxed text-suave">${p.desc}</p>
@@ -1242,7 +1241,6 @@ document.getElementById('prod').addEventListener('click',e=>{
   const t=e.target;
   if(t.id==='avalModal'){fecharAval();return}
   if(t.closest('[data-fecharprod]')){fecharProduto();return}
-  if(t.closest('[data-verloja]')){verLoja();return}
   const pc=t.closest('[data-prodcat]');if(pc){verLoja(pc.dataset.prodcat);return}
   if(t.closest('[data-compartilhar]')){compartilharProduto();return}
   if(t.closest('[data-prodsacola]')){abrirSacola();return}

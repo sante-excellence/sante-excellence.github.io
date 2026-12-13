@@ -1396,8 +1396,13 @@ const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const um=(...l)=>l[Math.floor(Math.random()*l.length)];
 /* mostra "digitando…" por um instante antes da Lis responder */
 function digitando(f,ms=650){const d=fala('digitando…','t');setTimeout(()=>{d.remove();f()},ms)}
-function opcoes(l){
+function opcoes(l,aberto){
   const bt=l.map((o,i)=>[o,i]).filter(([o])=>!o.q),pq=l.map((o,i)=>[o,i]).filter(([o])=>o.q);
+  // com "Finalizar e enviar" na tela, mostra só ele e um botão que abre as outras perguntas
+  if(!aberto&&pq.length&&l.some(o=>o.go&&/^Finalizar/.test(o.t))){
+    zone.innerHTML=`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}<button class="opt" id="verMais">Quero ver outra coisa</button></div>`;
+    zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)});
+    $('#verMais').onclick=()=>opcoes(l,true);return}
   zone.innerHTML=(bt.length?`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`:'')
     +(pq.length?`<div class="pergs">${pq.map(([o,i])=>`<button class="perg" data-i="${i}">${escH(o.q)}</button>`).join('')}</div>`:'');
   zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)})}

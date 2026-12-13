@@ -119,9 +119,11 @@
     .picks{display:grid;gap:8px;padding:0 16px 10px}
     .pergs{display:flex;flex-direction:column;align-items:flex-start;gap:7px;align-self:flex-start;max-width:100%}
     .pergs .perg{animation:fade .3s ease both;opacity:0}
-    .perg{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:9px 14px;min-height:42px;font-size:14.5px;line-height:1.3;color:var(--choc);transition:border-color .2s,background .2s}
+    .pergs .linha{display:flex;flex-wrap:wrap;gap:7px}.pergs .linha .perg::after{display:none}
+    .perg{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;background:var(--bg2);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:9px 14px;min-height:42px;font-size:14.5px;line-height:1.3;color:var(--choc);transition:border-color .2s,background .2s}
     .perg::after{content:"›";font-size:20px;line-height:1;color:var(--goldd);margin-left:auto}
-    .perg:hover,.perg:focus-visible{border-color:var(--gold);background:var(--bg2)}
+    .perg:hover,.perg:focus-visible{border-color:var(--gold)}
+    .perg.go{border-color:var(--gold);font-weight:600}
     .pk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
     .pk b{font-size:14px;display:block;line-height:1.3}.pk span{font-size:13px;color:var(--soft);display:block}
     .pk small{font-size:12px;color:var(--goldd);font-weight:600}
@@ -1398,21 +1400,25 @@ const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const um=(...l)=>l[Math.floor(Math.random()*l.length)];
 /* mostra "digitando…" por um instante antes da Lis responder */
 function digitando(f,ms=650){const d=fala('digitando…','t');setTimeout(()=>{d.remove();f()},ms)}
+// como a Lis oferece cada opção, do jeito dela (quem toca responde com o texto original)
+const FALA_LIS={'Agendar avaliação':'Quer agendar sua avaliação?','Vou pensar':'Prefere pensar com calma?','Ver outros dias':'Quer ver outros dias?','Ver combos':'Quer ver os combos?','Sim, mandar no WhatsApp':'Mando sua pergunta pra equipe no WhatsApp?','Finalizar e enviar':'Posso finalizar e enviar pra clínica?','Ver por categoria':'Quer ver por categoria?','Sim, me avisa':'Quer que a equipe te avise?','Sim, já fiz':'Já fez antes?','Não, seria a primeira vez':'Vai ser sua primeira vez?','Quero marcar':'Vamos marcar?','Protocolos':'Quer ver os protocolos?','Perguntar pra equipe':'Quer perguntar direto pra equipe?','Pelo resultado que eu quero':'Prefere escolher pelo resultado?','Escolher pelo resultado':'Prefere escolher pelo resultado?','Montar minha rotina':'Monto sua rotina de skincare?','Montar rotina de skincare':'Monto sua rotina de skincare?','Escolher outro dia':'Prefere outro dia?','← Outro dia':'Prefere outro dia?','Agora não':'Prefere deixar pra depois?','← Voltar':'Quer voltar?','Ver valores dos procedimentos':'Quer ver os valores dos procedimentos?','Valores dos procedimentos':'Quer ver os valores dos procedimentos?','Ver preenchimentos':'Quer ver os preenchimentos?','Ver horários':'Quer ver os horários livres?','Ver horários do peeling':'Quer ver os horários do peeling?','Valores e combos':'Quer saber valores e combos?','Trocar horário':'Quer trocar o horário?','Trocar atendimento':'Quer trocar o atendimento?','Tentar de novo':'Tento de novo?','Tenho uma dúvida':'Ficou com alguma dúvida?','Skincare por necessidade':'Quer produtos pra sua pele?','Sim, pode deixar':'Posso deixar assim?','Quero ver':'Te mostro as opções?','Quero participar':'Quer participar?','Quero o combo':'Coloco o combo pra você?','Procedimentos':'Quer conhecer os procedimentos?','Procedimento pelo resultado':'Quer escolher o procedimento pelo resultado?','Nenhum serve, me avisa se abrir vaga':'Nenhum serve? Te aviso se abrir vaga.','Mentoria A Chave da HOF':'Quer saber da mentoria de HOF?','Me chama no WhatsApp depois':'Prefere que a equipe te chame no WhatsApp?','Mandar minha dúvida no WhatsApp':'Mando sua dúvida pra equipe no WhatsApp?','Endereço e contato':'Precisa do endereço ou WhatsApp?','Confirmar agendamento':'Posso confirmar seu agendamento?','Cuidar da pele':'Quer cuidar da pele?'};
+const falaLis=o=>o.q||FALA_LIS[o.t]||o.t.replace(/^←\s*/,'');
 function opcoes(l,aberto){
-  tiraSug();
-  const bt=l.map((o,i)=>[o,i]).filter(([o])=>!o.q),pq=l.map((o,i)=>[o,i]).filter(([o])=>o.q);
-  const liga=b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)};
-  // com "Finalizar e enviar" na tela, mostra só ele e um botão que abre as outras perguntas
-  if(!aberto&&pq.length&&l.some(o=>o.go&&/^Finalizar/.test(o.t))){
-    zone.innerHTML=`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}<button class="opt" id="verMais">Quero ver outra coisa</button></div>`;
-    zone.querySelectorAll('[data-i]').forEach(liga);
-    $('#verMais').onclick=()=>opcoes(l,true);return}
-  zone.innerHTML=bt.length?`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`:'';
-  zone.querySelectorAll('[data-i]').forEach(liga);
-  // as sugestões (perguntas da Lis) entram na própria conversa, uma depois da outra
-  if(pq.length){const d=document.createElement('div');d.className='pergs';
-    d.innerHTML=pq.map(([o,i],k)=>`<button class="perg" data-i="${i}" style="animation-delay:${(.15+k*.09).toFixed(2)}s">${escH(o.q)}</button>`).join('');
-    msgs.appendChild(d);d.querySelectorAll('[data-i]').forEach(liga);setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},60)}}
+  tiraSug();zone.innerHTML='';
+  let it=l.map((o,i)=>[o,i]),mais=false;
+  // com "Finalizar e enviar" entre as opções, a Lis oferece só ele e "outra coisa", que abre o resto
+  if(!aberto&&it.length>2&&l.some(o=>o.go&&/^Finalizar/.test(o.t))){it=it.filter(([o])=>o.go);mais=true}
+  // todas as sugestões vêm da Lis, dentro da conversa, uma depois da outra
+  // opções curtas (dias, horários) ficam lado a lado; as frases ficam uma embaixo da outra
+  const curta=([o])=>falaLis(o).length<=14,cur=it.filter(curta),lon=it.filter(x=>!curta(x)),junta=cur.length>3;
+  let k=0;const bot=([o,i])=>`<button class="perg${o.go?' go':''}" data-i="${i}" style="animation-delay:${(.15+Math.min(k++,10)*.07).toFixed(2)}s">${escH(falaLis(o))}</button>`;
+  const d=document.createElement('div');d.className='pergs';
+  d.innerHTML=(junta?`<div class="linha">${cur.map(bot).join('')}</div>${lon.map(bot).join('')}`:it.map(bot).join(''))
+    +(mais?`<button class="perg" data-mais style="animation-delay:${(.15+k*.07).toFixed(2)}s">Quer ver outra coisa?</button>`:'');
+  msgs.appendChild(d);
+  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');digitando(o.f)});
+  const vm=d.querySelector('[data-mais]');if(vm)vm.onclick=()=>{fala('Quero ver outra coisa','u');digitando(()=>{fala(um('Claro! O que mais você quer ver?','Tá bom! Me diz o que mais te interessa.'));opcoes(l,true)})};
+  setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},60)}
 function cards(lista,titulo){
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div>${titulo?`<small>${titulo(p)}</small>`:''}<b>${p.nome}</b><span>${brl(p.preco)} · ${p.desc}</span></div><button class="opt${S.cart[p.id]?' on':''}" data-pk="${p.id}">${S.cart[p.id]?'✓':'Adicionar'}</button></div>`).join('')}</div>`;
   zone.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(S.cart[id])delete S.cart[id];else{S.cart[id]=1;mostrarDica(byId(id))}b.classList.toggle('on');b.textContent=S.cart[id]?'✓':'Adicionar';refresh()});
@@ -1604,7 +1610,7 @@ function escolherDia(){
   const hoje=new Date(agoraFortaleza().data+'T12:00');const dias=[];
   for(let i=0;i<AGENDA.dias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);if(AG.horarios[d.getDay()]&&AG.horarios[d.getDay()].aberto)dias.push({k:ymd(d),t:(i===0?'Hoje':i===1?'Amanhã':SEM[d.getDay()])+' '+brData(ymd(d))})}
   if(!dias.length){fala('As próximas semanas estão fechadas na agenda online. Quer que eu deixe seu pedido pra equipe te chamar no WhatsApp?');opcoes([{t:'Sim, pode deixar',go:true,f:()=>{S.agenda={interesse:S.reserva.serv.nome,periodo:'Tanto faz',quando:'O quanto antes'};revisao()}},...MENU().slice(1,3)]);return}
-  fala(um(`${S.reserva.serv.nome}. Que dia fica bom pra você?`,`Anotado: ${S.reserva.serv.nome}. Agora escolhe o dia:`));
+  fala(um(`${S.reserva.serv.nome}. Que dia fica bom pra você?`,`Ótima escolha! Qual dia é melhor pra você?`));
   opcoes(dias.map(x=>({t:x.t,f:()=>{S.reserva.data=x.k;escolherHora()}})));
 }
 async function escolherHora(){

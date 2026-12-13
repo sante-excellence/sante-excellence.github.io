@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /remarcar/
+Disallow: /odonto/
+
+Sitemap: https://sante-excellence.github.io/sitemap.xml

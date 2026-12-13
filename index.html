@@ -1139,7 +1139,7 @@ function atualizarQtd(){
   const s=document.getElementById('prodQtdN');if(!s)return;s.textContent=prodQtd;
   document.querySelector('[data-qtd="-1"]').disabled=prodQtd<=1;document.querySelector('[data-qtd="1"]').disabled=prodQtd>=10;
 }
-function abrirSacola(){abrirChat();if(S.nome&&!S.esperaNome){zone.innerHTML='';setTimeout(revisao,200)}else{S.depoisNome=revisao}}
+function abrirSacola(){abrirChat();if(cadOk()&&!S.esperaNome&&!S.esperaCadTel){zone.innerHTML='';setTimeout(revisao,200)}else{S.depoisCad=revisao}}
 function adicionarProd(){const p=byId(prodAtual);if(!p)return null;S.cart[p.id]=(S.cart[p.id]||0)+prodQtd;refresh();return p}
 async function compartilharProduto(){
   const p=byId(prodAtual);if(!p)return;const url=location.origin+location.pathname+'#produto-'+p.id;
@@ -1420,10 +1420,25 @@ const MENU=()=>[
   {t:'Procedimentos',q:'Quer conhecer os procedimentos?',u:'Quero conhecer os procedimentos',f:fluxoProc},
   {t:'Mentoria A Chave da HOF',q:'Quer saber da mentoria de HOF?',u:'Quero saber da mentoria',f:fluxoMent},
   {t:'Endereço e contato',q:'Precisa do endereço ou WhatsApp?',u:'Quero o endereço e o contato',f:contato}];
+/* cadastro: a Lis pede nome completo e WhatsApp antes de qualquer coisa */
+function cadOk(){return !!(S.nome&&S.tel)}
+function focaQ(){setTimeout(()=>$('#q').focus(),100)}
+function cadastro(depois){
+  if(depois)S.depoisCad=depois;zone.innerHTML='';
+  if(!S.nome){const ola=msgs.querySelector('.m.b')?'':`Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. `;
+    fala(`${ola}Antes de começar, vou fazer seu cadastro rapidinho. São só duas perguntas.\n\nQual é o seu nome completo?`);S.esperaNome=true;focaQ();return}
+  if(!S.tel){fala(msgs.querySelector('.m.b')?`Prazer, ${S.nome}! Agora me passa seu WhatsApp com DDD. A clínica usa esse número só pra falar com você.`:`Oi de novo, ${S.nome}! Pra completar seu cadastro, me passa seu WhatsApp com DDD? A clínica usa esse número só pra falar com você.`);S.esperaCadTel=true;focaQ();return}
+  cadPronto();
+}
+function cadPronto(){
+  store.set({nome:S.nome,nomeCompleto:S.nomeCompleto||S.nome,tel:S.tel});
+  const f=S.depoisCad;S.depoisCad=null;
+  if(f){fala(`Cadastro feito, ${S.nome}!`);setTimeout(f,350);return}
+  fala(um(`Cadastro feito, ${S.nome}! O que te trouxe aqui hoje? Toque numa das perguntas aqui embaixo, ou escreva do seu jeito.`,`Pronto, ${S.nome}, cadastro feito! Me conta o que você procura: toque numa pergunta aqui embaixo, ou escreva.`));
+  setTimeout(()=>opcoes(MENU()),300);
+}
 function inicio(){
-  if(!S.nome){fala(um(
-    `Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. Posso te passar valores, explicar como funciona cada procedimento ou montar uma rotina de skincare pra sua pele.\n\nComo você se chama?`,
-    `Oi, tudo bem? Aqui é a ${ASSISTENTE}, da Santé Excellence. Pergunta o que quiser: preço, procedimento, produto. Eu te respondo na hora.\n\nAntes, me diz seu nome?`));S.esperaNome=true;zone.innerHTML='';return}
+  if(!cadOk()){cadastro();return}
   const pv=procPorId(S.ultProc);
   if(pv){fala(`Oi de novo, ${S.nome}! Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
   fala(um(
@@ -1541,13 +1556,13 @@ function icsReserva(r){const[a,b]=calDatas(r);const e=t=>String(t).replace(/[\\,
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Amanhã: consulta na Santé Excellence','TRIGGER:-P1D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Daqui a 2 horas: consulta na Santé Excellence','TRIGGER:-PT2H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
 function googleAgenda(r){const[a,b]=calDatas(r);return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Santé Excellence · '+r.serv.nome,dates:`${a}/${b}`,location:CLINICA.endereco,details:r.token?`Precisa remarcar? ${linkRemarcar(r.token)}`:''})}
 /* lista de espera: avisa a paciente se abrir vaga */
-function oferecerListaEspera(){fala(`Se abrir um horário no dia ${brData(S.reserva.data)}, quer que a clínica te avise no WhatsApp?`);opcoes([{t:'Sim, me avisa',go:true,f:()=>{if(S.reserva.tel){entrarLista();return}fala('Me passa seu WhatsApp com DDD?');S.esperaTel=true;S.depoisTel=entrarLista;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100)}},{t:'Escolher outro dia',f:escolherDia}])}
+function oferecerListaEspera(){fala(`Se abrir um horário no dia ${brData(S.reserva.data)}, quer que a clínica te avise no WhatsApp?`);opcoes([{t:'Sim, me avisa',go:true,f:()=>{if(!S.reserva.tel&&S.tel)S.reserva.tel=S.tel;if(S.reserva.tel){entrarLista();return}fala('Me passa seu WhatsApp com DDD?');S.esperaTel=true;S.depoisTel=entrarLista;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100)}},{t:'Escolher outro dia',f:escolherDia}])}
 async function entrarLista(){const r=S.reserva;const h=AG.horarios[new Date(r.data+'T12:00').getDay()];
   try{await sbRpc('entrar_lista_espera',{p_nome:S.nomeCompleto||S.nome,p_telefone:r.tel,p_servico:r.serv.id,p_data:r.data,p_periodo:''});
     fala(`Pronto, você está na lista de espera do dia ${brData(r.data)}. Se alguém desmarcar, a equipe te chama no WhatsApp. Enquanto isso, quer garantir outro dia?`);opcoes([{t:'Ver outros dias',go:true,f:escolherDia},...MENU().slice(1,3)])}
   catch(e){fala(e.negocio?`Não deu: ${e.message}`:'Não consegui te colocar na lista agora. Tenta de novo daqui a pouco?');opcoes([{t:'Ver outros dias',f:escolherDia}])}}
 function fluxoAgendar(){
-  if(!S.nome){fala('Vamos marcar. Leva menos de um minuto.\n\nComo você se chama?');S.esperaNome=true;S.depoisNome=fluxoAgendar;zone.innerHTML='';return}
+  if(!cadOk()){cadastro(fluxoAgendar);return}
   S.reserva={};S.agenda={};
   const d=fala(um(`Certo, ${S.nome}. Deixa eu abrir a agenda da clínica…`,`Bora, ${S.nome}. Tô puxando os horários livres…`));
   carregarAgenda().then(()=>{
@@ -1587,6 +1602,7 @@ async function escolherHora(){
   opcoes([...livres.map(h=>({t:h,f:()=>{S.reserva.hora=h;pedirTelefone()}})),{t:'← Outro dia',f:escolherDia},{t:'Nenhum serve, me avisa se abrir vaga',f:oferecerListaEspera}]);
 }
 function pedirTelefone(){
+  if(!S.reserva.tel&&S.tel)S.reserva.tel=S.tel;
   if(S.reserva.tel){confirmarReserva();return}
   fala(`Boa, ${S.reserva.hora}. Agora me passa seu WhatsApp com DDD. A clínica usa esse número pra confirmar com você.`);S.esperaTel=true;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);
 }
@@ -1609,7 +1625,7 @@ async function reservar(){
 }
 /* agendamento da avaliação (plano B: preferência pelo WhatsApp) */
 function fluxoAgendarPref(){
-  if(!S.nome){fala('Vamos marcar sua avaliação. São quatro perguntas rápidas.\n\nComo você se chama?');S.esperaNome=true;S.depoisNome=fluxoAgendarPref;zone.innerHTML='';return}
+  if(!cadOk()){cadastro(fluxoAgendarPref);return}
   S.agenda={};
   fala(`${S.nome}, são quatro perguntas e eu mando tudo pronto pro WhatsApp da clínica.\n\nO que você quer avaliar?`);
   opcoes([['Botox e linhas de expressão'],['Preenchimentos (lábios, mento, mandíbula, nariz…)'],['Sorriso (lentes, clareamento, diastema)'],['Flacidez e firmeza (bioestimulador, ultrassom)'],['Qualidade da pele (Glass Skin, laser, manchas)'],['Afinar o rosto (papada, bichectomia)'],['Ainda não sei, quero orientação']].map(([t])=>({t,f:()=>{S.agenda.interesse=t;ag2()}})));
@@ -1650,7 +1666,7 @@ function contato(){fala(`📍 ${CLINICA.endereco}\n📱 WhatsApp ${CLINICA.whats
 function revisao(){
   const it=Object.entries(S.cart);
   const nItens=it.reduce((a,[,q])=>a+q,0);
-  fala(it.length?`${S.nome?`${S.nome}, o`:'O'}rganizei seu pedido: ${nItens} ${nItens===1?'item':'itens'}, total de ${brl(total())}. Confere aqui embaixo, coloca seu nome e seu WhatsApp e toca em Enviar. O pedido vai para o WhatsApp da clínica e a equipe te responde para combinar entrega ou retirada e pagamento.`:`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
+  fala(it.length?`${S.nome?`${S.nome}, o`:'O'}rganizei seu pedido: ${nItens} ${nItens===1?'item':'itens'}, total de ${brl(total())}. Confere aqui embaixo ${S.tel?'se seu nome e WhatsApp estão certos':'coloca seu nome e seu WhatsApp'} e toca em Enviar. O pedido vai para o WhatsApp da clínica e a equipe te responde para combinar entrega ou retirada e pagamento.`:`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
   zone.innerHTML=`<div class="rev">${it.map(([id,q])=>{const p=byId(id);return `<div class="rl"><span>${p.nome}<br><small style="color:var(--soft)">${brl(p.preco)}</small></span><span class="qty"><button data-q="${id}" data-d="-1" aria-label="Diminuir">−</button>${q}<button data-q="${id}" data-d="1" aria-label="Aumentar">+</button></span></div>`}).join('')}
   ${it.length?`<div class="tot"><span>Total dos produtos</span><span>${brl(total())}</span></div>`:''}
   ${S.procs.size?`<div class="rl"><span>Procedimentos: ${PROCEDIMENTOS.filter(p=>S.procs.has(p[0])).map(p=>p[1]).join(', ')}</span></div>`:''}
@@ -1722,7 +1738,7 @@ async function oferecerHorarios(p,antes){
   opcoes([...l.map((x,i)=>({t:cap(txt[i]),go:i===0,f:()=>reservarSugerido(sv,x)})),{t:'Ver outros dias',f:()=>{S.reserva={serv:sv};S.agenda={};escolherDia()}},{t:'Vou pensar',f:vouPensar}]);
 }
 function reservarSugerido(sv,x){S.reserva={serv:sv,data:x.data,hora:x.hora};S.agenda={};
-  if(!S.nome){fala('Fechado! Como você se chama?');S.esperaNome=true;S.depoisNome=pedirTelefone;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);return}
+  if(!cadOk()){cadastro(pedirTelefone);return}
   pedirTelefone()}
 function respostaProcs(sel){
   const oi='',p=sel[0];
@@ -1742,7 +1758,7 @@ function vouPensar(){
   setTimeout(()=>{fala('Ficou alguma dúvida?');opcoes([{t:'Tenho uma dúvida',f:()=>{fala('Pode perguntar, eu te respondo aqui.');setTimeout(()=>$('#q').focus(),100)}},{t:'Quero marcar',go:true,f:()=>oferecerHorarios(p,'')},{t:'Me chama no WhatsApp depois',f:pedirRetorno}])},700);
 }
 function pedirRetorno(){
-  if(!S.nome){fala('Combinado. Como você se chama?');S.esperaNome=true;S.depoisNome=pedirRetorno;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);return}
+  if(!cadOk()){cadastro(pedirRetorno);return}
   S.reserva=S.reserva||{};
   const fim=()=>{S.retorno=true;S.telPedido=S.telPedido||S.reserva.tel;salvarPedido(false);fala(`Combinado, ${S.nome}! Deixei seu contato com a equipe, e eles te chamam no WhatsApp ${S.telPedido}. Se decidir antes, é só voltar aqui.`);opcoes(MENU().slice(0,4))};
   if(S.telPedido||S.reserva.tel){fim();return}
@@ -1821,7 +1837,13 @@ const KB=()=>JSON.stringify({clinica:CLINICA,produtos:P.map(p=>({id:p.id,nome:p.
 async function perguntar(txt){
   fala(txt,'u');zone.innerHTML='';
   if(S.esperaTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}S.esperaTel=false;const v=dg.slice(-11);S.reserva.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;if(S.depoisTel){const f=S.depoisTel;S.depoisTel=null;setTimeout(f,250);return}setTimeout(confirmarReserva,250);return}
-  if(S.esperaNome){S.esperaNome=false;S.nomeCompleto=txt.trim().replace(/\s+/g,' ').slice(0,120);S.nome=txt.trim().split(/\s+/)[0].replace(/[^\p{L}'-]/gu,'');S.nome=S.nome.charAt(0).toUpperCase()+S.nome.slice(1).toLowerCase();store.set({nome:S.nome});if(S.depoisNome){const f=S.depoisNome;S.depoisNome=null;digitando(()=>{fala(um(`Prazer, ${S.nome}!`,`Oi, ${S.nome}!`));setTimeout(f,350)},500);return}digitando(()=>{fala(um(`Prazer, ${S.nome}! O que te trouxe aqui hoje? Toque numa das perguntas aqui embaixo, ou escreva do seu jeito.`,`Oi, ${S.nome}! Me conta o que você quer melhorar: toque numa pergunta aqui embaixo, ou escreva.`));opcoes(MENU())},600);return}
+  if(S.esperaCadTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}
+    S.esperaCadTel=false;const v=dg.slice(-11);S.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;S.telPedido=S.telPedido||S.tel;digitando(cadPronto,500);return}
+  if(S.esperaNome){const nm=txt.trim().replace(/\s+/g,' ');
+    if(nm.length<2||nm.length>80||/[0-9?@]/.test(nm)||!/\p{L}/u.test(nm)){setTimeout(()=>fala('Antes de te responder, só preciso do seu nome. Qual é o seu nome completo?'),250);return}
+    S.esperaNome=false;S.nomeCompleto=nm.slice(0,120);S.nome=nm.split(' ')[0].replace(/[^\p{L}'-]/gu,'');S.nome=S.nome.charAt(0).toUpperCase()+S.nome.slice(1).toLowerCase();store.set({nome:S.nome,nomeCompleto:S.nomeCompleto});
+    if(S.depoisNome){S.depoisCad=S.depoisCad||S.depoisNome;S.depoisNome=null}
+    digitando(()=>cadastro(),500);return}
   if(sample){const d=fala('digitando…','t');
     try{const hist=[...msgs.querySelectorAll('.m.b,.m.u')].slice(-10).map(m=>(m.classList.contains('u')?'Cliente: ':'Atendente: ')+m.textContent).join('\n');
       const o=await sample.json(`Você é ${ASSISTENTE}, atendente virtual da Santé Excellence, clínica de estética e odontologia em Fortaleza. Quem lê são clientes pelo celular, querendo saber preço, procedimento ou skincare. Escreva como uma pessoa real da recepção conversando no WhatsApp: direta, natural e calorosa, em português do Brasil. Misture frases curtas com algumas um pouco mais longas. Responda primeiro o que foi perguntado, sem rodeio, em até 5 linhas. Evite clichês e expressões de manual ("além disso", "em conclusão", "no mundo de hoje", "potencialize", "estou aqui para ajudar", "ótima pergunta"). Não use travessão. No máximo um emoji, e só se fizer sentido. Prefira verbos concretos e exemplos práticos a explicações genéricas. Não repita o nome da cliente em toda mensagem. Não termine sempre com pergunta. Quando a cliente perguntar preço de procedimento, diga o valor e o que inclui, lembre que dá pra parcelar em até 10x no cartão e convide pra marcar. Se ela disser que vai pensar, ofereça mostrar resultados e pergunte se ficou alguma dúvida. Se achar caro, mostre o valor da parcela em 10x e que a avaliação de R$ 100 não é cobrada se ela fizer o procedimento. Nunca prometa segurar horário nem diga que algo é grátis quando não é. Use SOMENTE os DADOS; nunca invente preços, datas, horários ou informações que não estão neles; se faltar informação, diga que a equipe responde pelo WhatsApp. Use os preços dos procedimentos e combos dos DADOS; procedimento sem preço tem valor após avaliação; diga que os valores são de referência e o plano final é na avaliação. NUNCA ofereça nem confirme dia ou horário: isso é combinado pelo WhatsApp. Sem diagnóstico; indicações gerais. Gestantes e lactantes: orientar a falar com a equipe.\nDADOS: ${KB()}\nCONVERSA:\n${hist}\nResponda à última mensagem da cliente em JSON: {"reply":"texto","show":["ids de produtos a mostrar"],"procedures":["ids de procedimentos de interesse"],"mentoria":false}`,{cache:false,modelTier:'quick'});
@@ -1847,9 +1869,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-fecharpag]')){fecharPag();return}
   const it=e.target.closest('[data-interesse]');if(it){const id=it.dataset.interesse,pr=PROCEDIMENTOS.find(x=>x[0]===id);if(S.procs.has(id)){S.procs.delete(id);refresh();toast('Tirei '+pr[1]+' da sua lista.')}else{S.procs.add(id);refresh();toast('Anotei seu interesse em '+pr[1]+'. Toque na sacola pra enviar tudo no WhatsApp.')}return}
   const cb=e.target.closest('[data-combo]');if(cb){const id=cb.dataset.combo,co=COMBOS.find(x=>x[0]===id);if(S.combos.has(id)){S.combos.delete(id);refresh();toast('Tirei o combo '+co[1]+' da sua lista.')}else{S.combos.add(id);refresh();toast('Anotei seu interesse no combo '+co[1]+'. Toque na sacola pra enviar tudo no WhatsApp.')}return}
-  if(e.target.closest('[data-ment-lis]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Quero saber da mentoria','u');setTimeout(fluxoMent,300)}return}
+  if(e.target.closest('[data-ment-lis]')){abrirChat();if(cadOk()){zone.innerHTML='';fala('Quero saber da mentoria','u');setTimeout(fluxoMent,300)}else S.depoisCad=fluxoMent;return}
   const pa=e.target.closest('#pagAcao');if(pa){if(pa.dataset.acao==='mentoria')window.open(wa('Olá! Tenho interesse na Mentoria A Chave da HOF.'),'_blank','noopener');else agendarComLis();return}
-  if(e.target.closest('[data-lis-rotina]')){abrirChat();if(S.nome){zone.innerHTML='';fala('Não sei qual escolher','u');setTimeout(fluxoRotina,300)}return}
+  if(e.target.closest('[data-lis-rotina]')){abrirChat();if(cadOk()){zone.innerHTML='';fala('Não sei qual escolher','u');setTimeout(fluxoRotina,300)}else S.depoisCad=fluxoRotina;return}
 });
 document.getElementById('lojaBusca').addEventListener('input',e=>{busca=e.target.value;if(busca.trim())catSel='Todos';renderLoja()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#sheet').classList.contains('open'))return;if(prodAberto()){if(avalAberta())fecharAval();else fecharProduto();return}if(pagAberta())fecharPag();else if(lojaAberta())fecharLoja()});
@@ -1866,10 +1888,10 @@ function toast(txt,q){
 }
 refresh();
 /* abrir e fechar */
-{const g=store.get();if(g.nome)S.nome=g.nome;if(g.ultProc)S.ultProc=g.ultProc;}
+{const g=store.get();if(g.nome)S.nome=g.nome;if(g.nomeCompleto)S.nomeCompleto=g.nomeCompleto;if(g.tel){S.tel=g.tel;S.telPedido=g.tel}if(g.ultProc)S.ultProc=g.ultProc;}
 $('#atName').textContent=`${ASSISTENTE} · ${CLINICA.nome}`;
 /* botões da Lis e de agendar, inclusive os que aparecem depois (páginas de tratamentos e mentoria) */
-function agendarComLis(){const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}
+function agendarComLis(){const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(!cadOk()){if(S.esperaNome||S.esperaCadTel){S.depoisCad=fluxoAgendar;return}setTimeout(()=>cadastro(fluxoAgendar),250);return}if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}
 document.addEventListener('click',e=>{
   const ag=e.target.closest('[data-agendar]');if(ag){e.preventDefault();agendarComLis();return}
   if(e.target.closest('[data-lis]'))abrirChat();

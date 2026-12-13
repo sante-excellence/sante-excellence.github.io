@@ -111,12 +111,16 @@
     .m.b{background:var(--bg2);border-bottom-left-radius:6px;align-self:flex-start}
     .m.u{background:var(--choc);color:var(--bg);border-bottom-right-radius:6px;align-self:flex-end}
     .m.t{opacity:1;color:var(--soft);font-style:italic;background:none;padding:2px 4px}
-    #zone{max-height:40vh;overflow-y:auto}
+    #zone{max-height:40vh;overflow-y:auto}#zone:has(.pergs){max-height:50vh}
     .pk .opt{flex:none;padding:0 12px;font-size:13px;min-height:40px}
     .opts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 12px}
     .opt{border:1.5px solid var(--choc);background:var(--card);border-radius:999px;padding:9px 15px;min-height:44px;font-size:14.5px;font-weight:500}
     .opt.on{background:var(--choc);color:var(--bg)}.opt.go{background:var(--gold);border-color:var(--gold);color:var(--choc);font-weight:600}
     .picks{display:grid;gap:8px;padding:0 16px 10px}
+    .pergs{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:2px 16px 12px}
+    .perg{display:flex;align-items:center;gap:10px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:9px 14px;min-height:42px;font-size:14.5px;line-height:1.3;color:var(--choc);transition:border-color .2s,background .2s}
+    .perg::after{content:"›";font-size:20px;line-height:1;color:var(--goldd);margin-left:auto}
+    .perg:hover,.perg:focus-visible{border-color:var(--gold);background:var(--bg2)}
     .pk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
     .pk b{font-size:14px;display:block;line-height:1.3}.pk span{font-size:13px;color:var(--soft);display:block}
     .pk small{font-size:12px;color:var(--goldd);font-weight:600}
@@ -1392,7 +1396,11 @@ const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const um=(...l)=>l[Math.floor(Math.random()*l.length)];
 /* mostra "digitando…" por um instante antes da Lis responder */
 function digitando(f,ms=650){const d=fala('digitando…','t');setTimeout(()=>{d.remove();f()},ms)}
-function opcoes(l){zone.innerHTML=`<div class="opts">${l.map((o,i)=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`;zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.t,'u');zone.innerHTML='';digitando(o.f)})}
+function opcoes(l){
+  const bt=l.map((o,i)=>[o,i]).filter(([o])=>!o.q),pq=l.map((o,i)=>[o,i]).filter(([o])=>o.q);
+  zone.innerHTML=(bt.length?`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`:'')
+    +(pq.length?`<div class="pergs">${pq.map(([o,i])=>`<button class="perg" data-i="${i}">${escH(o.q)}</button>`).join('')}</div>`:'');
+  zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)})}
 function cards(lista,titulo){
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div>${titulo?`<small>${titulo(p)}</small>`:''}<b>${p.nome}</b><span>${brl(p.preco)} · ${p.desc}</span></div><button class="opt${S.cart[p.id]?' on':''}" data-pk="${p.id}">${S.cart[p.id]?'✓':'Adicionar'}</button></div>`).join('')}</div>`;
   zone.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(S.cart[id])delete S.cart[id];else{S.cart[id]=1;mostrarDica(byId(id))}b.classList.toggle('on');b.textContent=S.cart[id]?'✓':'Adicionar';refresh()});
@@ -1403,7 +1411,15 @@ function travarSite(){if(document.documentElement.classList.contains('lis-aberta
 function liberarSite(){if(!document.documentElement.classList.contains('lis-aberta'))return;document.documentElement.classList.remove('lis-aberta');Object.assign(document.body.style,{position:'',top:'',left:'',right:'',width:''});window.scrollTo({top:_rolagem,left:0,behavior:'instant'})}
 function abrirChat(){travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');if(!msgs.children.length)inicio();setTimeout(()=>$('#q').focus(),200)}
 function fechar(){$('#sheet').classList.remove('open');document.getElementById('lisBubble').classList.remove('lis-hide');liberarSite()}
-const MENU=()=>[{t:'Agendar avaliação',f:fluxoAgendar},{t:'Valores e combos',f:fluxoValores},{t:'Montar minha rotina',f:fluxoRotina},{t:'Skincare por necessidade',f:fluxoSkin},{t:'Procedimentos',f:fluxoProc},{t:'Mentoria A Chave da HOF',f:fluxoMent},{t:'Endereço e contato',f:contato}];
+// menu principal: a Lis pergunta (q) e, ao tocar, a cliente "responde" (u)
+const MENU=()=>[
+  {t:'Agendar avaliação',q:'Quer agendar sua avaliação?',u:'Quero agendar minha avaliação',f:fluxoAgendar},
+  {t:'Valores e combos',q:'Quer saber valores e combos?',u:'Quero saber os valores',f:fluxoValores},
+  {t:'Montar minha rotina',q:'Monto sua rotina de skincare?',u:'Monta minha rotina',f:fluxoRotina},
+  {t:'Skincare por necessidade',q:'Quer produtos pra sua pele?',u:'Quero ver produtos pra minha pele',f:fluxoSkin},
+  {t:'Procedimentos',q:'Quer conhecer os procedimentos?',u:'Quero conhecer os procedimentos',f:fluxoProc},
+  {t:'Mentoria A Chave da HOF',q:'Quer saber da mentoria de HOF?',u:'Quero saber da mentoria',f:fluxoMent},
+  {t:'Endereço e contato',q:'Precisa do endereço ou WhatsApp?',u:'Quero o endereço e o contato',f:contato}];
 function inicio(){
   if(!S.nome){fala(um(
     `Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. Posso te passar valores, explicar como funciona cada procedimento ou montar uma rotina de skincare pra sua pele.\n\nComo você se chama?`,
@@ -1411,11 +1427,11 @@ function inicio(){
   const pv=procPorId(S.ultProc);
   if(pv){fala(`Oi de novo, ${S.nome}! Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
   fala(um(
-    `Oi de novo, ${S.nome}! O que você quer ver hoje?\n\nToque numa opção ou escreva do seu jeito.`,
-    `${S.nome}, que bom que voltou. Quer agendar, ver valores ou falar de skincare?\n\nPode tocar numa opção ou escrever aqui embaixo.`));
+    `Oi de novo, ${S.nome}! Como posso te ajudar hoje? Toque na pergunta que combina com você, ou escreva do seu jeito.`,
+    `${S.nome}, que bom que voltou! Toque numa das perguntas aqui embaixo, ou me escreva o que procura.`));
   setTimeout(()=>opcoes(MENU()),300);
 }
-function proximo(){setTimeout(()=>{fala(um('Quer ver mais alguma coisa?','Posso te ajudar com outra coisa?','Ficou alguma dúvida? Me pergunta.','Se já tiver tudo, é só finalizar. Se não, escolhe abaixo.'));opcoes([...MENU().slice(0,6),{t:'Finalizar e enviar',go:true,f:revisao}])},400)}
+function proximo(){setTimeout(()=>{fala(um('Quer ver mais alguma coisa?','Posso te ajudar com outra coisa?','Ficou alguma dúvida? Me pergunta.','Se já tiver tudo, é só finalizar. Se não, toca numa pergunta aqui embaixo.'));opcoes([...MENU().slice(0,6),{t:'Finalizar e enviar',go:true,f:revisao}])},400)}
 
 /* rotina guiada */
 function fluxoRotina(){S.rot={};fala(um('Bora montar sua rotina. Primeiro: como é sua pele?','Vou montar uma rotina pra você em três perguntas. Como é sua pele?'));opcoes([['oleosa','Oleosa ou mista'],['seca','Seca'],['normal','Normal'],['sensivel','Sensível']].map(([k,t])=>({t,f:()=>{S.rot.pele=k;S.resp.pele=t;rot2()}})))}

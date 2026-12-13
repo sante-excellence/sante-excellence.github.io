@@ -1290,10 +1290,9 @@ function bannerFoto(foto,titulo,frase,pos){
   </div>`;
 }
 // foto de cada procedimento: número = antes e depois real da clínica (img/resultados); @nome = foto da clínica
-const FOTO_PROC={labial:1,rino:4,mento:10,mandibula:15,malar:12,sulco:11,marionete:16,mdcodes:13,botox:18,recontorno:6,lentes:9,
-  'c-botoxboca':2,'c-perfil':14,'c-rugas':7,'c-pele':19,
-  avalodonto:'!insta-avalodonto',facetas:'!insta-facetas',clarconsultorio:'!insta-clarconsultorio',
-  glassskin:'^glassskin',laser:'^laser'};
+const FOTO_PROC={rino:4,mento:10,mandibula:15,malar:12,sulco:11,marionete:16,mdcodes:13,botox:18,recontorno:6,
+  'c-perfil':14,'c-rugas':7,'c-pele':19,
+  avalodonto:'!insta-avalodonto',facetas:'!insta-facetas',clarconsultorio:'!insta-clarconsultorio'};
 function fotoProc(id,nome){
   const f=FOTO_PROC[id]; if(f==null) return '';
   const insta=typeof f==='string'&&f[0]==='!', real=typeof f==='number'||insta, ig=typeof f==='string'&&f[0]==='^';

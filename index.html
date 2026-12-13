@@ -1015,7 +1015,7 @@ const P=CATEGORIAS.flatMap(([c,,l])=>l.map(p=>({id:p[0],nome:p[1],preco:p[2],des
 const byId=id=>P.find(p=>p.id===id);
 const wa=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 const S={nome:'',cart:{},procs:new Set(),combos:new Set(),ment:false,resp:{}};
-const store={get(){try{return JSON.parse(localStorage.getItem('sante')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('sante',JSON.stringify(v))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('sante')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('sante',JSON.stringify({...this.get(),...v}))}catch(e){}}};
 /* catálogo do site (mesma sacola da Lis) */
 let catSel='Todos',busca='';
 /* Fotos reais dos produtos: coloque o arquivo em produtos/fotos/ e ligue aqui, ex.: anuo:'produtos/fotos/anuo.jpg'.
@@ -1453,6 +1453,7 @@ function mensagem(){
   if(S.resp.jaFez&&!S._jf)t+=`Já fiz procedimento estético antes: ${S.resp.jaFez}\n`;
   if(S.ment){t+='\n*Tenho interesse na Mentoria A Chave da HOF.*\n';if(S.resp.atuacao)t+=`Momento: ${S.resp.atuacao}\n`;if(S.resp.pagamento)t+=`Pagamento: ${S.resp.pagamento}\n`}
   if(S.resp.duvida)t+=`\nMinha dúvida: ${S.resp.duvida}\n`;
+  if(S.retorno)t+='\nPedi para a clínica me chamar no WhatsApp.\n';
   const nomeCli=(S.nomeCompleto||S.nome||'').trim(),telCli=(S.telPedido||'').trim();
   if(nomeCli||telCli)t+=`\n*Meus dados:*\n${nomeCli?`Nome: ${nomeCli}\n`:''}${telCli?`WhatsApp: ${telCli}\n`:''}`;
   const soProdutos=it.length&&!(S.agenda&&S.agenda.interesse)&&!S.procs.size&&!S.combos.size&&!S.ment;
@@ -1485,6 +1486,8 @@ function inicio(){
   if(!S.nome){fala(um(
     `Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. Posso te passar valores, explicar como funciona cada procedimento ou montar uma rotina de skincare pra sua pele.\n\nComo você se chama?`,
     `Oi, tudo bem? Aqui é a ${ASSISTENTE}, da Santé Excellence. Pergunta o que quiser: preço, procedimento, produto. Eu te respondo na hora.\n\nAntes, me diz seu nome?`));S.esperaNome=true;zone.innerHTML='';return}
+  const pv=procPorId(S.ultProc);
+  if(pv){fala(`Oi de novo, ${S.nome}! Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
   fala(um(
     `Oi de novo, ${S.nome}! O que você quer ver hoje?\n\nToque numa opção ou escreva do seu jeito.`,
     `${S.nome}, que bom que voltou. Quer agendar, ver valores ou falar de skincare?\n\nPode tocar numa opção ou escrever aqui embaixo.`));
@@ -1555,6 +1558,7 @@ function dadosPedido(){
   const prods=Object.entries(S.cart).map(([id,q])=>`${q}x ${byId(id).nome} (${brl(byId(id).preco*q)})`);
   const tipos=[];
   if(r.ok)tipos.push('Agendou horário');else if(ag.interesse)tipos.push('Quer avaliação');
+  if(S.retorno)tipos.push('Pediu para a clínica chamar');
   if(prods.length)tipos.push('Produtos');if(procs.length||combos.length)tipos.push('Procedimentos');if(S.ment)tipos.push('Mentoria');
   return{tipo:tipos.join(' + ')||'Dúvida / conversa',
     dados:{procedimentos:procs,combos,produtos:prods,total_produtos:prods.length?brl(total()):'',mentoria:!!S.ment,
@@ -1741,6 +1745,69 @@ function revisao(){
 /* ===== respostas para perguntas escritas ===== */
 const LBL={oleosa:'pele oleosa',poros:'poros',mancha:'manchas',ruga:'rugas e firmeza',sensivel:'pele sensível',acne:'acne',seca:'pele seca',sol:'proteção solar',limpeza:'limpeza',maquiagem:'tirar maquiagem',hidratar:'hidratação',olhos:'área dos olhos',firmeza:'firmeza'};
 const GATILHOS=[['oleos','oleosa'],['brilh','oleosa'],['mista','oleosa'],['poro','poros'],['cravo','poros'],['mancha','mancha'],['melasma','mancha'],['clare','mancha'],['acne','acne'],['espinha','acne'],['ruga','ruga'],['linha','ruga'],['envelhec','ruga'],['anti-idade','ruga'],['flacid','firmeza'],['firmeza','firmeza'],['sensiv','sensivel'],['vermelh','sensivel'],['irrit','sensivel'],['seca','seca'],['ressec','seca'],['hidrat','hidratar'],['protetor','sol'],['filtro','sol'],['solar','sol'],['limpe','limpeza'],['sabonete','limpeza'],['maquiag','maquiagem'],['olheira','olhos'],['olho','olhos']];
+/* ===== jeito de atender: valor com o que inclui, horário livre de verdade e uma pergunta no fim ===== */
+const SEM_LONGO=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const horaTxt=h=>{const[a,b]=h.split(':');return +b?`${+a}h${b}`:`${+a}h`};
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+function diaTxt(dt){const hj=agoraFortaleza().data;if(dt===hj)return 'hoje';const am=new Date(hj+'T12:00');am.setDate(am.getDate()+1);if(dt===ymd(am))return 'amanhã';return `${SEM_LONGO[new Date(dt+'T12:00').getDay()]} (${brData(dt)})`}
+const procPorId=id=>PROCEDIMENTOS.find(p=>p[0]===id)||null;
+function ultimoProc(){const l=[...S.procs];return procPorId(l.length?l[l.length-1]:S.ultProc)}
+const nomeProc=p=>p[1].replace(/\s*\(.*?\)/g,'').toLowerCase();
+const marcaDireto=p=>AG.servicos?!!servicoDoProc(p):!!(p&&p[5].length&&p[0]!=='laser');
+function lembrarProc(id){S.ultProc=id;store.set({ultProc:id})}
+function fotoAD(id){const f=FOTO_PROC[id];if(typeof f==='number')return `img/resultados/${String(f).padStart(2,'0')}.webp`;if(typeof f==='string'&&f[0]==='!')return `img/resultados/${f.slice(1)}.jpg`;return null}
+function servicoDoProc(p){if(!AG.servicos||!p)return null;const on=AG.servicos.filter(s=>s.online!==false),ns=s=>norm(s.nome),ops=[p[1],...p[5].map(o=>o[0])].map(norm);
+  return on.find(s=>ops.includes(ns(s)))||on.find(s=>ops.some(o=>ns(s).startsWith(o)||o.startsWith(ns(s))))||null}
+function servicoOuAvaliacao(p){return servicoDoProc(p)||(AG.servicos||[]).find(s=>s.online!==false&&(p&&p[4]==='Odontologia estética'?/odontol/i:/planejamento facial/i).test(s.nome))||null}
+async function proximosLivres(sv,n=2){
+  const ag=agoraFortaleza(),hoje=new Date(ag.data+'T12:00'),achados=[];
+  for(let i=0;i<AGENDA.dias&&achados.length<n;i++){
+    const d=new Date(hoje);d.setDate(d.getDate()+i);const hf=AG.horarios[d.getDay()];if(!hf||!hf.aberto)continue;const dt=ymd(d);
+    const ocup=await sbRpc('horarios_ocupados',{p_data:dt});
+    const ini=toMin(hf.inicio),fim=toMin(hf.fim),dur=sv.duracao_min,antec=+AG.cfg.antecedencia_min||0,busy=(ocup||[]).map(o=>[toMin(o.inicio),toMin(o.fim)]),livres=[];
+    for(let t=ini;t+dur<=fim;t+=AGENDA.passo){if(dt===ag.data&&t<ag.min+antec)continue;if(!busy.some(([a,b])=>t<b&&t+dur>a))livres.push(t)}
+    if(!livres.length)continue;
+    const quer=achados.length&&toMin(achados[0].hora)<13*60?livres.find(t=>t>=13*60):null;
+    achados.push({data:dt,hora:toHHMM(quer??livres[0])});
+  }
+  return achados}
+async function oferecerHorarios(p,antes){
+  const d=fala('digitando…','t');let sv=null,l=[];
+  try{await carregarAgenda();sv=servicoOuAvaliacao(p);if(sv)l=await proximosLivres(sv)}catch(e){}
+  d.remove();const pre=antes?antes+' ':'';
+  if(!sv||!l.length){fala(pre+'O dia e o horário a gente acerta pelo WhatsApp. Quer marcar?');opcoes([{t:'Quero marcar',go:true,f:fluxoAgendar},{t:'Vou pensar',f:vouPensar},...MENU().slice(1,3)]);return}
+  const av=/avalia/i.test(sv.nome)&&!(p&&/avalia/i.test(p[1]));
+  const txt=l.map(x=>`${diaTxt(x.data)} às ${horaTxt(x.hora)}`);
+  fala(`${pre}${av?`O primeiro passo é a avaliação com a Dra. Angélica: R$ 100, e esse valor não é cobrado se você fizer o procedimento. `:''}Tenho ${txt.join(' ou ')}${av?' pra avaliação':p&&p[5].length>1?` pro ${sv.nome.toLowerCase()}`:''}. Qual fica melhor pra você?`);
+  opcoes([...l.map((x,i)=>({t:cap(txt[i]),go:i===0,f:()=>reservarSugerido(sv,x)})),{t:'Ver outros dias',f:()=>{S.reserva={serv:sv};S.agenda={};escolherDia()}},{t:'Vou pensar',f:vouPensar}]);
+}
+function reservarSugerido(sv,x){S.reserva={serv:sv,data:x.data,hora:x.hora};S.agenda={};
+  if(!S.nome){fala('Fechado! Como você se chama?');S.esperaNome=true;S.depoisNome=pedirTelefone;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);return}
+  pedirTelefone()}
+function respostaProcs(sel){
+  const oi='',p=sel[0];
+  let txt;
+  if(sel.length>1)txt=oi+sel.map(q=>`${q[1]}: ${q[5].length?q[5].map(([o,v])=>`${o} a partir de ${fmtR(v)}`).join(' · '):'valor na avaliação'}`).join('\n')+'\n\nDá pra parcelar em até 10x no cartão.';
+  else if(!p[5].length)txt=`${oi}${p[1]}: ${p[2]}\n\nO valor sai na avaliação, porque depende do seu caso.`;
+  else if(p[5].length===1)txt=`${oi}${p[1]} sai a partir de ${fmtR(p[5][0][1])}. ${p[2]} Dá pra parcelar em até 10x no cartão.`;
+  else txt=`${oi}${p[1]}: ${p[2]}\n\n${p[5].map(([o,v])=>`• ${o}: a partir de ${fmtR(v)}`).join('\n')}\n\nDá pra parcelar em até 10x no cartão.`;
+  fala(txt);
+  setTimeout(()=>oferecerHorarios(sel.length>1?null:p,''),450);
+}
+function vouPensar(){
+  const p=ultimoProc(),n=S.nome?`, ${S.nome}`:'',foto=p&&fotoAD(p[0]);
+  if(foto){fala(`Claro${n}! Pra te ajudar a decidir, olha o antes e depois de uma paciente da Santé que fez ${nomeProc(p)}:`);
+    const m=document.createElement('div');m.className='m b';m.innerHTML=`<img src="${foto}" alt="Antes e depois de ${escH(p[1])} na Santé" style="display:block;width:100%;max-width:260px;border-radius:12px">`;msgs.appendChild(m);setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},400)}
+  else fala(p&&marcaDireto(p)?`Claro${n}! Fica à vontade. Se ajudar, tem antes e depois de pacientes da Santé na parte de Resultados do site.`:`Claro${n}! Fica à vontade. Se ajudar: a avaliação com a Dra. Angélica custa R$ 100 e não é cobrada se você fizer ${p?nomeProc(p):'algum procedimento'}. Ela te mostra o que dá pra esperar no seu caso.`);
+  setTimeout(()=>{fala('Ficou alguma dúvida?');opcoes([{t:'Tenho uma dúvida',f:()=>{fala('Pode perguntar, eu te respondo aqui.');setTimeout(()=>$('#q').focus(),100)}},{t:'Quero marcar',go:true,f:()=>oferecerHorarios(p,'')},{t:'Me chama no WhatsApp depois',f:pedirRetorno}])},700);
+}
+function pedirRetorno(){
+  if(!S.nome){fala('Combinado. Como você se chama?');S.esperaNome=true;S.depoisNome=pedirRetorno;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);return}
+  S.reserva=S.reserva||{};
+  const fim=()=>{S.retorno=true;S.telPedido=S.telPedido||S.reserva.tel;salvarPedido(false);fala(`Combinado, ${S.nome}! Deixei seu contato com a equipe, e eles te chamam no WhatsApp ${S.telPedido}. Se decidir antes, é só voltar aqui.`);opcoes(MENU().slice(0,4))};
+  if(S.telPedido||S.reserva.tel){fim();return}
+  fala('Me passa seu WhatsApp com DDD?');S.esperaTel=true;S.depoisTel=fim;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);
+}
 function responder(txt){
   const t=' '+norm(txt)+' ';
   const tem=(...k)=>k.some(x=>t.includes(x));
@@ -1748,6 +1815,11 @@ function responder(txt){
   if(tem('obrigad','valeu'))return{r:um(`Imagina${S.nome?`, ${S.nome}`:''}! Quando quiser fechar, toca em “Finalizar e enviar”.`,`De nada! Se lembrar de mais alguma coisa, me chama aqui.`)};
   if(tem('nao sei','indica','me ajuda a escolher','qual escolher','qual o melhor','qual a melhor','o que voce recomenda','recomenda','me sugere','sugestao','duvida entre'))return{r:um('Te ajudo. Você quer cuidar da pele em casa ou pensa em fazer um procedimento?','Vamos por partes: é pra skincare em casa ou procedimento na clínica?'),o:[{t:'Montar rotina de skincare',go:true,f:fluxoRotina},{t:'Procedimento pelo resultado',f:procObjetivo},{t:'Ver combos',f:fluxoCombos}]};
   if(tem('vergonha','insegur','incomoda','odeio','nao gosto do meu','triste com','autoestima'))return{r:'Entendo. Muita gente chega aqui sentindo a mesma coisa. A Dra. Angélica gosta de resultado natural, que não muda quem você é. Me conta o que mais te incomoda? Aí eu te mostro o que dá pra fazer.',o:[{t:'Escolher pelo resultado',go:true,f:procObjetivo},{t:'Cuidar da pele',f:fluxoSkin}]};
+  const n=S.nome?`, ${S.nome}`:'';
+  if(tem('vou pensar','pensar melhor','preciso pensar','depois eu vejo','depois vejo','te aviso','depois te falo','vou decidir','depois eu decido')||(tem(' vou ver ')&&t.trim().length<25))return{f:vouPensar};
+  if(tem('esqueci','desculpa','foi mal','sumi','demorei')&&t.trim().length<45&&!tem('quanto','preco','valor','custa'))return{f:()=>{const p=ultimoProc();if(p){fala(`Imagina${n}!`);oferecerHorarios(p,`Ainda dá pra marcar ${nomeProc(p)}.`)}else{fala(`Imagina${n}! Em que posso te ajudar?`);opcoes(MENU())}}};
+  if(tem('caro','muito caro','sem dinheiro','apertad','mais barato','desconto','parcel')){const p=ultimoProc(),v=p&&p[5].length?Math.min(...p[5].map(o=>o[1])):0;
+    if(v)return{f:()=>{fala(`Entendo${n}! ${p[1]} ${p[5].length>1?`sai a partir de ${fmtR(v)} e `:''}dá pra fazer em até 10x de ${fmtR(v/10)} no cartão.${marcaDireto(p)?'':' E a avaliação com a Dra. Angélica custa R$ 100, mas não é cobrada se você fizer o procedimento.'}`);oferecerHorarios(p,'')}}}
   if(tem('caro','muito caro','sem dinheiro','apertad','mais barato','desconto','parcel'))return{r:'Faz sentido pensar no bolso. Algumas opções mais em conta:\n\n• Peeling coreano: R$ 150,00\n• Indução com PDRN: R$ 250,00\n• Ultrassom microfocado: a partir de R$ 400,00\n• Botox preventivo: R$ 650,00\n\nOs combos juntam dois tratamentos num preço só, e dá pra parcelar em até 10x no cartão. Quer ver os combos?',o:[{t:'Ver combos',go:true,f:fluxoCombos},{t:'Valores dos procedimentos',f:fluxoValores}]};
   if(tem('linda','maravilhos','amei','adorei','perfeit','top demais'))return{r:um('Ah, obrigada! Quer ver mais alguma coisa?','Que bom que gostou. Posso te ajudar com outra coisa?'),o:MENU().slice(0,4)};
   if(tem('agendar','agenda','marcar','avaliacao','consulta')&&!tem('mentoria','curso','aula','modulo','quanto','preco','valor'))return{f:fluxoAgendar};
@@ -1786,7 +1858,7 @@ function responder(txt){
   if(tem('quanto tempo dura','dura quanto','duracao','quanto dura'))return{r:'Varia bastante: o corpo de cada pessoa absorve num ritmo, e cada procedimento tem seu tempo. A doutora te passa uma estimativa do seu caso na avaliação. Mando essa pergunta pra equipe no WhatsApp?',o:[{t:'Sim, mandar no WhatsApp',go:true,f:()=>{S.resp.duvida=txt;revisao()}},...MENU().slice(0,2)]};
   const pr=PROCEDIMENTOS.filter(p=>p[3].split('|').some(k=>new RegExp('(^|[^a-z])'+k).test(t)));
   if(!pr.length&&tem('preenchiment'))return{r:'Com ácido hialurônico a gente faz lábios, malar, mandíbula, mento, olheiras, bigode chinês, linhas de marionete, têmporas, nariz e MD Codes. Qual área você tem em mente?',o:[{t:'Ver preenchimentos',go:true,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]==='Preenchimentos e volumizadores'),'Marque o que te interessa:')},{t:'Escolher pelo resultado',f:procObjetivo}]};
-  if(pr.length&&!tem('protetor','serum','creme','sabonete','produto','ampola','patch')){const sel=pr.slice(0,4);sel.forEach(p=>S.procs.add(p[0]));refresh();return{r:sel.map(p=>`${p[1]}: ${p[2]}\n${p[5].length?p[5].map(([op,v])=>`• ${op}: a partir de ${fmtR(v)}`).join('\n'):'• Valor passado na avaliação'}`).join('\n\n')+'\n\n'+(sel.some(p=>p[5].length)?NOTA_PRECO:'O valor sai na avaliação, porque depende do seu caso.')+' Já anotei seu interesse. Dia e horário a gente combina no WhatsApp.'}}
+  if(pr.length&&!tem('protetor','serum','creme','sabonete','produto','ampola','patch')){const sel=pr.slice(0,4);sel.forEach(p=>S.procs.add(p[0]));refresh();lembrarProc(sel[0][0]);return{f:()=>respostaProcs(sel)};return{r:sel.map(p=>`${p[1]}: ${p[2]}\n${p[5].length?p[5].map(([op,v])=>`• ${op}: a partir de ${fmtR(v)}`).join('\n'):'• Valor passado na avaliação'}`).join('\n\n')+'\n\n'+(sel.some(p=>p[5].length)?NOTA_PRECO:'O valor sai na avaliação, porque depende do seu caso.')+' Já anotei seu interesse. Dia e horário a gente combina no WhatsApp.'}}
   // produto pelo nome
   const ign=['protetor','bastao','sabonete','ampola','serum','creme','centella','medicube','kit','miniatura','para','pele'];
   const sc=P.map(p=>({p,s:norm(p.nome).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!ign.includes(w)&&t.includes(w)).length})).filter(x=>x.s);
@@ -1807,7 +1879,7 @@ async function perguntar(txt){
   if(S.esperaNome){S.esperaNome=false;S.nomeCompleto=txt.trim().replace(/\s+/g,' ').slice(0,120);S.nome=txt.trim().split(/\s+/)[0].replace(/[^\p{L}'-]/gu,'');S.nome=S.nome.charAt(0).toUpperCase()+S.nome.slice(1).toLowerCase();store.set({nome:S.nome});if(S.depoisNome){const f=S.depoisNome;S.depoisNome=null;digitando(()=>{fala(um(`Prazer, ${S.nome}!`,`Oi, ${S.nome}!`));setTimeout(f,350)},500);return}digitando(()=>{fala(um(`Prazer, ${S.nome}! O que te trouxe aqui hoje? Pode tocar numa opção ou escrever do seu jeito.`,`Oi, ${S.nome}! Me conta o que você quer melhorar. Pode escolher abaixo ou escrever.`));opcoes(MENU())},600);return}
   if(sample){const d=fala('digitando…','t');
     try{const hist=[...msgs.querySelectorAll('.m.b,.m.u')].slice(-10).map(m=>(m.classList.contains('u')?'Cliente: ':'Atendente: ')+m.textContent).join('\n');
-      const o=await sample.json(`Você é ${ASSISTENTE}, atendente virtual da Santé Excellence, clínica de estética e odontologia em Fortaleza. Quem lê são clientes pelo celular, querendo saber preço, procedimento ou skincare. Escreva como uma pessoa real da recepção conversando no WhatsApp: direta, natural e calorosa, em português do Brasil. Misture frases curtas com algumas um pouco mais longas. Responda primeiro o que foi perguntado, sem rodeio, em até 5 linhas. Evite clichês e expressões de manual ("além disso", "em conclusão", "no mundo de hoje", "potencialize", "estou aqui para ajudar", "ótima pergunta"). Não use travessão. No máximo um emoji, e só se fizer sentido. Prefira verbos concretos e exemplos práticos a explicações genéricas. Não repita o nome da cliente em toda mensagem. Não termine sempre com pergunta. Use SOMENTE os DADOS; nunca invente preços, datas, horários ou informações que não estão neles; se faltar informação, diga que a equipe responde pelo WhatsApp. Use os preços dos procedimentos e combos dos DADOS; procedimento sem preço tem valor após avaliação; diga que os valores são de referência e o plano final é na avaliação. NUNCA ofereça nem confirme dia ou horário: isso é combinado pelo WhatsApp. Sem diagnóstico; indicações gerais. Gestantes e lactantes: orientar a falar com a equipe.\nDADOS: ${KB()}\nCONVERSA:\n${hist}\nResponda à última mensagem da cliente em JSON: {"reply":"texto","show":["ids de produtos a mostrar"],"procedures":["ids de procedimentos de interesse"],"mentoria":false}`,{cache:false,modelTier:'quick'});
+      const o=await sample.json(`Você é ${ASSISTENTE}, atendente virtual da Santé Excellence, clínica de estética e odontologia em Fortaleza. Quem lê são clientes pelo celular, querendo saber preço, procedimento ou skincare. Escreva como uma pessoa real da recepção conversando no WhatsApp: direta, natural e calorosa, em português do Brasil. Misture frases curtas com algumas um pouco mais longas. Responda primeiro o que foi perguntado, sem rodeio, em até 5 linhas. Evite clichês e expressões de manual ("além disso", "em conclusão", "no mundo de hoje", "potencialize", "estou aqui para ajudar", "ótima pergunta"). Não use travessão. No máximo um emoji, e só se fizer sentido. Prefira verbos concretos e exemplos práticos a explicações genéricas. Não repita o nome da cliente em toda mensagem. Não termine sempre com pergunta. Quando a cliente perguntar preço de procedimento, diga o valor e o que inclui, lembre que dá pra parcelar em até 10x no cartão e convide pra marcar. Se ela disser que vai pensar, ofereça mostrar resultados e pergunte se ficou alguma dúvida. Se achar caro, mostre o valor da parcela em 10x e que a avaliação de R$ 100 não é cobrada se ela fizer o procedimento. Nunca prometa segurar horário nem diga que algo é grátis quando não é. Use SOMENTE os DADOS; nunca invente preços, datas, horários ou informações que não estão neles; se faltar informação, diga que a equipe responde pelo WhatsApp. Use os preços dos procedimentos e combos dos DADOS; procedimento sem preço tem valor após avaliação; diga que os valores são de referência e o plano final é na avaliação. NUNCA ofereça nem confirme dia ou horário: isso é combinado pelo WhatsApp. Sem diagnóstico; indicações gerais. Gestantes e lactantes: orientar a falar com a equipe.\nDADOS: ${KB()}\nCONVERSA:\n${hist}\nResponda à última mensagem da cliente em JSON: {"reply":"texto","show":["ids de produtos a mostrar"],"procedures":["ids de procedimentos de interesse"],"mentoria":false}`,{cache:false,modelTier:'quick'});
       d.remove();(o.procedures||[]).forEach(id=>PROCEDIMENTOS.some(p=>p[0]===id)&&S.procs.add(id));if(o.mentoria===true)S.ment=true;refresh();
       fala(String(o.reply||''));const l=(o.show||[]).map(byId).filter(Boolean);if(l.length)cards(l,p=>p.cat);else opcoes([...MENU().slice(0,3),{t:'Finalizar e enviar',go:true,f:revisao}]);return;
     }catch(e){d.remove();if(e&&e.code==='not_granted')sample=null}}
@@ -1849,7 +1921,7 @@ function toast(txt,q){
 }
 refresh();
 /* abrir e fechar */
-{const n=store.get().nome;if(n)S.nome=n;}
+{const g=store.get();if(g.nome)S.nome=g.nome;if(g.ultProc)S.ultProc=g.ultProc;}
 $('#atName').textContent=`${ASSISTENTE} · ${CLINICA.nome}`;
 /* botões da Lis e de agendar, inclusive os que aparecem depois (páginas de tratamentos e mentoria) */
 function agendarComLis(){const menu=document.getElementById('menuMobile');if(menu)menu.classList.add('hidden');travarSite();$('#sheet').classList.add('open');document.getElementById('lisBubble').classList.add('lis-hide');zone.innerHTML='';if(msgs.children.length)fala('Quero agendar minha avaliação','u');setTimeout(fluxoAgendar,250)}

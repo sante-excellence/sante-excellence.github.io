@@ -111,14 +111,15 @@
     .m.b{background:var(--bg2);border-bottom-left-radius:6px;align-self:flex-start}
     .m.u{background:var(--choc);color:var(--bg);border-bottom-right-radius:6px;align-self:flex-end}
     .m.t{opacity:1;color:var(--soft);font-style:italic;background:none;padding:2px 4px}
-    #zone{max-height:40vh;overflow-y:auto}#zone:has(.pergs){max-height:50vh}
+    #zone{max-height:40vh;overflow-y:auto}
     .pk .opt{flex:none;padding:0 12px;font-size:13px;min-height:40px}
     .opts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 12px}
     .opt{border:1.5px solid var(--choc);background:var(--card);border-radius:999px;padding:9px 15px;min-height:44px;font-size:14.5px;font-weight:500}
     .opt.on{background:var(--choc);color:var(--bg)}.opt.go{background:var(--gold);border-color:var(--gold);color:var(--choc);font-weight:600}
     .picks{display:grid;gap:8px;padding:0 16px 10px}
-    .pergs{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:2px 16px 12px}
-    .perg{display:flex;align-items:center;gap:10px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:9px 14px;min-height:42px;font-size:14.5px;line-height:1.3;color:var(--choc);transition:border-color .2s,background .2s}
+    .pergs{display:flex;flex-direction:column;align-items:flex-start;gap:7px;align-self:flex-start;max-width:100%}
+    .pergs .perg{animation:fade .3s ease both;opacity:0}
+    .perg{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:9px 14px;min-height:42px;font-size:14.5px;line-height:1.3;color:var(--choc);transition:border-color .2s,background .2s}
     .perg::after{content:"›";font-size:20px;line-height:1;color:var(--goldd);margin-left:auto}
     .perg:hover,.perg:focus-visible{border-color:var(--gold);background:var(--bg2)}
     .pk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -1390,22 +1391,28 @@ function mensagem(){
 
 /* ======================= ATENDENTE ======================= */
 const msgs=$('#msgs'),zone=$('#zone');
-function fala(t,q='b'){const d=document.createElement('div');d.className='m '+q;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function tiraSug(){msgs.querySelectorAll('.pergs').forEach(x=>x.remove())}
+function fala(t,q='b'){if(q!=='t')tiraSug();const d=document.createElement('div');d.className='m '+q;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* escolhe uma das frases, pra Lis não repetir sempre igual */
 const um=(...l)=>l[Math.floor(Math.random()*l.length)];
 /* mostra "digitando…" por um instante antes da Lis responder */
 function digitando(f,ms=650){const d=fala('digitando…','t');setTimeout(()=>{d.remove();f()},ms)}
 function opcoes(l,aberto){
+  tiraSug();
   const bt=l.map((o,i)=>[o,i]).filter(([o])=>!o.q),pq=l.map((o,i)=>[o,i]).filter(([o])=>o.q);
+  const liga=b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)};
   // com "Finalizar e enviar" na tela, mostra só ele e um botão que abre as outras perguntas
   if(!aberto&&pq.length&&l.some(o=>o.go&&/^Finalizar/.test(o.t))){
     zone.innerHTML=`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}<button class="opt" id="verMais">Quero ver outra coisa</button></div>`;
-    zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)});
+    zone.querySelectorAll('[data-i]').forEach(liga);
     $('#verMais').onclick=()=>opcoes(l,true);return}
-  zone.innerHTML=(bt.length?`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`:'')
-    +(pq.length?`<div class="pergs">${pq.map(([o,i])=>`<button class="perg" data-i="${i}">${escH(o.q)}</button>`).join('')}</div>`:'');
-  zone.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=l[b.dataset.i];fala(o.u||o.t,'u');zone.innerHTML='';digitando(o.f)})}
+  zone.innerHTML=bt.length?`<div class="opts">${bt.map(([o,i])=>`<button class="opt${o.go?' go':''}" data-i="${i}">${escH(o.t)}</button>`).join('')}</div>`:'';
+  zone.querySelectorAll('[data-i]').forEach(liga);
+  // as sugestões (perguntas da Lis) entram na própria conversa, uma depois da outra
+  if(pq.length){const d=document.createElement('div');d.className='pergs';
+    d.innerHTML=pq.map(([o,i],k)=>`<button class="perg" data-i="${i}" style="animation-delay:${(.15+k*.09).toFixed(2)}s">${escH(o.q)}</button>`).join('');
+    msgs.appendChild(d);d.querySelectorAll('[data-i]').forEach(liga);setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},60)}}
 function cards(lista,titulo){
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div>${titulo?`<small>${titulo(p)}</small>`:''}<b>${p.nome}</b><span>${brl(p.preco)} · ${p.desc}</span></div><button class="opt${S.cart[p.id]?' on':''}" data-pk="${p.id}">${S.cart[p.id]?'✓':'Adicionar'}</button></div>`).join('')}</div>`;
   zone.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(S.cart[id])delete S.cart[id];else{S.cart[id]=1;mostrarDica(byId(id))}b.classList.toggle('on');b.textContent=S.cart[id]?'✓':'Adicionar';refresh()});
@@ -1428,11 +1435,12 @@ const MENU=()=>[
 /* cadastro: a Lis pede nome completo e WhatsApp antes de qualquer coisa */
 function cadOk(){return !!(S.nome&&S.tel)}
 function focaQ(){setTimeout(()=>$('#q').focus(),100)}
+function saud(){const h=+new Intl.DateTimeFormat('pt-BR',{hour:'numeric',hour12:false,timeZone:'America/Fortaleza'}).format(new Date());return h<5?'Oi':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function cadastro(depois){
   if(depois)S.depoisCad=depois;zone.innerHTML='';
-  if(!S.nome){const ola=msgs.querySelector('.m.b')?'':`Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. `;
-    fala(`${ola}Antes de começar, vou fazer seu cadastro rapidinho. São só duas perguntas.\n\nQual é o seu nome completo?`);S.esperaNome=true;focaQ();return}
-  if(!S.tel){fala(msgs.querySelector('.m.b')?`Prazer, ${S.nome}! Agora me passa seu WhatsApp com DDD. Seu nome e número ficam só com a clínica, pra falar com você.`:`Oi de novo, ${S.nome}! Pra completar seu cadastro, me passa seu WhatsApp com DDD? Seu nome e número ficam só com a clínica, pra falar com você.`);S.esperaCadTel=true;focaQ();return}
+  if(!S.nome){
+    fala(msgs.querySelector('.m.b')?'Pra eu te atender direitinho, como é seu nome completo?':um(`${saud()}! Eu sou a ${ASSISTENTE}, da Santé Excellence 😊 Pra eu te atender direitinho, como é seu nome completo?`,`${saud()}! Aqui é a ${ASSISTENTE}, da Santé Excellence. Antes de tudo, me diz seu nome completo?`));S.esperaNome=true;focaQ();return}
+  if(!S.tel){fala(msgs.querySelector('.m.b')?um(`Prazer, ${S.nome}! Me passa seu WhatsApp com DDD? É por ele que a clínica fala com você, e seu número fica só com a gente.`,`Que bom ter você aqui, ${S.nome}! Qual é seu WhatsApp com DDD? Seu número fica só com a clínica.`):`${saud()}, ${S.nome}! Que bom te ver de novo. Me passa seu WhatsApp com DDD? É por ele que a clínica fala com você, e seu número fica só com a gente.`);S.esperaCadTel=true;focaQ();return}
   cadPronto();
 }
 function cadPronto(){
@@ -1440,21 +1448,22 @@ function cadPronto(){
   // manda o cadastro pro painel da clínica (uma vez por dia por aparelho; se falhar, tenta de novo na próxima visita)
   {const g=store.get(),hoje=new Date().toISOString().slice(0,10);if(g.cadEnviado!==hoje+'|'+S.tel)sbRpc('registrar_cadastro',{p_nome:S.nomeCompleto||S.nome,p_telefone:S.tel}).then(()=>store.set({cadEnviado:hoje+'|'+S.tel})).catch(()=>{})}
   const f=S.depoisCad;S.depoisCad=null;
-  if(f){fala(`Cadastro feito, ${S.nome}!`);setTimeout(f,350);return}
-  fala(um(`Cadastro feito, ${S.nome}! O que te trouxe aqui hoje? Toque numa das perguntas aqui embaixo, ou escreva do seu jeito.`,`Pronto, ${S.nome}, cadastro feito! Me conta o que você procura: toque numa pergunta aqui embaixo, ou escreva.`));
+  if(f){S.pergPend=null;fala(um(`Anotado, ${S.nome}!`,`Prontinho, ${S.nome}!`));setTimeout(f,350);return}
+  if(S.pergPend){const t=S.pergPend;S.pergPend=null;fala(`Anotado, ${S.nome}! Agora sim, sobre o que você perguntou:`);setTimeout(()=>perguntar(t,true),400);return}
+  fala(um(`Anotado, ${S.nome}! Me conta, o que te trouxe aqui hoje?`,`Prontinho, ${S.nome}! Em que posso te ajudar hoje?`));
   setTimeout(()=>opcoes(MENU()),300);
 }
 function inicio(){
   if(!cadOk()){cadastro();return}
   {const g=store.get(),hoje=new Date().toISOString().slice(0,10);if(g.cadEnviado!==hoje+'|'+S.tel)sbRpc('registrar_cadastro',{p_nome:S.nomeCompleto||S.nome,p_telefone:S.tel}).then(()=>store.set({cadEnviado:hoje+'|'+S.tel})).catch(()=>{})}
   const pv=procPorId(S.ultProc);
-  if(pv){fala(`Oi de novo, ${S.nome}! Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
+  if(pv){fala(`${saud()}, ${S.nome}! Que bom te ver de novo. Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
   fala(um(
-    `Oi de novo, ${S.nome}! Como posso te ajudar hoje? Toque na pergunta que combina com você, ou escreva do seu jeito.`,
-    `${S.nome}, que bom que voltou! Toque numa das perguntas aqui embaixo, ou me escreva o que procura.`));
+    `${saud()}, ${S.nome}! Que bom te ver de novo 😊 Em que posso te ajudar hoje?`,
+    `Oi, ${S.nome}! Que bom que voltou. Me conta o que você procura hoje.`));
   setTimeout(()=>opcoes(MENU()),300);
 }
-function proximo(){setTimeout(()=>{fala(um('Quer ver mais alguma coisa?','Posso te ajudar com outra coisa?','Ficou alguma dúvida? Me pergunta.','Se já tiver tudo, é só finalizar. Se não, toca numa pergunta aqui embaixo.'));opcoes([...MENU().slice(0,6),{t:'Finalizar e enviar',go:true,f:revisao}])},400)}
+function proximo(){setTimeout(()=>{fala(um('Quer ver mais alguma coisa?','Posso te ajudar com outra coisa?','Ficou alguma dúvida? Me pergunta.','Se já tiver tudo, é só finalizar. Se quiser ver mais alguma coisa, é só me falar.'));opcoes([...MENU().slice(0,6),{t:'Finalizar e enviar',go:true,f:revisao}])},400)}
 
 /* rotina guiada */
 function fluxoRotina(){S.rot={};fala(um('Bora montar sua rotina. Primeiro: como é sua pele?','Vou montar uma rotina pra você em três perguntas. Como é sua pele?'));opcoes([['oleosa','Oleosa ou mista'],['seca','Seca'],['normal','Normal'],['sensivel','Sensível']].map(([k,t])=>({t,f:()=>{S.rot.pele=k;S.resp.pele=t;rot2()}})))}
@@ -1493,7 +1502,7 @@ function fluxoProc(){
   opcoes([{t:'Pelo resultado que eu quero',f:procObjetivo},{t:'Ver por categoria',f:procCategoria}]);
 }
 function procObjetivo(){fala(um('O que você quer mudar?','Qual resultado você procura?'));opcoes(OBJETIVOS.map(([t,ids])=>({t,f:()=>{S.resp.objetivoProc=t;procEscolher(ids.map(id=>PROCEDIMENTOS.find(p=>p[0]===id)),`Pra ${t.toLowerCase()}, normalmente a gente usa estes. Quem bate o martelo é a Dra. Angélica, na avaliação. Marque o que te chamou atenção:`)}})))}
-function procCategoria(){fala('Te dou umas sugestões. Qual área te interessa?');opcoes(PROC_CATS.map(([c,,,l])=>({t:c,q:sugCat(c),u:c,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]===c),'Marque o que te interessa:')})))}
+function procCategoria(){fala(um('Qual parte do rosto ou da pele você quer cuidar?','O que você tem vontade de melhorar?'));opcoes(PROC_CATS.map(([c,,,l])=>({t:c,q:sugCat(c),u:c,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]===c),'Dá uma olhada e marca o que te interessar:')})))}
 function procEscolher(lista,txt){
   fala(txt);
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div><small>${precoTxt(p[5])}</small><b>${p[1]}</b><span>${p[2]}</span></div><button class="opt${S.procs.has(p[0])?' on':''}" data-pr="${p[0]}">${S.procs.has(p[0])?'✓':'Quero'}</button></div>`).join('')}</div><div class="opts"><button class="opt go" id="prOk">Continuar</button><button class="opt" id="prMais">Ver outros</button></div>`;
@@ -1587,7 +1596,7 @@ function escolherCategoria(){
     fala(cat==='Avaliações'?'Qual avaliação você quer?':'Qual desses você quer marcar?');
     opcoes([...l.map(sv=>({t:`${sv.nome.replace(/ \(avaliação\)$/,'')}${sv.preco?` · ${fmtR(+sv.preco)}`:''} · ${sv.duracao_min} min`,f:()=>{S.reserva.serv=sv;S.agenda.interesse=sv.nome;escolherDia()}})),{t:'← Voltar',f:escolherCategoria}]);};
   if(cats.length<=1){lista(cats[0]);return}
-  fala('Te dou umas sugestões aqui embaixo. Se ainda não sabe qual procedimento fazer, começa pela avaliação: ela custa R$ 100, e esse valor não é cobrado se você fizer algum procedimento.');
+  fala('Me conta o que você quer marcar. Se ainda estiver na dúvida, o melhor é começar pela avaliação com a Dra. Angélica: custa R$ 100, e esse valor não é cobrado se você fizer algum procedimento.');
   opcoes([...cats.map(c=>({t:c,q:sugCat(c),u:c,f:()=>lista(c)})),...(AG.servicos.some(sv=>sv.online===false)?[{t:'Laser de CO2',q:sugCat('Laser de CO2'),u:'Laser de CO2',f:()=>{fala('O laser de CO2 só acontece em algumas datas, quando a máquina está na clínica. Vou te mandar pro WhatsApp e a equipe te avisa quando for a próxima.');S.agenda={interesse:'Laser de CO2',periodo:'Próxima data do laser',quando:'a confirmar'};revisao()}}]:[])]);
 }
 function fluxoAgendarPrefSemNome(){const n=S.nome;fluxoAgendarPref();S.nome=n}
@@ -1651,13 +1660,13 @@ function agFim(){
 
 /* valores e combos */
 const listaPrecos=cat=>PROCEDIMENTOS.filter(p=>p[4]===cat&&p[5].length&&p[0]!=='sulco').map(p=>p[5].map(([o,v])=>`• ${o}: a partir de ${fmtR(v)}`).join('\n')).join('\n');
-function fluxoValores(){fala(um('Te dou umas sugestões. Qual área você quer ver?','Separei umas sugestões pra você. De qual área quer ver os preços?'));opcoes([
+function fluxoValores(){fala(um('Claro! De qual área você quer saber os valores?','Te passo sim. O que te interessa?'));opcoes([
   {t:'Harmonização facial',q:sugCat('Harmonização facial'),u:'Harmonização facial',f:()=>{fala('Harmonização facial:\n\n'+['Relaxamento muscular','Preenchimentos e volumizadores'].map(listaPrecos).join('\n')+'\n\n'+NOTA_PRECO+'');verProcs(['botox','labial','rino','mento','mandibula','malar','olheiras'])}},
   {t:'Estímulo de colágeno',q:sugCat('Estímulo de colágeno'),u:'Estímulo de colágeno',f:()=>{fala('Estímulo de colágeno:\n\n'+listaPrecos('Colágeno e firmeza')+'\n'+listaPrecos('Qualidade e hidratação da pele')+'\n\n'+NOTA_PRECO+'');verProcs(['bioestimulador','ultrassom','pdrn','laser'])}},
   {t:'Protocolos',q:sugCat('Protocolos'),u:'Protocolos',f:fluxoCombos},
   {t:'Glass Skin (peeling coreano)',q:sugCat('Glass Skin (peeling coreano)'),u:'Glass Skin',f:()=>{const g=PROCEDIMENTOS.find(p=>p[0]==='glassskin');fala(`Peeling coreano (Glass Skin): ${g[2]}\n\nValor: ${fmtR(g[5][0][1])}, sessão de cerca de 30 min.`);verProcs(['glassskin'])}},
 ])}
-function verProcs(ids){procEscolher(ids.map(id=>PROCEDIMENTOS.find(p=>p[0]===id)),'Marque o que te interessa:')}
+function verProcs(ids){procEscolher(ids.map(id=>PROCEDIMENTOS.find(p=>p[0]===id)),'Dá uma olhada e marca o que te interessar:')}
 function fluxoCombos(){
   fala('Esses são os combos que o pessoal mais procura. Toque em Quero no que te interessar:');
   zone.innerHTML=`<div class="picks">${COMBOS.map(([id,n,d,v])=>`<div class="pk"><div><small>${fmtR(v)}</small><b>${n}</b><span>${d}</span></div><button class="opt${S.combos.has(id)?' on':''}" data-cb="${id}">${S.combos.has(id)?'✓':'Quero'}</button></div>`).join('')}</div><div class="opts"><button class="opt go" id="cbOk">Continuar</button></div>`;
@@ -1828,7 +1837,7 @@ function responder(txt){
   if(tem('quanto tempo dura','dura quanto','duracao','quanto dura'))return{r:'Varia bastante: o corpo de cada pessoa absorve num ritmo, e cada procedimento tem seu tempo. A doutora te passa uma estimativa do seu caso na avaliação. Mando essa pergunta pra equipe no WhatsApp?',o:[{t:'Sim, mandar no WhatsApp',go:true,f:()=>{S.resp.duvida=txt;revisao()}},...MENU().slice(0,2)]};
   if(tem('limpeza de pele','limpeza facial','limpeza do rosto','limpeza de rosto','limpeza pele','extracao','cravo')){const g=procPorId('glassskin');return{r:`Limpeza de pele não está na nossa lista de procedimentos. Pra renovar a pele, o mais procurado aqui é o ${g[1]}, a partir de ${fmtR(g[5][0][1])}. ${g[2]} Quer ver horários pra ele ou prefere perguntar pra equipe sobre limpeza de pele?`,o:[{t:'Ver horários do peeling',go:true,f:()=>{S.procs.add('glassskin');lembrarProc('glassskin');refresh();oferecerHorarios(g,'')}},{t:'Perguntar pra equipe',f:()=>{S.resp.duvida=txt;revisao()}}]}}
   const pr=PROCEDIMENTOS.filter(p=>p[3].split('|').some(k=>new RegExp('(^|[^a-z])'+k).test(t)));
-  if(!pr.length&&tem('preenchiment'))return{r:'Com ácido hialurônico a gente faz lábios, malar, mandíbula, mento, olheiras, bigode chinês, linhas de marionete, têmporas, nariz e MD Codes. Qual área você tem em mente?',o:[{t:'Ver preenchimentos',go:true,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]==='Preenchimentos e volumizadores'),'Marque o que te interessa:')},{t:'Escolher pelo resultado',f:procObjetivo}]};
+  if(!pr.length&&tem('preenchiment'))return{r:'Com ácido hialurônico a gente faz lábios, malar, mandíbula, mento, olheiras, bigode chinês, linhas de marionete, têmporas, nariz e MD Codes. Qual área você tem em mente?',o:[{t:'Ver preenchimentos',go:true,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]==='Preenchimentos e volumizadores'),'Dá uma olhada e marca o que te interessar:')},{t:'Escolher pelo resultado',f:procObjetivo}]};
   if(pr.length&&!tem('protetor','serum','creme','sabonete','produto','ampola','patch')){const sel=pr.slice(0,4);sel.forEach(p=>S.procs.add(p[0]));refresh();lembrarProc(sel[0][0]);return{f:()=>respostaProcs(sel)};return{r:sel.map(p=>`${p[1]}: ${p[2]}\n${p[5].length?p[5].map(([op,v])=>`• ${op}: a partir de ${fmtR(v)}`).join('\n'):'• Valor passado na avaliação'}`).join('\n\n')+'\n\n'+(sel.some(p=>p[5].length)?NOTA_PRECO:'O valor sai na avaliação, porque depende do seu caso.')+' Já anotei seu interesse. Dia e horário a gente combina no WhatsApp.'}}
   // produto pelo nome
   const ign=['protetor','bastao','sabonete','ampola','serum','creme','centella','medicube','kit','miniatura','para','pele'];
@@ -1844,13 +1853,16 @@ function responder(txt){
 }
 let sample=null;
 const KB=()=>JSON.stringify({clinica:CLINICA,produtos:P.map(p=>({id:p.id,nome:p.nome,categoria:p.cat,preco:p.preco,descricao:p.desc,uso:p.uso})),procedimentos:PROCEDIMENTOS.map(p=>({id:p[0],nome:p[1],descricao:p[2],precos:p[5].length?p[5].map(([o,v])=>o+': '+fmtR(v)):'após avaliação'})),combos:COMBOS.map(c=>({id:c[0],nome:c[1],descricao:c[2],preco:fmtR(c[3])})),mentoria:{dias:MENTORIA_DIAS,inscricao:'R$ 200 até 20/12',valor:'R$ 3.000 em até 10x no cartão ou 5% de desconto à vista até o dia da mentoria',condicao:'pagamento integral até 20/12 isenta a inscrição',bonus:'cada aluno ganha ou pode levar um paciente para fazer gratuitamente botox, nariz, boca ou mento',local:'Santé Excellence'}});
-async function perguntar(txt){
-  fala(txt,'u');zone.innerHTML='';
-  if(S.esperaTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}S.esperaTel=false;const v=dg.slice(-11);S.reserva.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;if(S.depoisTel){const f=S.depoisTel;S.depoisTel=null;setTimeout(f,250);return}setTimeout(confirmarReserva,250);return}
-  if(S.esperaCadTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Acho que faltou algum número. Manda com DDD, assim: (85) 9 9999-9999.'),250);return}
+async function perguntar(txt,semEco){
+  if(!semEco)fala(txt,'u');zone.innerHTML='';
+  if(S.esperaTel){const dg=txt.replace(/\D/g,'');if(dg.length<10||dg.length>13){setTimeout(()=>fala('Hmm, acho que faltou algum número. Pode mandar com DDD? Tipo (85) 9 9999-9999.'),250);return}S.esperaTel=false;const v=dg.slice(-11);S.reserva.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;if(S.depoisTel){const f=S.depoisTel;S.depoisTel=null;setTimeout(f,250);return}setTimeout(confirmarReserva,250);return}
+  if(S.esperaCadTel){const dg=txt.replace(/\D/g,'');if(!dg.length&&/\p{L}{3}/u.test(txt)){if(!S.depoisCad)S.pergPend=txt;setTimeout(()=>fala('Já te respondo! Só me passa antes seu WhatsApp com DDD 🙂'),250);return}if(dg.length<10||dg.length>13){setTimeout(()=>fala('Hmm, acho que faltou algum número. Pode mandar com DDD? Tipo (85) 9 9999-9999.'),250);return}
     S.esperaCadTel=false;const v=dg.slice(-11);S.tel=v.length===11?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:`(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;S.telPedido=S.telPedido||S.tel;digitando(cadPronto,500);return}
-  if(S.esperaNome){const nm=txt.trim().replace(/\s+/g,' ');
-    if(nm.length<2||nm.length>80||/[0-9?@]/.test(nm)||!/\p{L}/u.test(nm)){setTimeout(()=>fala('Antes de te responder, só preciso do seu nome. Qual é o seu nome completo?'),250);return}
+  if(S.esperaNome){let nm=txt.trim().replace(/\s+/g,' ');
+    const nn=nm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[!.,;]+/g,' ').replace(/\s+/g,' ').trim();
+    if(/^(oi+e?|ola+|opa|e ?ai|eae|hey|hello|bom dia|boa tarde|boa noite|tudo bem|tudo bom|td bem|ok|okay|sim|nao|blz|beleza)( .*)?$/.test(nn)&&!/^(oi+e?|ola+|opa|hey|hello|bom dia|boa tarde|boa noite) (sou|me chamo|meu nome e|aqui e|e o|e a) /.test(nn)){setTimeout(()=>fala(um(`Oi! 😊 E qual é o seu nome?`,`${saud()}! Me diz seu nome, por favor?`)),250);return}
+    if(nm.length<2||nm.length>80||/[0-9?@]/.test(nm)||!/\p{L}/u.test(nm)||/^(quero|queria|preciso|qual|quanto|quais|como|onde|tem|voces|vcs|gostaria|pode|posso)\b/.test(nn)){if(nm.length>6&&!S.depoisCad)S.pergPend=txt;setTimeout(()=>fala('Desculpa, não peguei seu nome 😅 Já te respondo, mas antes me diz: como você se chama?'),250);return}
+    nm=nm.replace(/^(oi+e?|ol[aá]+|opa|hey|hello|bom dia|boa tarde|boa noite)[!,.]*\s+/i,'').replace(/^(meu nome (e|é)|me chamo|sou (a|o)|sou|aqui (e|é) (a|o)|aqui (e|é)|(e|é) (a|o))\s+/i,'').trim()||nm;
     S.esperaNome=false;S.nomeCompleto=nm.slice(0,120);S.nome=nm.split(' ')[0].replace(/[^\p{L}'-]/gu,'');S.nome=S.nome.charAt(0).toUpperCase()+S.nome.slice(1).toLowerCase();store.set({nome:S.nome,nomeCompleto:S.nomeCompleto});
     if(S.depoisNome){S.depoisCad=S.depoisCad||S.depoisNome;S.depoisNome=null}
     digitando(()=>cadastro(),500);return}

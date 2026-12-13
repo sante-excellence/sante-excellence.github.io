@@ -181,6 +181,7 @@
       <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
       <button role="tab" data-tab="lembretes" aria-selected="false">Lembretes <span id="cLemb" class="count hidden"></span></button>
       <button role="tab" data-tab="pedidos" aria-selected="false">Pedidos da Lis <span id="cPedidos" class="count hidden"></span></button>
+      <button role="tab" data-tab="cadastros" aria-selected="false">Cadastros <span id="cCad" class="count hidden"></span></button>
       <button role="tab" data-tab="avaliacoes" aria-selected="false">Avaliações <span id="cAval" class="count hidden"></span></button>
       <button role="tab" data-tab="bloqueios" aria-selected="false">Bloqueios</button>
       <button role="tab" data-tab="horarios" aria-selected="false">Horários</button>
@@ -249,6 +250,19 @@
         </div>
       </div>
       <div id="pedidosList"></div>
+    </section>
+
+    <!-- Cadastros feitos com a Lis -->
+    <section id="tCadastros" class="hidden">
+      <div class="bar">
+        <h2>Cadastros da Lis</h2>
+        <div class="seg" role="group" aria-label="Filtro">
+          <button data-cf="novo" aria-pressed="true">Novos</button>
+          <button data-cf="contatado" aria-pressed="false">Já chamei</button>
+        </div>
+      </div>
+      <p class="meta" style="margin:0 0 12px">Quem fez o cadastro com a Lis no site, mesmo sem pedido ou agendamento.</p>
+      <div id="cadastrosList"></div>
     </section>
 
     <!-- Avaliações dos produtos -->
@@ -373,7 +387,7 @@
   }
 
   // ----- estado -----
-  const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', af: 'pendente', tab: 'agenda' };
+  const st = { servicos: [], dia: hojeISO(), modo: 'dia', pf: 'novo', cf: 'novo', af: 'pendente', tab: 'agenda' };
 
   // ----- telas -----
   function mostrar(v) { ['vLogin','vChave','vDenied','vApp'].forEach(id => $('#' + id).classList.toggle('hidden', id !== v)); }
@@ -388,7 +402,7 @@
     mostrar('vApp');
     await carregarServicos();
     abrirTab(st.tab);
-    contarPedidos();
+    contarPedidos(); contarCadastros();
     contarLembretes();
     contarAvaliacoes();
   }
@@ -422,9 +436,9 @@
   function abrirTab(t) {
     st.tab = t;
     $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-    ['agenda','lembretes','pedidos','avaliacoes','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
+    ['agenda','lembretes','pedidos','cadastros','avaliacoes','bloqueios','horarios'].forEach(x => $('#t' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', x !== t));
     aviso('#appMsg', '');
-    ({ agenda: carregarAgenda, lembretes: carregarLembretes, pedidos: carregarPedidos, avaliacoes: carregarAvaliacoes, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
+    ({ agenda: carregarAgenda, lembretes: carregarLembretes, pedidos: carregarPedidos, cadastros: carregarCadastros, avaliacoes: carregarAvaliacoes, bloqueios: carregarBloqueios, horarios: carregarHorarios })[t]();
   }
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.tab)));
 
@@ -751,6 +765,61 @@
       const id = b.dataset.savenota;
       b.disabled = true;
       const { error } = await sb.from('pedidos').update({ nota_clinica: document.querySelector(`[data-nota="${id}"]`).value.trim() || null }).eq('id', id);
+      b.disabled = false;
+      aviso('#appMsg', error ? erroAmigavel(error) : 'Nota salva.', error ? 'err' : 'ok');
+    }
+  });
+
+  // ----- cadastros feitos com a Lis (tabela cadastros) -----
+  $$('[data-cf]').forEach(b => b.addEventListener('click', () => {
+    st.cf = b.dataset.cf;
+    $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    carregarCadastros();
+  }));
+
+  async function contarCadastros() {
+    const { count } = await sb.from('cadastros').select('id', { count: 'exact', head: true }).eq('status', 'novo');
+    const c = $('#cCad');
+    c.textContent = count || ''; c.classList.toggle('hidden', !count);
+  }
+
+  async function carregarCadastros() {
+    const list = $('#cadastrosList');
+    list.innerHTML = '<p class="meta">Carregando…</p>';
+    const { data, error } = await sb.from('cadastros').select('id,criado_em,atualizado_em,nome,telefone,visitas,status,nota_clinica').eq('status', st.cf).order('atualizado_em', { ascending: false }).limit(200);
+    if (error) { list.innerHTML = ''; aviso('#appMsg', erroAmigavel(error)); return; }
+    if (!data.length) { list.innerHTML = `<div class="empty">Nenhum cadastro ${st.cf === 'novo' ? 'novo' : 'marcado como já chamado'}.</div>`; return; }
+    list.innerHTML = data.map(c => {
+      const wa = waLink(c.telefone, `Olá, ${(c.nome || '').split(' ')[0]}! Aqui é da Santé Excellence. Vimos que você falou com a Lis no nosso site. Posso te ajudar?`);
+      const bts = [];
+      if (wa) bts.push(`<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`);
+      bts.push(c.status === 'novo'
+        ? `<button class="btn sm" data-cs="contatado" data-id="${c.id}">Marcar como já chamei</button>`
+        : `<button class="btn sm" data-cs="novo" data-id="${c.id}">Voltar para novos</button>`);
+      const volta = c.visitas > 1 ? ` · voltou ${c.visitas - 1} ${c.visitas === 2 ? 'vez' : 'vezes'}, última ${esc(quando(c.atualizado_em))}` : '';
+      return `<article class="card">
+        <div class="who" style="font-weight:600;font-size:16px">${esc(c.nome || 'Sem nome')} <span class="badge b-${c.status === 'novo' ? 'novo' : 'atendido'}">${c.status === 'novo' ? 'Novo' : 'Já chamei'}</span></div>
+        <div class="meta">${esc(c.telefone || 'sem telefone')} · cadastro ${esc(quando(c.criado_em))}${volta}</div>
+        <details class="inline"${c.nota_clinica ? ' open' : ''}><summary>Nota da clínica</summary>
+          <textarea data-cnota="${c.id}" maxlength="1000" placeholder="Anotação interna, a paciente não vê">${esc(c.nota_clinica || '')}</textarea>
+          <div class="actions"><button class="btn sm" data-csavenota="${c.id}">Salvar nota</button></div>
+        </details>
+        <div class="actions">${bts.join('')}</div>
+      </article>`;
+    }).join('');
+  }
+
+  $('#cadastrosList').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.cs) {
+      b.disabled = true;
+      const { error } = await sb.from('cadastros').update({ status: b.dataset.cs }).eq('id', b.dataset.id);
+      if (error) { b.disabled = false; aviso('#appMsg', erroAmigavel(error)); return; }
+      carregarCadastros(); contarCadastros();
+    } else if (b.dataset.csavenota) {
+      const id = b.dataset.csavenota;
+      b.disabled = true;
+      const { error } = await sb.from('cadastros').update({ nota_clinica: document.querySelector(`[data-cnota="${id}"]`).value.trim() || null }).eq('id', id);
       b.disabled = false;
       aviso('#appMsg', error ? erroAmigavel(error) : 'Nota salva.', error ? 'err' : 'ok');
     }

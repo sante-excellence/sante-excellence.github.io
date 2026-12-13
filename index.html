@@ -1432,11 +1432,13 @@ function cadastro(depois){
   if(depois)S.depoisCad=depois;zone.innerHTML='';
   if(!S.nome){const ola=msgs.querySelector('.m.b')?'':`Oi! Eu sou a ${ASSISTENTE}, da Santé Excellence. `;
     fala(`${ola}Antes de começar, vou fazer seu cadastro rapidinho. São só duas perguntas.\n\nQual é o seu nome completo?`);S.esperaNome=true;focaQ();return}
-  if(!S.tel){fala(msgs.querySelector('.m.b')?`Prazer, ${S.nome}! Agora me passa seu WhatsApp com DDD. A clínica usa esse número só pra falar com você.`:`Oi de novo, ${S.nome}! Pra completar seu cadastro, me passa seu WhatsApp com DDD? A clínica usa esse número só pra falar com você.`);S.esperaCadTel=true;focaQ();return}
+  if(!S.tel){fala(msgs.querySelector('.m.b')?`Prazer, ${S.nome}! Agora me passa seu WhatsApp com DDD. Seu nome e número ficam só com a clínica, pra falar com você.`:`Oi de novo, ${S.nome}! Pra completar seu cadastro, me passa seu WhatsApp com DDD? Seu nome e número ficam só com a clínica, pra falar com você.`);S.esperaCadTel=true;focaQ();return}
   cadPronto();
 }
 function cadPronto(){
   store.set({nome:S.nome,nomeCompleto:S.nomeCompleto||S.nome,tel:S.tel});
+  // manda o cadastro pro painel da clínica (uma vez por dia por aparelho; se falhar, tenta de novo na próxima visita)
+  {const g=store.get(),hoje=new Date().toISOString().slice(0,10);if(g.cadEnviado!==hoje+'|'+S.tel)sbRpc('registrar_cadastro',{p_nome:S.nomeCompleto||S.nome,p_telefone:S.tel}).then(()=>store.set({cadEnviado:hoje+'|'+S.tel})).catch(()=>{})}
   const f=S.depoisCad;S.depoisCad=null;
   if(f){fala(`Cadastro feito, ${S.nome}!`);setTimeout(f,350);return}
   fala(um(`Cadastro feito, ${S.nome}! O que te trouxe aqui hoje? Toque numa das perguntas aqui embaixo, ou escreva do seu jeito.`,`Pronto, ${S.nome}, cadastro feito! Me conta o que você procura: toque numa pergunta aqui embaixo, ou escreva.`));
@@ -1444,6 +1446,7 @@ function cadPronto(){
 }
 function inicio(){
   if(!cadOk()){cadastro();return}
+  {const g=store.get(),hoje=new Date().toISOString().slice(0,10);if(g.cadEnviado!==hoje+'|'+S.tel)sbRpc('registrar_cadastro',{p_nome:S.nomeCompleto||S.nome,p_telefone:S.tel}).then(()=>store.set({cadEnviado:hoje+'|'+S.tel})).catch(()=>{})}
   const pv=procPorId(S.ultProc);
   if(pv){fala(`Oi de novo, ${S.nome}! Da última vez você olhou ${nomeProc(pv)}. Quer que eu veja os próximos horários livres?`);setTimeout(()=>opcoes([{t:'Ver horários',go:true,f:()=>oferecerHorarios(pv,'')},...MENU().slice(0,4)]),300);return}
   fala(um(

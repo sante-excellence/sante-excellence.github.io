@@ -1213,7 +1213,7 @@ function atualizarQtd(){
   const s=document.getElementById('prodQtdN');if(!s)return;s.textContent=prodQtd;
   document.querySelector('[data-qtd="-1"]').disabled=prodQtd<=1;document.querySelector('[data-qtd="1"]').disabled=prodQtd>=10;
 }
-function abrirSacola(){abrirChat();if(S.nome){zone.innerHTML='';setTimeout(revisao,200)}}
+function abrirSacola(){abrirChat();if(S.nome&&!S.esperaNome){zone.innerHTML='';setTimeout(revisao,200)}else{S.depoisNome=revisao}}
 function adicionarProd(){const p=byId(prodAtual);if(!p)return null;S.cart[p.id]=(S.cart[p.id]||0)+prodQtd;refresh();return p}
 async function compartilharProduto(){
   const p=byId(prodAtual);if(!p)return;const url=location.origin+location.pathname+'#produto-'+p.id;
@@ -1453,7 +1453,10 @@ function mensagem(){
   if(S.resp.jaFez&&!S._jf)t+=`Já fiz procedimento estético antes: ${S.resp.jaFez}\n`;
   if(S.ment){t+='\n*Tenho interesse na Mentoria A Chave da HOF.*\n';if(S.resp.atuacao)t+=`Momento: ${S.resp.atuacao}\n`;if(S.resp.pagamento)t+=`Pagamento: ${S.resp.pagamento}\n`}
   if(S.resp.duvida)t+=`\nMinha dúvida: ${S.resp.duvida}\n`;
-  t+=S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':'\nGostaria de combinar o dia e o horário.';
+  const nomeCli=(S.nomeCompleto||S.nome||'').trim(),telCli=(S.telPedido||'').trim();
+  if(nomeCli||telCli)t+=`\n*Meus dados:*\n${nomeCli?`Nome: ${nomeCli}\n`:''}${telCli?`WhatsApp: ${telCli}\n`:''}`;
+  const soProdutos=it.length&&!(S.agenda&&S.agenda.interesse)&&!S.procs.size&&!S.combos.size&&!S.ment;
+  t+=S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':soProdutos?'\nPodem me confirmar o pedido e como fica a entrega ou retirada e o pagamento?':'\nGostaria de combinar o dia e o horário.';
   delete S._jf;
   return t;
 }
@@ -1704,19 +1707,32 @@ function contato(){fala(`📍 ${CLINICA.endereco}\n📱 WhatsApp ${CLINICA.whats
 /* revisão final */
 function revisao(){
   const it=Object.entries(S.cart);
-  fala(`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
+  const nItens=it.reduce((a,[,q])=>a+q,0);
+  fala(it.length?`${S.nome?`${S.nome}, o`:'O'}rganizei seu pedido: ${nItens} ${nItens===1?'item':'itens'}, total de ${brl(total())}. Confere aqui embaixo, coloca seu nome e seu WhatsApp e toca em Enviar. O pedido vai para o WhatsApp da clínica e a equipe te responde para combinar entrega ou retirada e pagamento.`:`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
   zone.innerHTML=`<div class="rev">${it.map(([id,q])=>{const p=byId(id);return `<div class="rl"><span>${p.nome}<br><small style="color:var(--soft)">${brl(p.preco)}</small></span><span class="qty"><button data-q="${id}" data-d="-1" aria-label="Diminuir">−</button>${q}<button data-q="${id}" data-d="1" aria-label="Aumentar">+</button></span></div>`}).join('')}
   ${it.length?`<div class="tot"><span>Total dos produtos</span><span>${brl(total())}</span></div>`:''}
   ${S.procs.size?`<div class="rl"><span>Procedimentos: ${PROCEDIMENTOS.filter(p=>S.procs.has(p[0])).map(p=>p[1]).join(', ')}</span></div>`:''}
   ${S.combos.size?`<div class="rl"><span>Combos: ${COMBOS.filter(c=>S.combos.has(c[0])).map(c=>`${c[1]} (${fmtR(c[3])})`).join(', ')}</span></div>`:''}
   ${S.ment?`<div class="rl"><span>Mentoria A Chave da HOF</span></div>`:''}
   ${!it.length&&!S.procs.size&&!S.combos.size&&!S.ment&&!(S.agenda&&S.agenda.interesse)?`<p class="note">Você ainda não escolheu nada, mas pode mandar sua dúvida mesmo assim.</p>`:''}
-  <p class="note">${S.agenda&&S.agenda.interesse?`📅 Avaliação: ${S.agenda.interesse} · preferência ${S.agenda.periodo.toLowerCase()}, ${S.agenda.quando.toLowerCase()}. A equipe confirma o dia e o horário pelo WhatsApp.`:'Dia e horário: combinados pelo WhatsApp.'}</p>
-  <input id="revTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Seu WhatsApp com DDD (opcional)" value="${escH(S.telPedido||'')}" style="width:100%;margin:10px 0;padding:12px 14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;font:inherit;font-size:16px;background:#fff">
-  <a class="btn wa" id="waSend" style="width:100%" href="${wa(mensagem())}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+  <p class="note">${S.agenda&&S.agenda.interesse?`📅 Avaliação: ${S.agenda.interesse} · preferência ${S.agenda.periodo.toLowerCase()}, ${S.agenda.quando.toLowerCase()}. A equipe confirma o dia e o horário pelo WhatsApp.`:it.length&&!S.procs.size&&!S.combos.size&&!S.ment?'Entrega ou retirada e pagamento: combinados pelo WhatsApp.':'Dia e horário: combinados pelo WhatsApp.'}</p>
+  ${it.length?`<input id="revNome" type="text" autocomplete="name" maxlength="120" placeholder="Seu nome completo" aria-label="Seu nome completo" value="${escH(S.nomeCompleto||S.nome||'')}" style="width:100%;margin:10px 0 0;padding:12px 14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;font:inherit;font-size:16px;background:#fff">`:''}
+  <input id="revTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Seu WhatsApp com DDD${it.length?'':' (opcional)'}" aria-label="Seu WhatsApp com DDD" value="${escH(S.telPedido||'')}" style="width:100%;margin:10px 0;padding:12px 14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;font:inherit;font-size:16px;background:#fff">
+  <p id="revErro" class="note" role="alert" style="color:#B3261E;margin:0 0 8px;display:none"></p>
+  <a class="btn wa" id="waSend" style="width:100%" href="${wa(mensagem())}" target="_blank" rel="noopener">${it.length?'Enviar pedido no WhatsApp':'Enviar no WhatsApp'}</a>
   <div class="opts" style="padding:12px 0 0"><button class="opt" id="mais">Escolher mais coisas</button></div></div>`;
-  $('#revTel').addEventListener('input',e=>{S.telPedido=e.target.value.trim().slice(0,30)});
-  $('#waSend').addEventListener('click',()=>salvarPedido(true));
+  const waBtn=$('#waSend'),erro=$('#revErro'),atualizaLink=()=>{waBtn.href=wa(mensagem())};
+  $('#revTel').addEventListener('input',e=>{S.telPedido=e.target.value.trim().slice(0,30);erro.style.display='none';atualizaLink()});
+  const nomeEl=$('#revNome');if(nomeEl&&!S.nomeCompleto)S.nomeCompleto=nomeEl.value.trim();
+  if(nomeEl)nomeEl.addEventListener('input',e=>{const v=e.target.value.replace(/\s+/g,' ').slice(0,120);S.nomeCompleto=v.trim();if(!S.nome&&v.trim())S.nome=v.trim().split(' ')[0];erro.style.display='none';atualizaLink()});
+  waBtn.addEventListener('click',e=>{
+    if(Object.keys(S.cart).length){
+      const nome=(S.nomeCompleto||'').trim(),dig=(S.telPedido||'').replace(/\D/g,'');
+      const falta=nome.length<3?['Escreva seu nome completo.',nomeEl]:(dig.length<10||dig.length>13)?['Coloque seu WhatsApp com DDD, por exemplo (85) 99999-9999.',$('#revTel')]:null;
+      if(falta){e.preventDefault();erro.textContent=falta[0];erro.style.display='block';falta[1]&&falta[1].focus();return}
+    }
+    atualizaLink();salvarPedido(true);
+  });
   salvarPedido(false);
   zone.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const id=b.dataset.q;S.cart[id]=(S.cart[id]||0)+Number(b.dataset.d);if(S.cart[id]<=0)delete S.cart[id];refresh();msgs.lastChild.remove();revisao()});
   $('#mais').onclick=()=>{zone.innerHTML='';opcoes(MENU())};

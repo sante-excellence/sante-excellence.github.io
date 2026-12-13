@@ -1493,7 +1493,7 @@ function fluxoProc(){
   opcoes([{t:'Pelo resultado que eu quero',f:procObjetivo},{t:'Ver por categoria',f:procCategoria}]);
 }
 function procObjetivo(){fala(um('O que você quer mudar?','Qual resultado você procura?'));opcoes(OBJETIVOS.map(([t,ids])=>({t,f:()=>{S.resp.objetivoProc=t;procEscolher(ids.map(id=>PROCEDIMENTOS.find(p=>p[0]===id)),`Pra ${t.toLowerCase()}, normalmente a gente usa estes. Quem bate o martelo é a Dra. Angélica, na avaliação. Marque o que te chamou atenção:`)}})))}
-function procCategoria(){fala('Escolhe uma área:');opcoes(PROC_CATS.map(([c,,,l])=>({t:c,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]===c),'Marque o que te interessa:')})))}
+function procCategoria(){fala('Te dou umas sugestões. Qual área te interessa?');opcoes(PROC_CATS.map(([c,,,l])=>({t:c,q:sugCat(c),u:c,f:()=>procEscolher(PROCEDIMENTOS.filter(p=>p[4]===c),'Marque o que te interessa:')})))}
 function procEscolher(lista,txt){
   fala(txt);
   zone.innerHTML=`<div class="picks">${lista.map(p=>`<div class="pk"><div><small>${precoTxt(p[5])}</small><b>${p[1]}</b><span>${p[2]}</span></div><button class="opt${S.procs.has(p[0])?' on':''}" data-pr="${p[0]}">${S.procs.has(p[0])?'✓':'Quero'}</button></div>`).join('')}</div><div class="opts"><button class="opt go" id="prOk">Continuar</button><button class="opt" id="prMais">Ver outros</button></div>`;
@@ -1578,6 +1578,8 @@ function fluxoAgendar(){
     escolherCategoria();
   }).catch(()=>{fala('A agenda não abriu agora. Sem problema: eu anoto o período que você prefere e a equipe te confirma o horário no WhatsApp.');setTimeout(()=>{S.agenda={};fluxoAgendarPrefSemNome()},400)});
 }
+const SUG_CAT={'Avaliações':'Quer começar pela avaliação?','Harmonização facial':'Quer algo de harmonização facial?','Pele e colágeno':'Quer cuidar da pele e do colágeno?','Protocolos':'Quer ver os protocolos completos?','Odontologia estética':'Quer deixar o sorriso mais bonito?','Laser de CO2':'Quer saber do laser de CO2?','Estímulo de colágeno':'Quer estimular o colágeno?','Glass Skin (peeling coreano)':'Quer o Glass Skin, o peeling coreano?','Preenchimentos e volumizadores':'Quer preencher ou dar volume?','Relaxamento muscular':'Quer suavizar as rugas de expressão?','Colágeno e firmeza':'Quer mais colágeno e firmeza?','Redução de gordura e afinamento':'Quer afinar o rosto ou a papada?','Qualidade e hidratação da pele':'Quer melhorar a qualidade da pele?'};
+const sugCat=c=>SUG_CAT[c]||`Quer ver ${c.toLowerCase()}?`;
 function escolherCategoria(){
   const on=AG.servicos.filter(sv=>sv.online!==false);
   const cats=[...new Set(on.map(sv=>sv.categoria||'Atendimentos'))];
@@ -1585,8 +1587,8 @@ function escolherCategoria(){
     fala(cat==='Avaliações'?'Qual avaliação você quer?':'Qual desses você quer marcar?');
     opcoes([...l.map(sv=>({t:`${sv.nome.replace(/ \(avaliação\)$/,'')}${sv.preco?` · ${fmtR(+sv.preco)}`:''} · ${sv.duracao_min} min`,f:()=>{S.reserva.serv=sv;S.agenda.interesse=sv.nome;escolherDia()}})),{t:'← Voltar',f:escolherCategoria}]);};
   if(cats.length<=1){lista(cats[0]);return}
-  fala('O que você quer marcar? Se ainda não sabe qual procedimento fazer, começa pela avaliação. Ela custa R$ 100, e esse valor não é cobrado se você fizer algum procedimento.');
-  opcoes([...cats.map(c=>({t:c,f:()=>lista(c)})),...(AG.servicos.some(sv=>sv.online===false)?[{t:'Laser de CO2',f:()=>{fala('O laser de CO2 só acontece em algumas datas, quando a máquina está na clínica. Vou te mandar pro WhatsApp e a equipe te avisa quando for a próxima.');S.agenda={interesse:'Laser de CO2',periodo:'Próxima data do laser',quando:'a confirmar'};revisao()}}]:[])]);
+  fala('Te dou umas sugestões aqui embaixo. Se ainda não sabe qual procedimento fazer, começa pela avaliação: ela custa R$ 100, e esse valor não é cobrado se você fizer algum procedimento.');
+  opcoes([...cats.map(c=>({t:c,q:sugCat(c),u:c,f:()=>lista(c)})),...(AG.servicos.some(sv=>sv.online===false)?[{t:'Laser de CO2',q:sugCat('Laser de CO2'),u:'Laser de CO2',f:()=>{fala('O laser de CO2 só acontece em algumas datas, quando a máquina está na clínica. Vou te mandar pro WhatsApp e a equipe te avisa quando for a próxima.');S.agenda={interesse:'Laser de CO2',periodo:'Próxima data do laser',quando:'a confirmar'};revisao()}}]:[])]);
 }
 function fluxoAgendarPrefSemNome(){const n=S.nome;fluxoAgendarPref();S.nome=n}
 function escolherDia(){
@@ -1649,11 +1651,11 @@ function agFim(){
 
 /* valores e combos */
 const listaPrecos=cat=>PROCEDIMENTOS.filter(p=>p[4]===cat&&p[5].length&&p[0]!=='sulco').map(p=>p[5].map(([o,v])=>`• ${o}: a partir de ${fmtR(v)}`).join('\n')).join('\n');
-function fluxoValores(){fala(um('Valores de quê?','Quer ver preço de qual área?'));opcoes([
-  {t:'Harmonização facial',f:()=>{fala('Harmonização facial:\n\n'+['Relaxamento muscular','Preenchimentos e volumizadores'].map(listaPrecos).join('\n')+'\n\n'+NOTA_PRECO+'');verProcs(['botox','labial','rino','mento','mandibula','malar','olheiras'])}},
-  {t:'Estímulo de colágeno',f:()=>{fala('Estímulo de colágeno:\n\n'+listaPrecos('Colágeno e firmeza')+'\n'+listaPrecos('Qualidade e hidratação da pele')+'\n\n'+NOTA_PRECO+'');verProcs(['bioestimulador','ultrassom','pdrn','laser'])}},
-  {t:'Protocolos',f:fluxoCombos},
-  {t:'Glass Skin (peeling coreano)',f:()=>{const g=PROCEDIMENTOS.find(p=>p[0]==='glassskin');fala(`Peeling coreano (Glass Skin): ${g[2]}\n\nValor: ${fmtR(g[5][0][1])}, sessão de cerca de 30 min.`);verProcs(['glassskin'])}},
+function fluxoValores(){fala(um('Te dou umas sugestões. Qual área você quer ver?','Separei umas sugestões pra você. De qual área quer ver os preços?'));opcoes([
+  {t:'Harmonização facial',q:sugCat('Harmonização facial'),u:'Harmonização facial',f:()=>{fala('Harmonização facial:\n\n'+['Relaxamento muscular','Preenchimentos e volumizadores'].map(listaPrecos).join('\n')+'\n\n'+NOTA_PRECO+'');verProcs(['botox','labial','rino','mento','mandibula','malar','olheiras'])}},
+  {t:'Estímulo de colágeno',q:sugCat('Estímulo de colágeno'),u:'Estímulo de colágeno',f:()=>{fala('Estímulo de colágeno:\n\n'+listaPrecos('Colágeno e firmeza')+'\n'+listaPrecos('Qualidade e hidratação da pele')+'\n\n'+NOTA_PRECO+'');verProcs(['bioestimulador','ultrassom','pdrn','laser'])}},
+  {t:'Protocolos',q:sugCat('Protocolos'),u:'Protocolos',f:fluxoCombos},
+  {t:'Glass Skin (peeling coreano)',q:sugCat('Glass Skin (peeling coreano)'),u:'Glass Skin',f:()=>{const g=PROCEDIMENTOS.find(p=>p[0]==='glassskin');fala(`Peeling coreano (Glass Skin): ${g[2]}\n\nValor: ${fmtR(g[5][0][1])}, sessão de cerca de 30 min.`);verProcs(['glassskin'])}},
 ])}
 function verProcs(ids){procEscolher(ids.map(id=>PROCEDIMENTOS.find(p=>p[0]===id)),'Marque o que te interessa:')}
 function fluxoCombos(){

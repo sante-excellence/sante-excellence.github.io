@@ -265,7 +265,7 @@
           <div class="max-w-2xl">
             <p class="mb-3 text-sm font-semibold text-goldd">Skincare coreano</p>
             <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Catálogo de produtos</h2>
-            <p class="mt-4 text-lg text-suave">Produtos originais e importados. Escolha, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
+            <p class="mt-4 text-lg text-suave">Produtos originais e importados. Escolha, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Retirada na clínica, em Fortaleza.</p>
           </div>
           <a href="#produtos" data-abrecat="Todos" class="inline-flex items-center gap-2 rounded-full bg-choc px-7 py-4 font-semibold text-gelo shadow-md transition hover:-translate-y-0.5 hover:shadow-xl">Ver produtos <span aria-hidden="true">→</span></a>
         </div>
@@ -431,7 +431,7 @@
     </div>
     <div id="lojaScroll" class="flex-1 overflow-y-auto overscroll-contain">
       <div class="mx-auto max-w-6xl px-3 pb-32 pt-4 sm:px-5">
-        <p class="mb-4 text-sm text-suave">Originais e importados · Pix, dinheiro ou cartão em até 10x · Entrega em Fortaleza e região por R$ 15 ou retirada grátis na clínica.</p>
+        <p class="mb-4 text-sm text-suave">Originais e importados · Pix, dinheiro ou cartão em até 10x · Retirada na clínica, em Fortaleza.</p>
         <div id="lojaGrid" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4"></div>
         <button data-lis-rotina class="mt-8 w-full rounded-full bg-choc px-6 py-3 font-semibold text-gelo sm:hidden">Não sei qual escolher · falar com a Lis</button>
       </div>
@@ -663,7 +663,7 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
     ['Quanto custa a avaliação?', 'A avaliação (planejamento facial em harmonização) custa R$ 100,00 e dura cerca de 30 min: você avalia junto com a especialista todos os procedimentos pra prevenir e corrigir suas queixas. E o diferencial: esse valor não é cobrado se você fizer algum procedimento.'],
     ['Quanto custam os procedimentos?', 'Os valores de cada procedimento aparecem em "Saiba mais" nos tratamentos: botox a partir de R$ 650, preenchimento labial a partir de R$ 900, bioestimulador R$ 1.500, peeling coreano R$ 150 e protocolos a partir de R$ 1.000. Os valores podem variar de acordo com a personalização do protocolo.'],
     ['Nunca fiz nenhum procedimento. Por onde começo?', 'Pela avaliação. A doutora entende o que você quer, explica as opções, o que esperar e os cuidados, antes de qualquer procedimento.'],
-    ['Vocês vendem e entregam skincare?', 'Sim. Nossos produtos são originais e importados. Entregamos em Fortaleza e região por R$ 15,00 (a combinar) ou você retira grátis na clínica. Pagamento em dinheiro, Pix ou cartão em até 10x.'],
+    ['Vocês vendem skincare? Como eu recebo?', 'Sim. Nossos produtos são originais e importados. Você faz o pedido pelo site e retira na clínica, no horário de funcionamento. Pagamento em dinheiro, Pix ou cartão em até 10x.'],
     ['Quem pode fazer a Mentoria A Chave da HOF?', 'Profissionais da saúde que atuam na harmonização facial (odontologia, biomedicina, farmácia, enfermagem, fisioterapia e outras áreas). São 2 módulos (sexta das 9h às 19h e sábado das 9h às 13h, em 15–16/01 e 29–30/01), só 4 vagas por turma, com certificado, materiais inclusos e pacientes modelo fornecidos pela clínica. Inscrição R$ 200 até 20/12 e mentoria de R$ 3.000 em até 10x no cartão ou 5% de desconto à vista.'],
   ];
   /* =================================================================== */
@@ -780,7 +780,7 @@ const CLINICA = {
   horario: 'Somente com agendamento. Segunda e quarta: 9h às 12h e 15h30 às 19h30. Terça, quinta e sexta: 9h às 13h e 14h às 18h. Sábado e domingo: 8h às 12h',          // ex.: 'Seg a sex, 9h às 18h · Sáb, 9h às 13h'
   avaliacao: 'A avaliação (planejamento facial em harmonização) custa R$ 100,00 e dura cerca de 30 min: você avalia junto com a especialista todos os procedimentos pra prevenir e corrigir suas queixas. E o diferencial: esse valor não é cobrado se você fizer algum procedimento.',        // ex.: 'A avaliação é gratuita.'
   pagamento: 'Aceitamos dinheiro, Pix e cartão em até 10x.',
-  entrega: 'Entregamos em domicílio em Fortaleza e região por R$ 15,00 (a combinar), ou você retira grátis na clínica no horário de funcionamento.',
+  entrega: 'A retirada dos produtos é feita aqui na clínica, no horário de funcionamento. A gente não faz entrega. Você pode deixar o pedido pronto por aqui e só passar pra buscar.',
   estacionamento: 'Temos estacionamento dentro do pátio comercial onde a clínica fica.',
   produtos: 'Nossos produtos de skincare são originais e importados.',
   sobreDoutora: null,     // ex.: 'Cirurgiã-dentista, especialista em HOF há X anos.'
@@ -1386,7 +1386,7 @@ function mensagem(){
   const nomeCli=(S.nomeCompleto||S.nome||'').trim(),telCli=(S.telPedido||'').trim();
   if(nomeCli||telCli)t+=`\n*Meus dados:*\n${nomeCli?`Nome: ${nomeCli}\n`:''}${telCli?`WhatsApp: ${telCli}\n`:''}`;
   const soProdutos=it.length&&!(S.agenda&&S.agenda.interesse)&&!S.procs.size&&!S.combos.size&&!S.ment;
-  t+=S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':soProdutos?'\nPodem me confirmar o pedido e como fica a entrega ou retirada e o pagamento?':'\nGostaria de combinar o dia e o horário.';
+  t+=S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':soProdutos?'\nPodem me confirmar o pedido, o dia pra retirar na clínica e a forma de pagamento?':'\nGostaria de combinar o dia e o horário.';
   delete S._jf;
   return t;
 }
@@ -1691,14 +1691,14 @@ function contato(){fala(`📍 ${CLINICA.endereco}\n📱 WhatsApp ${CLINICA.whats
 function revisao(){
   const it=Object.entries(S.cart);
   const nItens=it.reduce((a,[,q])=>a+q,0);
-  fala(it.length?`${S.nome?`${S.nome}, o`:'O'}rganizei seu pedido: ${nItens} ${nItens===1?'item':'itens'}, total de ${brl(total())}. Confere aqui embaixo ${S.tel?'se seu nome e WhatsApp estão certos':'coloca seu nome e seu WhatsApp'} e toca em Enviar. O pedido vai para o WhatsApp da clínica e a equipe te responde para combinar entrega ou retirada e pagamento.`:`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
+  fala(it.length?`${S.nome?`${S.nome}, o`:'O'}rganizei seu pedido: ${nItens} ${nItens===1?'item':'itens'}, total de ${brl(total())}. Confere aqui embaixo ${S.tel?'se seu nome e WhatsApp estão certos':'coloca seu nome e seu WhatsApp'} e toca em Enviar. O pedido vai para o WhatsApp da clínica e a equipe te responde para combinar o pagamento e o dia de você retirar na clínica.`:`${S.nome?`${S.nome}, j`:'J'}untei tudo aqui embaixo. Confere e toca em Enviar. A equipe responde no WhatsApp e combina o dia com você.`);
   zone.innerHTML=`<div class="rev">${it.map(([id,q])=>{const p=byId(id);return `<div class="rl"><span>${p.nome}<br><small style="color:var(--soft)">${brl(p.preco)}</small></span><span class="qty"><button data-q="${id}" data-d="-1" aria-label="Diminuir">−</button>${q}<button data-q="${id}" data-d="1" aria-label="Aumentar">+</button></span></div>`}).join('')}
   ${it.length?`<div class="tot"><span>Total dos produtos</span><span>${brl(total())}</span></div>`:''}
   ${S.procs.size?`<div class="rl"><span>Procedimentos: ${PROCEDIMENTOS.filter(p=>S.procs.has(p[0])).map(p=>p[1]).join(', ')}</span></div>`:''}
   ${S.combos.size?`<div class="rl"><span>Combos: ${COMBOS.filter(c=>S.combos.has(c[0])).map(c=>`${c[1]} (${fmtR(c[3])})`).join(', ')}</span></div>`:''}
   ${S.ment?`<div class="rl"><span>Mentoria A Chave da HOF</span></div>`:''}
   ${!it.length&&!S.procs.size&&!S.combos.size&&!S.ment&&!(S.agenda&&S.agenda.interesse)?`<p class="note">Você ainda não escolheu nada, mas pode mandar sua dúvida mesmo assim.</p>`:''}
-  <p class="note">${S.agenda&&S.agenda.interesse?`📅 ${S.agenda.interesse}${[S.agenda.periodo,S.agenda.quando].filter(Boolean).length?` · preferência ${[S.agenda.periodo,S.agenda.quando].filter(Boolean).join(', ').toLowerCase()}`:''}. A equipe confirma o dia e o horário pelo WhatsApp.`:it.length&&!S.procs.size&&!S.combos.size&&!S.ment?'Entrega ou retirada e pagamento: combinados pelo WhatsApp.':'Dia e horário: combinados pelo WhatsApp.'}</p>
+  <p class="note">${S.agenda&&S.agenda.interesse?`📅 ${S.agenda.interesse}${[S.agenda.periodo,S.agenda.quando].filter(Boolean).length?` · preferência ${[S.agenda.periodo,S.agenda.quando].filter(Boolean).join(', ').toLowerCase()}`:''}. A equipe confirma o dia e o horário pelo WhatsApp.`:it.length&&!S.procs.size&&!S.combos.size&&!S.ment?'Retirada na clínica. Dia e pagamento: combinados pelo WhatsApp.':'Dia e horário: combinados pelo WhatsApp.'}</p>
   ${it.length?`<input id="revNome" type="text" autocomplete="name" maxlength="120" placeholder="Seu nome completo" aria-label="Seu nome completo" value="${escH(S.nomeCompleto||S.nome||'')}" style="width:100%;margin:10px 0 0;padding:12px 14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;font:inherit;font-size:16px;background:#fff">`:''}
   <input id="revTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Seu WhatsApp com DDD${it.length?'':' (opcional)'}" aria-label="Seu WhatsApp com DDD" value="${escH(S.telPedido||'')}" style="width:100%;margin:10px 0;padding:12px 14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;font:inherit;font-size:16px;background:#fff">
   <p id="revErro" class="note" role="alert" style="color:#B3261E;margin:0 0 8px;display:none"></p>
@@ -1830,7 +1830,7 @@ function responder(txt){
   if(tem('estacion','parar o carro','vaga de carro'))return{r:CLINICA.estacionamento+' O endereço é '+CLINICA.endereco+'.'};
   if(tem('origina','importad','falsificad','paralelo','procedencia','sao da coreia','vem da coreia'))return{r:CLINICA.produtos+' Se quiser saber de algum produto específico, me diz o nome 😊'};
   if(w('funciona','funcionam','abre','abrem','fecha','fecham','sabado','domingo')||tem('que horas','horario de atendimento','horario da clinica','horario de funcionamento'))return{r:CLINICA.horario+'.'+' Quer que eu já faça seu pré-agendamento?',o:[{t:'Agendar avaliação',go:true,f:fluxoAgendar},...MENU().slice(1,3)]};
-  if(tem('entreg','frete','envia','retirar','retirada','correio'))return{r:CLINICA.entrega||'Sobre entrega e retirada dos produtos, a equipe confirma pelo WhatsApp.'};
+  if(tem('entreg','frete','envia','retirar','retirada','correio'))return{r:CLINICA.entrega||'Os produtos são retirados aqui na clínica. O dia a equipe combina com você pelo WhatsApp.'};
   if(w('doutora','dra','angelica','experiencia','formacao','formada','especializacao','curriculo'))return{r:'A Dra. Angélica César é cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia.\n\nNa prática, ela planeja cada caso olhando o rosto inteiro, pra mudar o que incomoda sem apagar sua expressão. É ela quem comanda a Santé Excellence, aqui em Fortaleza.'};if(0)return{r:CLINICA.sobreDoutora||'A Dra. Angélica César está à frente da Santé Excellence, clínica de odontologia e estética avançada em Fortaleza, e é a mentora da Mentoria A Chave da HOF.'};
   if(tem('retinal','retinol')&&tem('vitamina c'))return{r:'O mais comum é vitamina C de manhã e retinal à noite. O retinal pede protetor solar todos os dias e não é indicado para gestantes e lactantes.'};
   if(tem('reaplic'))return{r:'O protetor solar deve ser reaplicado ao longo do dia, principalmente se você suar ou ficar no sol. Os protetores em bastão (Abib e Celimax) são práticos para reaplicar por cima da maquiagem.'};

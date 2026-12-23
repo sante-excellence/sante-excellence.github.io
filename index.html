@@ -1666,9 +1666,15 @@ function escolherCategoria(){
   opcoes([...cats.map(c=>({t:c,q:sugCat(c),u:c,f:()=>lista(c)})),...(AG.servicos.some(sv=>sv.online===false)?[{t:'Laser de CO2',q:sugCat('Laser de CO2'),u:'Laser de CO2',f:()=>{fala('O laser de CO2 só acontece em algumas datas, quando a máquina está na clínica. Vou te mandar pro WhatsApp e a equipe te avisa quando for a próxima.');S.agenda={interesse:'Laser de CO2',periodo:'Próxima data do laser',quando:'a confirmar'};revisao()}}]:[])]);
 }
 function fluxoAgendarPrefSemNome(){const n=S.nome;fluxoAgendarPref();S.nome=n}
-function escolherDia(){
-  const hoje=new Date(agoraFortaleza().data+'T12:00');const dias=[];
+/* dias em que a clínica não abre (bloqueio que cobre o expediente todo); se a consulta falhar, mostra todos os dias */
+async function diasFechados(dias){
+  const ver=Promise.all(dias.map(async x=>{const hf=AG.horarios[new Date(x.k+'T12:00').getDay()],oc=await sbRpc('horarios_ocupados',{p_data:x.k});return (oc||[]).some(o=>toMin(o.inicio)<=toMin(hf.inicio)&&toMin(o.fim)>=toMin(hf.fim))?x.k:null}));
+  try{return new Set((await Promise.race([ver,new Promise((_,no)=>setTimeout(()=>no(new Error('demorou')),5000))])).filter(Boolean))}catch(e){return new Set()}
+}
+async function escolherDia(){
+  const hoje=new Date(agoraFortaleza().data+'T12:00');let dias=[];
   for(let i=0;i<AGENDA.dias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);if(AG.horarios[d.getDay()]&&AG.horarios[d.getDay()].aberto)dias.push({k:ymd(d),t:(i===0?'Hoje':i===1?'Amanhã':SEM[d.getDay()])+' '+brData(ymd(d))})}
+  const esp=fala('digitando…','t'),fech=await diasFechados(dias);esp.remove();dias=dias.filter(x=>!fech.has(x.k));
   if(!dias.length){fala('As próximas semanas estão fechadas na agenda online. Quer que eu deixe seu pedido pra equipe te chamar no WhatsApp?');opcoes([{t:'Sim, pode deixar',go:true,f:()=>{S.agenda={interesse:S.reserva.serv.nome,periodo:'Tanto faz',quando:'O quanto antes'};revisao()}},...MENU().slice(1,3)]);return}
   fala(um(`${S.reserva.serv.nome}. Que dia fica bom pra você?`,`Ótima escolha! Qual dia é melhor pra você?`));
   opcoes(dias.map(x=>({t:x.t,f:()=>{S.reserva.data=x.k;escolherHora()}})));

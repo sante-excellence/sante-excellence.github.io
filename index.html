@@ -58,14 +58,14 @@
     "areaServed": {"@type": "City", "name": "Fortaleza"}
   }
   </script>
-  <meta name="theme-color" content="#3A2418">
+  <meta name="theme-color" content="#33211A">
 
   <!-- ===================== ESTILO ===================== -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icone-512.png">
   <link rel="apple-touch-icon" href="icone-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..600&family=Montserrat:wght@400..600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Red+Hat+Display:wght@500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
   <style>
     html { scroll-padding-top: 84px; }
     body { -webkit-font-smoothing: antialiased; }
@@ -161,251 +161,274 @@
     #lisBtn .on{position:absolute;right:4px;bottom:4px;width:14px;height:14px;border-radius:50%;background:#2F9E5E;border:2px solid #fff}
   </style>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/clinica.css?v=1">
 </head>
 
-<body class="bg-gelo font-sans text-choc">
+<body>
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-choc focus:px-4 focus:py-2 focus:text-gelo">Pular para o conteúdo</a>
 
-  <!-- ===================== 1. HEADER ===================== -->
-  <header class="sticky top-0 z-40 border-b border-linha bg-gelo/90 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-      <a href="#inicio" class="flex items-center gap-3" aria-label="Santé Excellence, início">
-        <svg width="36" height="36" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="#8E6A33" stroke-width="3"/><path d="M38 40c8-12 26-10 26 3 0 13-15 9-13 25 1 10 7 11 5 22M64 42c9 6 17 14 14 29-2 11-10 17-16 26" fill="none" stroke="#8E6A33" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <span class="leading-tight"><span class="block font-serif text-xl">Santé Excellence</span><span class="block text-[11px] text-suave">Dra. Angélica César</span></span>
+  <!-- ===================== 1. TOPO ===================== -->
+  <header class="topo">
+    <div class="faixa">
+      <div class="larg">
+        <p><a data-cfg="endereco" data-mapa href="#" target="_blank" rel="noopener"></a></p>
+        <p>Somente com agendamento</p>
+        <p class="faixa-fim"><a data-wa="Olá! Vim pelo site da Santé Excellence." href="#" target="_blank" rel="noopener">WhatsApp <span data-cfg="whatsappTexto"></span></a><a href="https://www.instagram.com/santeexcellence" target="_blank" rel="noopener">@santeexcellence</a></p>
+      </div>
+    </div>
+    <div class="larg barra">
+      <a href="#inicio" class="marca" aria-label="Santé Excellence, início">
+        <svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="#8E6A33" stroke-width="3"/><path d="M38 40c8-12 26-10 26 3 0 13-15 9-13 25 1 10 7 11 5 22M64 42c9 6 17 14 14 29-2 11-10 17-16 26" fill="none" stroke="#8E6A33" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <span><b>Santé Excellence</b><small>Dra. Angélica César</small></span>
       </a>
 
-      <nav class="hidden lg:block" aria-label="Menu principal">
-        <ul class="flex items-center gap-1 text-[15px]">
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#servicos">Tratamentos</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#sobre">Sobre</a></li>
-                    <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#duvidas">Dúvidas</a></li>
-          <li><a class="rounded-full px-3 py-2 transition hover:bg-creme" href="#contato">Contato</a></li>
+      <nav class="menu" aria-label="Menu principal">
+        <ul>
+          <li><a href="#odontologia">Odontologia</a></li>
+          <li><a href="#estetica">Estética</a></li>
+          <li><a href="#produtos" data-abrecat="Todos">Produtos</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a href="#contato">Contato</a></li>
         </ul>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button data-agendar
-           class="hidden rounded-full bg-choc px-5 py-3 text-sm font-semibold text-gelo shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:inline-flex">Agendar avaliação</button>
-        <button id="menuBtn" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-linha lg:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuMobile">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
+      <button data-agendar class="bt bt-topo">Agendar avaliação</button>
+      <button id="menuBtn" class="bt-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuMobile">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
-    <!-- menu mobile -->
-    <nav id="menuMobile" class="hidden border-t border-linha bg-gelo lg:hidden" aria-label="Menu mobile">
-      <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3 text-base">
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#servicos">Tratamentos</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#produtos" data-abrecat="Todos">Skincare</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#sobre">Sobre</a></li>
-                <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#duvidas">Dúvidas</a></li>
-        <li><a class="block rounded-xl px-3 py-3 hover:bg-creme" href="#contato">Contato</a></li>
-        <li class="pt-2"><button data-agendar class="flex w-full justify-center rounded-full bg-choc px-5 py-3 font-semibold text-gelo">Agendar avaliação</button></li>
+    <!-- menu do celular -->
+    <nav id="menuMobile" class="hidden menu-cel" aria-label="Menu mobile">
+      <ul class="larg">
+        <li><a href="#odontologia">Odontologia</a></li>
+        <li><a href="#estetica">Estética</a></li>
+        <li><a href="#produtos" data-abrecat="Todos">Produtos</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#duvidas">Dúvidas</a></li>
+        <li><a href="#contato">Contato</a></li>
+        <li><button data-agendar class="bt bt-largo">Agendar avaliação</button></li>
       </ul>
     </nav>
   </header>
 
   <main id="conteudo">
 
-    <!-- ===================== 2. HERO ===================== -->
-    <section id="inicio" class="px-5 pb-14 pt-10 sm:pt-16 lg:pb-24">
-      <div class="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
-        <div class="reveal">
-          <p class="mb-4 text-sm font-semibold text-goldd">Odontologia e Estética Avançada · Fortaleza</p>
-          <h1 class="font-serif text-[40px] leading-[1.05] sm:text-5xl lg:text-[62px]">Realce sua beleza natural, com quem planeja cada detalhe.</h1>
-          <p class="mt-5 max-w-xl text-lg leading-relaxed text-suave">Harmonização facial, toxina botulínica, bioestimuladores e skincare coreano com a Dra. Angélica César. Tudo começa por uma avaliação individual, feita só para você.</p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button data-agendar
-               class="inline-flex items-center justify-center gap-2 rounded-full bg-choc px-7 py-4 font-semibold text-gelo shadow-md transition hover:-translate-y-0.5 hover:shadow-xl">
-              <svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar minha avaliação
-            </button>
-            <a href="#servicos" class="inline-flex items-center justify-center rounded-full border-[1.5px] border-choc px-7 py-4 font-semibold transition hover:bg-choc hover:text-gelo">Conhecer os tratamentos</a>
-          </div>
-          <p class="mt-4 text-sm text-suave">Ficou com dúvida? <button data-lis class="font-semibold text-goldd underline">Converse com a Lis, nossa atendente virtual</button>.</p>
+    <!-- ===================== 2. ABERTURA ===================== -->
+    <section id="inicio" class="abertura">
+      <div class="abertura-txt">
+        <p class="rotulo">Odontologia e Estética Avançada · Fortaleza</p>
+        <h1>Realce sua beleza natural, com quem planeja cada detalhe.</h1>
+        <p class="lead">Harmonização facial, toxina botulínica, bioestimuladores e skincare coreano com a Dra. Angélica César. Tudo começa por uma avaliação individual, feita só para você.</p>
+        <div class="acoes">
+          <button data-agendar class="bt">Agendar minha avaliação</button>
+          <a href="#servicos" class="bt bt-linha">Conhecer os tratamentos</a>
         </div>
-        <div class="reveal relative mx-auto w-full max-w-md">
-          <div class="arch aspect-[4/5] overflow-hidden bg-creme shadow-2xl">
-            <img data-img="seringa" alt="Dra. Angélica César, responsável pela Santé Excellence, sorrindo no consultório" class="h-full w-full object-cover" style="object-position:45% 25%">
-          </div>
-          <div class="absolute -bottom-5 -left-3 rounded-2xl border border-linha bg-white/95 px-5 py-4 shadow-lg sm:-left-8">
-            <p class="font-serif text-lg leading-tight">Dra. Angélica César</p>
-            <p class="text-xs text-suave">Harmonização orofacial</p>
-          </div>
-        </div>
+        <p class="miudo">Ficou com dúvida? <button data-lis class="link">Converse com a Lis, nossa atendente virtual</button>.</p>
       </div>
+      <figure class="abertura-foto">
+        <img data-img="seringa" alt="Dra. Angélica César, responsável pela Santé Excellence, sorrindo no consultório">
+        <figcaption><b>Dra. Angélica César</b>Harmonização orofacial</figcaption>
+      </figure>
     </section>
 
-    <!-- ===================== 4. SERVIÇOS ===================== -->
-    <section id="servicos" class="px-5 py-16 lg:py-24">
-      <div class="mx-auto max-w-6xl">
-        <div class="reveal max-w-2xl">
-          <p class="mb-3 text-sm font-semibold text-goldd">Tratamentos</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Cuidado completo para o seu rosto</h2>
-          <p class="mt-4 text-lg text-suave">Cada indicação é feita na avaliação, respeitando as proporções e a naturalidade do seu rosto.</p>
+    <!-- ===================== 3. TRATAMENTOS: ODONTOLOGIA E ESTÉTICA ===================== -->
+    <section id="servicos" class="bloco">
+      <div class="larg">
+        <div class="cab reveal">
+          <p class="rotulo">Tratamentos</p>
+          <h2>Cuidado completo para o seu rosto</h2>
+          <p class="lead">Cada indicação é feita na avaliação, respeitando as proporções e a naturalidade do seu rosto.</p>
         </div>
-        <!-- cards gerados pelo script a partir de SERVICOS -->
-        <div id="cards" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-        <!-- combos -->
-        <div class="reveal mt-5 rounded-3xl bg-choc p-6 text-gelo sm:p-8">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div><p class="text-sm font-semibold text-gold">Combos queridinhos</p><h3 class="mt-1 font-serif text-3xl">Mais resultado em um só plano</h3></div>
-            <button data-lis class="rounded-full border border-gold px-5 py-2.5 text-sm font-semibold text-gold transition hover:bg-gold hover:text-choc">Tirar dúvidas com a Lis</button>
-          </div>
-          <div id="combos" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== CATÁLOGO DE SKINCARE ===================== -->
-    <!-- Os produtos vêm da lista CATEGORIAS no script da Lis. A sacola é a mesma da Lis. -->
-    <section id="skincare" class="bg-creme px-5 py-16 lg:py-24">
-      <div class="mx-auto max-w-6xl">
-        <div class="reveal flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-2xl">
-            <p class="mb-3 text-sm font-semibold text-goldd">Skincare coreano</p>
-            <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Catálogo de produtos</h2>
-            <p class="mt-4 text-lg text-suave">Produtos originais e importados. Escolha, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Retirada na clínica, em Fortaleza.</p>
-          </div>
-          <a href="#produtos" data-abrecat="Todos" class="inline-flex items-center gap-2 rounded-full bg-choc px-7 py-4 font-semibold text-gelo shadow-md transition hover:-translate-y-0.5 hover:shadow-xl">Ver produtos <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== 5. SOBRE / DIFERENCIAIS ===================== -->
-    <section id="sobre" class="px-5 py-16 lg:py-24">
-      <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-        <div class="reveal mx-auto w-full max-w-md">
-          <div class="arch aspect-[4/5] overflow-hidden shadow-xl">
-            <img data-img="logo" alt="Dra. Angélica César na recepção da Santé Excellence, com a logo da clínica ao fundo" class="h-full w-full object-cover" style="object-position:45% 25%">
-          </div>
-        </div>
-        <div class="reveal">
-          <p class="mb-3 text-sm font-semibold text-goldd">Sobre a Santé</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Técnica, cuidado e um olhar só seu</h2>
-          <p class="mt-5 text-lg leading-relaxed text-suave">A Santé Excellence une odontologia e estética avançada em um espaço acolhedor, em Fortaleza. À frente da clínica, a Dra. Angélica César conduz cada tratamento do começo ao fim.</p>
-          <div class="mt-6 rounded-2xl border border-linha bg-white/60 p-5">
-            <p class="font-serif text-2xl">Dra. Angélica César</p>
-            <p class="mt-2 leading-relaxed text-suave">Cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia. Une conhecimento científico, precisão técnica e olhar estético para resultados naturais, sofisticados e individualizados.</p>
-          </div>
-          <p class="mt-4 leading-relaxed text-suave"><b class="font-semibold text-choc">Nossa missão:</b> realçar a beleza de cada paciente com segurança, planejamento individual e resultados naturais.</p>
-          <ul class="mt-8 space-y-5">
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Avaliação individual</p><p class="text-suave">Nada de protocolo pronto: o plano é feito para o seu rosto e o seu objetivo.</p></div></li>
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Foco em resultado natural</p><p class="text-suave">Equilíbrio e proporção para você continuar parecendo você, só que com um ar mais descansado.</p></div></li>
-            <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-choc text-gold"><svg class="ico h-5 w-5" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><p class="font-semibold">Cuidado que continua em casa</p><p class="text-suave">Skincare coreano para manter e potencializar o resultado dos tratamentos.</p></div></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== MENTORIA (para profissionais) ===================== -->
-    <section id="mentoria-home" class="px-5 pb-16 lg:pb-24">
-      <div class="mx-auto max-w-6xl">
-        <article class="reveal flex flex-col justify-between gap-6 rounded-3xl bg-choc p-7 text-gelo transition hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center">
-            <div>
-              <p class="text-sm font-semibold text-gold">Profissionais da saúde · 4 vagas por turma</p>
-              <h3 class="mt-1 font-serif text-2xl">Mentoria A Chave da HOF</h3>
-              <p class="mt-2 text-[#E6D9C8]">Teoria, prática supervisionada e gestão financeira. Módulos em 15–16/01 e 29–30/01.</p>
-            </div>
-            <button data-pagina="mentoria" class="shrink-0 rounded-full bg-gold px-5 py-3 font-semibold text-choc transition hover:brightness-105">Saiba mais</button>
+        <div class="areas">
+          <article id="odontologia" class="area">
+            <div class="area-foto"><img data-img="consultorio" alt="Dra. Angélica César no consultório da Santé Excellence" style="object-position:50% 36%"></div>
+            <h3>Odontologia estética</h3>
+            <p class="area-txt" id="odontoTxt"></p>
+            <!-- linhas geradas pelo script a partir de PROC_CATS -->
+            <ul id="odontoLista" class="linhas"></ul>
+            <button data-tratcat="Odontologia estética" class="bt bt-linha">Ver odontologia</button>
           </article>
+
+          <article id="estetica" class="area">
+            <div class="area-foto"><img data-img="estante" alt="Dra. Angélica César na Santé Excellence" style="object-position:50% 38%"></div>
+            <h3>Estética facial</h3>
+            <p class="area-txt">Com ácido hialurônico, toxina botulínica, bioestimuladores e tecnologias para a pele.</p>
+            <!-- linhas geradas pelo script a partir de SERVICOS -->
+            <ul id="cards" class="linhas linhas-txt"></ul>
+            <button data-tratcat="Todos" class="bt bt-linha">Ver todos os tratamentos</button>
+          </article>
+        </div>
+
+        <div class="avalia reveal">
+          <div>
+            <h3>Avaliação personalizada</h3>
+            <p>Consulta com a Dra. Angélica para montar o seu plano. <b>R$ 100,00</b>, que não são cobrados se você fizer algum procedimento.</p>
+          </div>
+          <button data-agendar class="bt bt-claro">Agendar com a Lis</button>
+        </div>
       </div>
     </section>
 
-  <!-- ===================== 6. DEPOIMENTOS ===================== -->
+    <!-- ===================== 4. COMBOS ===================== -->
+    <section id="combosHome" class="bloco bloco-nude">
+      <div class="larg duas">
+        <div class="cab reveal">
+          <p class="rotulo">Combos queridinhos</p>
+          <h2>Mais resultado em um só plano</h2>
+          <button data-lis class="bt bt-linha">Tirar dúvidas com a Lis</button>
+        </div>
+        <ul id="combos" class="tabela"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== 5. PRODUTOS ===================== -->
+    <!-- Os produtos vêm da lista CATEGORIAS no script da Lis. A sacola é a mesma da Lis. -->
+    <section id="skincare" class="bloco">
+      <div class="larg">
+        <div class="cab cab-lado reveal">
+          <div>
+            <p class="rotulo">Skincare coreano</p>
+            <h2>Catálogo de produtos</h2>
+            <p class="lead">Produtos originais e importados. Escolha, adicione à sacola e envie o pedido pelo WhatsApp. Pagamento em dinheiro, Pix ou cartão em até 10x. Retirada na clínica, em Fortaleza.</p>
+          </div>
+          <a href="#produtos" data-abrecat="Todos" class="bt">Ver produtos</a>
+        </div>
+        <div id="prateCats" class="filtros rolagem" role="group" aria-label="Categorias de produtos"></div>
+        <div id="prateleira" class="prateleira"></div>
+        <a href="#produtos" data-abrecat="Todos" class="bt bt-linha bt-largo so-cel">Ver todos os produtos</a>
+      </div>
+    </section>
+
+    <!-- ===================== 6. SOBRE ===================== -->
+    <section id="sobre" class="bloco bloco-nude">
+      <div class="larg sobre">
+        <div class="sobre-foto reveal"><img data-img="logo" alt="Dra. Angélica César na recepção da Santé Excellence, com a logo da clínica ao fundo"></div>
+        <div class="reveal">
+          <p class="rotulo">Sobre a Santé</p>
+          <h2>Técnica, cuidado e um olhar só seu</h2>
+          <p class="lead">A Santé Excellence une odontologia e estética avançada em um espaço acolhedor, em Fortaleza. À frente da clínica, a Dra. Angélica César conduz cada tratamento do começo ao fim.</p>
+          <div class="curriculo">
+            <h3>Dra. Angélica César</h3>
+            <p>Cirurgiã-dentista formada pela Universidade Christus, pós-graduada em Dentística Estética, Cirurgia Periodontal e Cirurgia Oral Menor. Tem residência em Harmonização Orofacial pela Equilíbrium Facial Club e especialização em Harmonização Orofacial pela Eleva – Escola de Odontologia. Une conhecimento científico, precisão técnica e olhar estético para resultados naturais, sofisticados e individualizados.</p>
+          </div>
+          <p class="missao"><b>Nossa missão:</b> realçar a beleza de cada paciente com segurança, planejamento individual e resultados naturais.</p>
+        </div>
+      </div>
+      <ul class="larg difs">
+        <li><b>Avaliação individual</b>Nada de protocolo pronto: o plano é feito para o seu rosto e o seu objetivo.</li>
+        <li><b>Foco em resultado natural</b>Equilíbrio e proporção para você continuar parecendo você, só que com um ar mais descansado.</li>
+        <li><b>Cuidado que continua em casa</b>Skincare coreano para manter e potencializar o resultado dos tratamentos.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 7. DEPOIMENTOS ===================== -->
     <!-- Os cards aparecem quando a lista DEPOIMENTOS (no script) tiver depoimentos reais.
          Enquanto estiver vazia, a seção mostra fotos da clínica e o link do Instagram. -->
-    <section id="depoimentos" class="px-5 py-16 lg:py-24">
-      <div class="mx-auto max-w-6xl">
-        <div class="reveal max-w-2xl">
-          <p class="mb-3 text-sm font-semibold text-goldd">Depoimentos</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Quem passa pela Santé, recomenda</h2>
-          <p class="mt-4 text-lg text-suave" id="depIntro">Veja resultados reais e o dia a dia da clínica no nosso Instagram.</p>
+    <section id="depoimentos" class="bloco">
+      <div class="larg">
+        <div class="cab cab-lado reveal">
+          <div>
+            <p class="rotulo">Depoimentos</p>
+            <h2>Quem passa pela Santé, recomenda</h2>
+            <p class="lead" id="depIntro">Veja resultados reais e o dia a dia da clínica no nosso Instagram.</p>
+          </div>
+          <a href="https://www.instagram.com/santeexcellence" target="_blank" rel="noopener" class="bt bt-linha">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Ver @santeexcellence</a>
         </div>
-        <div id="depGrid" class="mt-10 grid gap-5 md:grid-cols-3"></div>
-        <div class="mt-8"><a href="https://www.instagram.com/santeexcellence" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border-[1.5px] border-choc px-6 py-3 font-semibold transition hover:bg-choc hover:text-gelo">
-          <svg class="ico h-5 w-5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Ver @santeexcellence</a></div>
+        <div id="depGrid" class="galeria"></div>
       </div>
     </section>
 
-    <!-- ===================== 7. FAQ ===================== -->
-    <section id="duvidas" class="bg-creme px-5 py-16 lg:py-24">
-      <div class="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.8fr_1.2fr]">
-        <div class="reveal">
-          <p class="mb-3 text-sm font-semibold text-goldd">Dúvidas frequentes</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Antes de agendar</h2>
-          <p class="mt-4 text-lg text-suave">Não encontrou sua dúvida? Fale com a equipe pelo WhatsApp.</p>
-          <div class="mt-6 flex flex-wrap gap-3"><button data-lis class="inline-flex rounded-full bg-choc px-6 py-3 font-semibold text-gelo transition hover:-translate-y-0.5 hover:shadow-lg">Tirar dúvidas com a Lis</button><a data-wa="Olá! Tenho uma dúvida sobre os tratamentos da Santé Excellence." href="#" target="_blank" rel="noopener" class="inline-flex rounded-full border-[1.5px] border-choc px-6 py-3 font-semibold transition hover:bg-choc hover:text-gelo">Perguntar no WhatsApp</a></div>
+    <!-- ===================== 8. MENTORIA (para profissionais) ===================== -->
+    <section id="mentoria-home" class="mentoria">
+      <div class="larg">
+        <div>
+          <p class="rotulo">Profissionais da saúde · 4 vagas por turma</p>
+          <h3>Mentoria A Chave da HOF</h3>
+          <p>Teoria, prática supervisionada e gestão financeira. Módulos em 15–16/01 e 29–30/01.</p>
         </div>
-        <div id="faq" class="reveal divide-y divide-linha border-y border-linha"></div>
+        <button data-pagina="mentoria" class="bt bt-claro">Saiba mais</button>
       </div>
     </section>
 
-    <!-- ===================== 8. CTA FINAL E CONTATO ===================== -->
-    <section id="contato" class="px-5 py-16 lg:py-24">
-      <div class="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2">
+    <!-- ===================== 9. DÚVIDAS ===================== -->
+    <section id="duvidas" class="bloco">
+      <div class="larg duas">
+        <div class="cab reveal">
+          <p class="rotulo">Dúvidas frequentes</p>
+          <h2>Antes de agendar</h2>
+          <p class="lead">Não encontrou sua dúvida? Fale com a equipe pelo WhatsApp.</p>
+          <div class="acoes"><button data-lis class="bt">Tirar dúvidas com a Lis</button><a data-wa="Olá! Tenho uma dúvida sobre os tratamentos da Santé Excellence." href="#" target="_blank" rel="noopener" class="bt bt-linha">Perguntar no WhatsApp</a></div>
+        </div>
+        <div id="faq" class="faq"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 10. CONTATO ===================== -->
+    <section id="contato" class="bloco bloco-nude">
+      <div class="larg contato">
         <div class="reveal">
-          <p class="mb-3 text-sm font-semibold text-goldd">Contato</p>
-          <h2 class="font-serif text-4xl leading-tight lg:text-5xl">Seu próximo passo é a avaliação</h2>
-          <p class="mt-4 text-lg text-suave">Toque em agendar e a Lis, nossa atendente virtual, faz seu pré-agendamento em poucas perguntas. A equipe confirma o melhor dia e horário com você pelo WhatsApp.</p>
-          <dl class="mt-8 divide-y divide-linha border-y border-linha">
-            <div class="flex gap-4 py-4"><svg class="ico mt-1 text-goldd" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><div><dt class="text-xs font-semibold text-suave">WhatsApp</dt><dd><a data-wa="Olá! Vim pelo site da Santé Excellence." href="#" target="_blank" rel="noopener" class="text-lg font-medium" id="cWa"></a></dd></div></div>
-            <div class="flex gap-4 py-4"><svg class="ico mt-1 text-goldd" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg><div><dt class="text-xs font-semibold text-suave">Endereço</dt><dd class="text-lg font-medium" id="cEnd"></dd><dd class="text-sm text-suave">Estacionamento dentro do pátio comercial.</dd><dd><a id="cMap" href="#" target="_blank" rel="noopener" class="text-sm font-semibold text-goldd underline">Abrir no Google Maps</a></dd></div></div>
-            <div class="flex gap-4 py-4"><svg class="ico mt-1 text-goldd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><dt class="text-xs font-semibold text-suave">Horário</dt><dd class="text-lg font-medium" id="cHor"></dd></div></div>
+          <p class="rotulo">Contato</p>
+          <h2>Seu próximo passo é a avaliação</h2>
+          <p class="lead">Toque em agendar e a Lis, nossa atendente virtual, faz seu pré-agendamento em poucas perguntas. A equipe confirma o melhor dia e horário com você pelo WhatsApp.</p>
+          <dl class="dados">
+            <div><dt>WhatsApp</dt><dd><a data-wa="Olá! Vim pelo site da Santé Excellence." href="#" target="_blank" rel="noopener" id="cWa"></a></dd></div>
+            <div><dt>Endereço</dt><dd id="cEnd"></dd><dd class="dica">Estacionamento dentro do pátio comercial.</dd><dd><a id="cMap" href="#" target="_blank" rel="noopener" class="link">Abrir no Google Maps</a></dd></div>
+            <div><dt>Horário</dt><dd id="cHor"></dd></div>
           </dl>
         </div>
 
         <!-- agendamento pela Lis -->
-        <div class="reveal flex flex-col justify-center rounded-3xl bg-choc p-7 text-gelo shadow-xl sm:p-10">
-          <div class="flex items-center gap-4">
-            <span class="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-[3px] border-gold"><img data-img="logo" alt="" class="h-full w-full object-cover" style="object-position:50% 18%"><span class="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#2F9E5E]"></span></span>
-            <div><p class="font-serif text-2xl">Agende com a Lis</p><p class="text-sm text-[#E6D9C8]">Atendente virtual · responde na hora</p></div>
+        <div class="lis-card reveal">
+          <div class="lis-topo">
+            <span class="lis-foto"><img data-img="logo" alt=""></span>
+            <div><h3>Agende com a Lis</h3><p>Atendente virtual · responde na hora</p></div>
           </div>
-          <ol class="mt-7 space-y-3 text-[15px] text-[#E6D9C8]">
-            <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-choc">1</span>Ela pergunta o que você quer avaliar</li>
-            <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-choc">2</span>Anota o melhor período e dia pra você</li>
-            <li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-choc">3</span>Envia tudo pronto pro WhatsApp da clínica</li>
+          <ol>
+            <li>Ela pergunta o que você quer avaliar</li>
+            <li>Anota o melhor período e dia pra você</li>
+            <li>Envia tudo pronto pro WhatsApp da clínica</li>
           </ol>
-          <button data-agendar class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 font-semibold text-choc transition hover:-translate-y-0.5 hover:shadow-lg">
-            <svg class="ico h-5 w-5" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Quero agendar minha avaliação
-          </button>
-          <p class="mt-4 text-center text-xs text-[#E6D9C8]">Avaliação personalizada: R$ 100, que não são cobrados se você fizer algum procedimento. A equipe confirma o dia e o horário pelo WhatsApp.</p>
+          <button data-agendar class="bt bt-largo">Quero agendar minha avaliação</button>
+          <p class="miudo">Avaliação personalizada: R$ 100, que não são cobrados se você fizer algum procedimento. A equipe confirma o dia e o horário pelo WhatsApp.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ===================== 9. FOOTER ===================== -->
-  <footer class="bg-choc px-5 pb-28 pt-14 text-[#E6D9C8] sm:pb-14">
-    <div class="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+  <!-- ===================== 11. RODAPÉ ===================== -->
+  <footer class="rodape">
+    <div class="larg rodape-cols">
       <div>
-        <p class="font-serif text-2xl text-gelo">Santé Excellence</p>
-        <p class="mt-1 text-sm text-gold">Odontologia e Estética Avançada</p>
-        <p class="mt-4 max-w-sm text-sm leading-relaxed">Harmonização facial e skincare coreano com a Dra. Angélica César, em Fortaleza – CE.</p>
+        <p class="rodape-marca">Santé Excellence</p>
+        <p class="rodape-sub">Odontologia e Estética Avançada</p>
+        <p>Harmonização facial e skincare coreano com a Dra. Angélica César, em Fortaleza – CE.</p>
       </div>
       <nav aria-label="Links rápidos">
-        <p class="mb-3 text-sm font-semibold text-gelo">Links rápidos</p>
-        <ul class="space-y-2 text-sm">
-          <li><a class="hover:text-gold" href="#servicos">Tratamentos</a></li>
-          <li><a class="hover:text-gold" href="#produtos" data-abrecat="Todos">Skincare</a></li>
-          <li><a class="hover:text-gold" href="#sobre">Sobre</a></li>
-          <li><a class="hover:text-gold" href="#mentoria" data-pagina="mentoria">Mentoria</a></li>
-          <li><a class="hover:text-gold" href="#duvidas">Dúvidas</a></li>
-          <li><a class="hover:text-gold" href="#contato">Contato</a></li>
+        <p class="rodape-tit">Links rápidos</p>
+        <ul>
+          <li><a href="#servicos">Tratamentos</a></li>
+          <li><a href="#produtos" data-abrecat="Todos">Skincare</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#mentoria" data-pagina="mentoria">Mentoria</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a href="#contato">Contato</a></li>
         </ul>
       </nav>
       <div>
-        <p class="mb-3 text-sm font-semibold text-gelo">Redes</p>
-        <ul class="space-y-2 text-sm">
-          <li><a class="hover:text-gold" href="https://www.instagram.com/santeexcellence" target="_blank" rel="noopener">Instagram · @santeexcellence</a></li>
-          <li><a class="hover:text-gold" href="https://linktr.ee/SanteExcellence" target="_blank" rel="noopener">Linktree</a></li>
-          <li><a class="hover:text-gold" data-wa="Olá! Vim pelo site da Santé Excellence." href="#" target="_blank" rel="noopener">WhatsApp</a></li>
+        <p class="rodape-tit">Redes</p>
+        <ul>
+          <li><a href="https://www.instagram.com/santeexcellence" target="_blank" rel="noopener">Instagram · @santeexcellence</a></li>
+          <li><a href="https://linktr.ee/SanteExcellence" target="_blank" rel="noopener">Linktree</a></li>
+          <li><a data-wa="Olá! Vim pelo site da Santé Excellence." href="#" target="_blank" rel="noopener">WhatsApp</a></li>
         </ul>
       </div>
     </div>
-    <div class="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-white/15 pt-6 text-xs sm:flex-row sm:justify-between">
+    <div class="larg rodape-fim">
       <p>© <span id="ano"></span> Santé Excellence. Todos os direitos reservados.<span id="cnpj"></span></p>
-      <p><button type="button" data-modal="privacidade" class="underline hover:text-gold">Política de Privacidade</button> · As informações do site não substituem a avaliação profissional.</p>
+      <p><button type="button" data-modal="privacidade" class="link">Política de Privacidade</button> · As informações do site não substituem a avaliação profissional.</p>
     </div>
   </footer>
 
@@ -661,7 +684,7 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
   const FAQ = [
     ['Como faço para agendar?', 'Toque em "Agendar avaliação": a Lis, nossa atendente virtual, faz seu pré-agendamento em poucas perguntas e envia tudo pro WhatsApp. A equipe confirma o dia e o horário com você.'],
     ['Quanto custa a avaliação?', 'A avaliação (planejamento facial em harmonização) custa R$ 100,00 e dura cerca de 30 min: você avalia junto com a especialista todos os procedimentos pra prevenir e corrigir suas queixas. E o diferencial: esse valor não é cobrado se você fizer algum procedimento.'],
-    ['Quanto custam os procedimentos?', 'Os valores de cada procedimento aparecem em "Saiba mais" nos tratamentos: botox a partir de R$ 650, preenchimento labial a partir de R$ 900, bioestimulador R$ 1.500, peeling coreano R$ 150 e protocolos a partir de R$ 1.000. Os valores podem variar de acordo com a personalização do protocolo.'],
+    ['Quanto custam os procedimentos?', 'Os valores de cada procedimento aparecem em "Ver todos os tratamentos": botox a partir de R$ 650, preenchimento labial a partir de R$ 900, bioestimulador R$ 1.500, peeling coreano R$ 150 e protocolos a partir de R$ 1.000. Os valores podem variar de acordo com a personalização do protocolo.'],
     ['Nunca fiz nenhum procedimento. Por onde começo?', 'Pela avaliação. A doutora entende o que você quer, explica as opções, o que esperar e os cuidados, antes de qualquer procedimento.'],
     ['Vocês vendem skincare? Como eu recebo?', 'Sim. Nossos produtos são originais e importados. Você faz o pedido pelo site e retira na clínica, no horário de funcionamento. Pagamento em dinheiro, Pix ou cartão em até 10x.'],
     ['Quem pode fazer a Mentoria A Chave da HOF?', 'Profissionais da saúde que atuam na harmonização facial (odontologia, biomedicina, farmácia, enfermagem, fisioterapia e outras áreas). São 2 módulos (sexta das 9h às 19h e sábado das 9h às 13h, em 15–16/01 e 29–30/01), só 4 vagas por turma, com certificado, materiais inclusos e pacientes modelo fornecidos pela clínica. Inscrição R$ 200 até 20/12 e mentoria de R$ 3.000 em até 10x no cartão ou 5% de desconto à vista.'],
@@ -677,6 +700,8 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
   $('#cWa').textContent = CONFIG.whatsappTexto;
   $('#cEnd').textContent = CONFIG.endereco;
   $('#cMap').href = CONFIG.mapa;
+  document.querySelectorAll('[data-cfg]').forEach(e => e.textContent = CONFIG[e.dataset.cfg]);
+  document.querySelectorAll('[data-mapa]').forEach(e => e.href = CONFIG.mapa);
   const resMais=document.getElementById('resMais');
   if(resMais) resMais.onclick=()=>{const g=document.getElementById('resGrid');const abrir=g.classList.toggle('res-poucos')===false;resMais.textContent=abrir?'Ver menos':'Ver mais resultados';if(!abrir)g.scrollIntoView({block:'start'});};
   $('#cHor').innerHTML = CONFIG.horario.split(' · ').map(t=>'<span class="block">'+t+'</span>').join('');
@@ -688,47 +713,38 @@ const NOTA_PRECO = 'Os valores podem variar de acordo com a personalização do 
   menuBtn.addEventListener('click', () => { const open = menu.classList.toggle('hidden') === false; menuBtn.setAttribute('aria-expanded', open); });
   menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false'); }));
 
-  // cards de serviços
-  $('#cards').innerHTML = SERVICOS.map((s, i) => `
-    <article class="reveal group flex flex-col rounded-3xl border border-linha bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl">
-      <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-creme text-goldd transition group-hover:bg-choc group-hover:text-gold"><svg class="ico" viewBox="0 0 24 24">${s.icone}</svg></span>
-      <h3 class="mt-5 font-serif text-2xl">${s.titulo}</h3>
-      <p class="mt-2 flex-1 text-[15px] leading-relaxed text-suave">${s.texto}</p>
-      <button data-tratcat="${s.cat}${s.extra ? '|' + s.extra : ''}" class="mt-5 inline-flex items-center gap-2 self-start font-semibold text-goldd transition group-hover:gap-3">Saiba mais <span aria-hidden="true">→</span></button>
-    </article>`).join('') + `
-    <article class="reveal flex flex-col rounded-3xl bg-choc p-6 text-gelo transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-choc"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
-      <h3 class="mt-5 font-serif text-2xl">Avaliação personalizada</h3>
-      <p class="mt-2 flex-1 text-[15px] leading-relaxed text-[#E6D9C8]">Consulta com a Dra. Angélica para montar o seu plano. <b class="text-gold">R$ 100,00</b>, que não são cobrados se você fizer algum procedimento.</p>
-      <button data-agendar class="mt-5 inline-flex items-center gap-2 self-start font-semibold text-gold transition hover:gap-3">Agendar com a Lis <span aria-hidden="true">→</span></button>
-    </article>`;
+  // odontologia (nome e valor de cada procedimento) e estética (áreas): cada linha abre a lista completa
+  const SETA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  const precoLinha = precos => !precos.length ? 'Valor na avaliação' : (precos.length > 1 ? 'a partir de ' : '') + `<strong>${fmtR(Math.min(...precos.map(x => x[1])))}</strong>`;
+  const ODONTO = SERVICOS.find(s => s.cat === 'Odontologia estética');
+  $('#odontoTxt').textContent = ODONTO.texto;
+  $('#odontoLista').innerHTML = PROC_CATS.find(c => c[0] === ODONTO.cat)[3].map(p => `
+    <li><button data-tratcat="${ODONTO.cat}"><b>${p[1]}</b><span class="preco">${precoLinha(p[4] || [])}</span></button></li>`).join('');
+  $('#cards').innerHTML = SERVICOS.filter(s => s !== ODONTO).map(s => `
+    <li><button data-tratcat="${s.cat}${s.extra ? '|' + s.extra : ''}"><span><b>${s.titulo}</b><span>${s.texto.replace(/R\$ /g, "R$\u00a0")}</span></span>${SETA}</button></li>`).join('');
 
   // combos
   $('#combos').innerHTML = COMBOS.map(([, n, d, v]) => `
-    <a href="${wa(`Olá! Tenho interesse no combo ${n} (${fmtR(v)}).`)}" target="_blank" rel="noopener" class="group flex flex-col justify-between gap-4 rounded-2xl border border-gold/40 p-5 transition hover:-translate-y-0.5 hover:border-gold hover:bg-white/5">
-      <div><p class="font-semibold">${n}</p><p class="mt-1 text-sm text-[#E6D9C8]">${d}</p></div>
-      <div class="flex items-center justify-between"><b class="font-serif text-2xl text-gold">${fmtR(v)}</b><span class="text-sm font-semibold text-gold transition-all group-hover:translate-x-1">Quero →</span></div>
-    </a>`).join('');
+    <li><a href="${wa(`Olá! Tenho interesse no combo ${n} (${fmtR(v)}).`)}" target="_blank" rel="noopener"><b>${n}</b><strong>${fmtR(v)}</strong><p>${d}</p><span>Quero</span></a></li>`).join('');
 
   // depoimentos
   if (DEPOIMENTOS.length) {
     $('#depIntro').textContent = 'Depoimentos de pacientes da Santé Excellence.';
     $('#depGrid').innerHTML = DEPOIMENTOS.slice(0, 3).map(d => `
-      <figure class="reveal rounded-3xl border border-linha bg-white p-6">
-        <p class="text-gold" aria-label="5 estrelas">★★★★★</p>
-        <blockquote class="mt-3 leading-relaxed">“${d.texto}”</blockquote>
-        <figcaption class="mt-5 flex items-center gap-3">${d.foto ? `<img src="${d.foto}" alt="Foto de ${d.nome}" class="h-11 w-11 rounded-full object-cover">` : `<span class="flex h-11 w-11 items-center justify-center rounded-full bg-creme font-serif text-lg">${d.nome[0]}</span>`}<span><b class="block font-semibold">${d.nome}</b><span class="text-sm text-suave">${d.perfil}</span></span></figcaption>
+      <figure class="fala">
+        <blockquote>“${d.texto}”</blockquote>
+        <figcaption class="autor">${d.foto ? `<img src="${d.foto}" alt="Foto de ${d.nome}">` : ''}<span><b>${d.nome}</b>${d.perfil}</span></figcaption>
       </figure>`).join('');
   } else {
     $('#depGrid').innerHTML = [['marcacao', 'Marcação para aplicação de toxina botulínica', 'Planejamento antes de cada aplicação'], ['procedimento', 'Dra. Angélica realizando procedimento em paciente', 'Atendimento feito pela própria doutora'], ['ombro', 'Marcação facial antes do procedimento', 'Cuidado em cada detalhe']]
-      .map(([img, alt, leg]) => `<figure class="reveal overflow-hidden rounded-3xl border border-linha bg-white"><img src="${IMG[img]}" alt="${alt}" class="aspect-[4/5] w-full object-cover transition duration-500 hover:scale-[1.03]"><figcaption class="px-5 py-4 text-sm font-medium">${leg}</figcaption></figure>`).join('');
+      .map(([img, alt, leg]) => `<figure><img src="${IMG[img]}" alt="${alt}" loading="lazy"><figcaption>${leg}</figcaption></figure>`).join('');
   }
 
   // FAQ em acordeão
   $('#faq').innerHTML = FAQ.map(([q, a]) => `
-    <details class="group py-2">
-      <summary class="flex min-h-[56px] cursor-pointer items-center justify-between gap-6 text-lg font-semibold">${q}<span class="faq-plus text-2xl text-goldd transition">+</span></summary>
-      <p class="pb-4 pr-10 leading-relaxed text-suave">${a}</p>
+    <details>
+      <summary>${q}<svg class="ico faq-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>${a}</p>
     </details>`).join('');
   // abre uma pergunta por vez
   document.querySelectorAll('#faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('#faq details').forEach(o => o !== d && (o.open = false)); }));
@@ -1343,7 +1359,13 @@ function renderBag(){
   document.getElementById('bagQ').textContent=n?`${n} ${n>1?'itens':'item'} na sacola${extra?` + ${extra} interesse${extra>1?'s':''}`:''}`:`${extra} interesse${extra>1?'s':''} selecionado${extra>1?'s':''}`;
   document.getElementById('bagT').textContent=n?`${brl(total())} · Finalizar`:'Enviar no WhatsApp';
 }
-function refresh(){renderCatalogo();renderLoja();renderPag();renderBag();renderProdTopo()}
+/* página inicial: categorias e um produto de cada uma, com o mesmo cartão e a mesma sacola da loja */
+function renderPrateleira(){
+  const el=document.getElementById('prateleira');if(!el)return;
+  document.getElementById('prateCats').innerHTML=CATEGORIAS.map(c=>`<button data-abrecat="${c[0]}">${c[0]}</button>`).join('');
+  el.innerHTML=CATEGORIAS.map(c=>P.find(p=>p.cat===c[0])).filter(Boolean).map(cartaoProduto).join('');
+}
+function refresh(){renderCatalogo();renderPrateleira();renderLoja();renderPag();renderBag();renderProdTopo()}
 /* sugestões da Lis: complementos que fazem sentido */
 const DICAS=[
   {se:p=>['Clareadores e vitamina C','Retinal e anti-idade','Tônicos e pads'].includes(p.cat),falta:'Proteção solar',id:'pce',txt:'Uma dica de amiga: quem usa clareador, ácido ou retinal precisa de protetor solar todos os dias, senão a pele mancha de novo. O Protetor Centella (R$ 156,00) é leve, sem cheiro e serve pra todo tipo de pele.'},

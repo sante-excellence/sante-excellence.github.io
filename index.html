@@ -1376,7 +1376,8 @@ const total=()=>Object.entries(S.cart).reduce((s,[id,q])=>s+(byId(id).preco||0)*
 const qtd=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
 function mensagem(){
   let t=`Olá, Santé Excellence! ${S.nome?`Meu nome é ${S.nome}. `:''}Vim pelo site.\n`;
-  if(S.agenda&&S.agenda.interesse){t+=`\n*Quero agendar uma avaliação* 📅 (consulta personalizada R$ 100,00)\nInteresse: ${S.agenda.interesse}\n${[S.agenda.periodo,S.agenda.quando].filter(Boolean).length?`Preferência: ${[S.agenda.periodo,S.agenda.quando].filter(Boolean).join(', ')}\n`:''}`;if(S.resp.jaFez){t+=`Já fiz procedimento estético antes: ${S.resp.jaFez}\n`;S._jf=1}}
+  if(S.mudanca)t+=`\n*${MUD[S.mudanca][1]}*\n${S.reserva&&S.reserva.ok&&S.mudanca!=='pedido'?`Horário: ${S.reserva.serv.nome}, ${brData(S.reserva.data)} às ${S.reserva.hora}\n`:''}${S.mudTxt?`Escrevi pra Lis: "${S.mudTxt}"\n`:''}`;
+  if(S.agenda&&S.agenda.interesse&&!(S.mudanca&&S.reserva&&S.reserva.ok)){t+=`\n*Quero agendar uma avaliação* 📅 (consulta personalizada R$ 100,00)\nInteresse: ${S.agenda.interesse}\n${[S.agenda.periodo,S.agenda.quando].filter(Boolean).length?`Preferência: ${[S.agenda.periodo,S.agenda.quando].filter(Boolean).join(', ')}\n`:''}`;if(S.resp.jaFez){t+=`Já fiz procedimento estético antes: ${S.resp.jaFez}\n`;S._jf=1}}
   const it=Object.entries(S.cart);
   if(it.length){t+='\n*Produtos:*\n'+it.map(([id,q])=>{const p=byId(id);return `• ${q}x ${p.nome} — ${p.preco==null?'valor a confirmar':brl(p.preco*q)}`}).join('\n')+`\n*Total: ${brl(total())}*${it.some(([id])=>byId(id).preco==null)?' (+ itens a confirmar)':''}\n`}
   if(S.resp.pele||S.resp.objetivo)t+=`Minha pele: ${[S.resp.pele,S.resp.objetivo].filter(Boolean).join(' · ')}\n`;
@@ -1390,7 +1391,7 @@ function mensagem(){
   const nomeCli=(S.nomeCompleto||S.nome||'').trim(),telCli=(S.telPedido||'').trim();
   if(nomeCli||telCli)t+=`\n*Meus dados:*\n${nomeCli?`Nome: ${nomeCli}\n`:''}${telCli?`WhatsApp: ${telCli}\n`:''}`;
   const soProdutos=it.length&&!(S.agenda&&S.agenda.interesse)&&!S.procs.size&&!S.combos.size&&!S.ment;
-  t+=S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':soProdutos?'\nPodem me confirmar o pedido, o dia pra retirar na clínica e a forma de pagamento?':'\nGostaria de combinar o dia e o horário.';
+  t+=S.mudanca?'\nPodem me ajudar com isso?':S.agenda&&S.agenda.interesse?'\nPodem me confirmar o dia e o horário disponíveis?':soProdutos?'\nPodem me confirmar o pedido, o dia pra retirar na clínica e a forma de pagamento?':'\nGostaria de combinar o dia e o horário.';
   delete S._jf;
   return t;
 }
@@ -1537,6 +1538,7 @@ function dadosPedido(){
   const combos=COMBOS.filter(c=>S.combos.has(c[0])).map(c=>`${c[1]} (${fmtR(c[3])})`);
   const prods=Object.entries(S.cart).map(([id,q])=>`${q}x ${byId(id).nome} (${brl(byId(id).preco*q)})`);
   const tipos=[];
+  if(S.mudanca)tipos.push(MUD[S.mudanca][0]);
   if(r.ok)tipos.push('Agendou horário');else if(ag.interesse)tipos.push('Quer avaliação');
   if(S.retorno)tipos.push('Pediu para a clínica chamar');
   if(prods.length)tipos.push('Produtos');if(procs.length||combos.length)tipos.push('Procedimentos');if(S.ment)tipos.push('Mentoria');
@@ -1547,18 +1549,72 @@ function dadosPedido(){
       ja_fez_procedimento:S.resp.jaFez||'',duvida:S.resp.duvida||'',
       reserva:r.ok?{servico:(r.serv&&r.serv.nome)||'',data:r.data||'',hora:r.hora||''}:null}};
 }
-let _ultSalvo='';
+let _ultSalvo='',_ultGravou=Promise.resolve(false);
+/* devolve true só quando o banco confirma que gravou (espera no máximo 10 segundos) */
 function salvarPedido(enviado){
   const temUser=msgs.querySelector('.m.u');
   const {tipo,dados}=dadosPedido();
-  const vazio=!temUser&&!Object.keys(S.cart).length&&!S.procs.size&&!S.combos.size&&!S.ment&&!(S.agenda&&S.agenda.interesse);
-  if(vazio)return;
+  const vazio=!temUser&&!Object.keys(S.cart).length&&!S.procs.size&&!S.combos.size&&!S.ment&&!S.retorno&&!S.mudanca&&!(S.agenda&&S.agenda.interesse);
+  if(vazio)return Promise.resolve(false);
   S.pedidoId=S.pedidoId||uuid4();
   const body={p_id:S.pedidoId,p_nome:S.nomeCompleto||S.nome||'',p_telefone:S.telPedido||(S.reserva&&S.reserva.tel)||'',p_tipo:tipo,
     p_resumo:mensagem(),p_dados:dados,p_conversa:conversaTxt(),p_enviado:!!enviado};
   const chave=JSON.stringify([body.p_nome,body.p_telefone,body.p_resumo,body.p_conversa.length,body.p_enviado]);
-  if(chave===_ultSalvo)return;_ultSalvo=chave;
-  try{fetch(`${AGENDA.url}/rest/v1/rpc/registrar_pedido`,{method:'POST',keepalive:true,headers:{apikey:AGENDA.key,'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}
+  if(chave===_ultSalvo)return _ultGravou;_ultSalvo=chave;
+  const lim=new AbortController(),rel=setTimeout(()=>lim.abort(),10000);
+  _ultGravou=fetch(`${AGENDA.url}/rest/v1/rpc/registrar_pedido`,{method:'POST',keepalive:true,signal:lim.signal,headers:{apikey:AGENDA.key,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.ok).catch(()=>false).then(ok=>{clearTimeout(rel);if(ok)S.pedidoEm=S.pedidoEm||Date.now();else if(_ultSalvo===chave)_ultSalvo='';return ok});
+  return _ultGravou;
+}
+/* pedido antigo pode já ter sido atendido no painel e não aceitar mais nada: depois de 10 minutos, abre outro */
+function pedidoNovoSePassou(){if(S.pedidoEm&&Date.now()-S.pedidoEm>6e5){S.pedidoId=null;S.pedidoEm=0;_ultSalvo=''}}
+/* botão com a mensagem pronta pro WhatsApp da clínica */
+function botaoWa(rotulo,denovo){
+  S.telPedido=S.telPedido||S.tel;
+  zone.innerHTML=`<div class="rev"><a class="btn wa" style="width:100%" href="${wa(mensagem())}" target="_blank" rel="noopener">${rotulo}</a><div class="opts" style="padding:12px 0 0">${denovo?'<button class="opt" id="bwNovo">Tentar de novo</button>':''}<button class="opt" id="bwMais">Ver outras coisas</button></div></div>`;
+  zone.querySelector('.btn.wa').onclick=()=>{salvarPedido(true)};
+  if(denovo)$('#bwNovo').onclick=()=>{zone.innerHTML='';denovo()};
+  $('#bwMais').onclick=()=>{zone.innerHTML='';opcoes(MENU())};
+  setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},60);
+}
+function naoGravou(oque,denovo){fala(`${S.nome}, não consegui ${oque} agora. Pra você não ficar sem resposta, manda direto no WhatsApp da clínica. A mensagem já está pronta:`);botaoWa('Mandar no WhatsApp',denovo)}
+/* ===== remarcar, cancelar ou atraso: nunca abre um agendamento novo ===== */
+const MUD={duvida:['Quer mudar horário','Preciso remarcar ou cancelar um horário que já marquei.'],cancelar:['Quer cancelar horário','Quero cancelar um horário que já marquei.'],remarcar:['Quer remarcar horário','Quero remarcar um horário que já marquei.'],atraso:['Vai se atrasar','Vou me atrasar para o meu horário.'],pedido:['Quer mudar ou cancelar pedido','Quero mudar ou cancelar um pedido que já fiz.']};
+function tipoMudanca(t){
+  const tem=(...k)=>k.some(x=>t.includes(x));
+  if(tem('mentoria','curso','aula','turma','inscricao'))return '';
+  if(/\b(me )?atrasar\b|chegar atrasad|(estou|to|tou) atrasad/.test(t))return 'atraso';
+  const c=tem('cancel','desmarc'),r=tem('remarc','reagend',' adiar ')||/\b(mudar|trocar|alterar|transferir)( \w+){0,2} (horario|hora|data|dia|consulta|avaliacao|sessao|agendamento)\b/.test(t);
+  if((c||r)&&tem('pedido','compra','encomenda','produto'))return 'pedido';
+  if(c&&!r)return 'cancelar';
+  if(r&&!c)return 'remarcar';
+  return c||r||/\bnao (vou|consigo|posso|poderei)( \w+){0,2} (ir|comparecer)\b/.test(t)?'duvida':'';
+}
+function fluxoMudanca(tipo,txt){
+  if(!cadOk()){cadastro(()=>fluxoMudanca(tipo,txt));return}
+  S.mudTxt=String(txt||'').slice(0,300);const r=S.reserva||{},h=AG.cfg.cancelamento_horas;
+  if(tipo==='atraso'){S.mudanca='atraso';S.telPedido=S.telPedido||S.tel;pedidoNovoSePassou();salvarPedido(false);fala(`Obrigada por avisar, ${S.nome}! Manda essa mensagem pra clínica, assim a equipe já fica sabendo:`);botaoWa('Avisar no WhatsApp');return}
+  if(tipo==='pedido'){avisarEquipe('pedido');return}
+  if(r.ok&&r.token){S.mudanca=tipo;fala(`Seu horário é ${r.serv.nome}, ${diaTxt(r.data)} às ${horaTxt(r.hora)}. Dá pra remarcar ou cancelar por aqui, até ${h}h antes:`);
+    botaoWa('Falar com a clínica');zone.querySelector('.rev').insertAdjacentHTML('afterbegin',`<a class="btn" style="width:100%;margin-bottom:10px;background:var(--ink,#3A2418);color:#fff" href="${linkRemarcar(r.token)}" target="_blank" rel="noopener">Remarcar ou cancelar</a>`);
+    S.mudanca='';zone.querySelector('.btn.wa').onclick=()=>{S.mudanca=tipo;salvarPedido(true)};return}
+  if(r.serv&&!r.ok){fala('Você fala de um horário que já tinha marcado antes ou desse que a gente está vendo agora?');
+    opcoes([{t:'Um que já marquei',go:true,f:()=>{S.reserva={};fluxoMudanca(tipo,txt)}},{t:'Esse de agora',f:()=>{
+      if(tipo==='remarcar'){r.data?escolherHora():escolherDia();return}
+      S.reserva={};fala('Tudo bem, esse não chegou a ser marcado. Posso te ajudar com outra coisa?');opcoes(MENU())}}]);return}
+  if(tipo==='duvida'){fala('Sem problema. Você quer remarcar pra outro dia ou cancelar?');opcoes([{t:'Remarcar',q:'Quer remarcar pra outro dia?',u:'Quero remarcar',f:()=>fluxoMudanca('remarcar',txt)},{t:'Cancelar',q:'Ou prefere cancelar?',u:'Quero cancelar',f:()=>fluxoMudanca('cancelar',txt)}]);return}
+  fala(`Tudo bem, ${S.nome}. Pra ${tipo}, use o link que apareceu quando você marcou aqui comigo. É sem custo até ${h}h antes.\n\nNão achou o link, marcou direto com a clínica ou falta menos de ${h}h? Aí é com a equipe.`);
+  opcoes([{t:'Avisar a equipe',q:'Quer que eu avise a equipe?',u:'Sim, avisa a equipe',go:true,f:()=>avisarEquipe(tipo)},
+    {t:'Falar no WhatsApp',q:'Prefere falar agora no WhatsApp?',u:'Prefiro falar no WhatsApp',f:()=>{S.mudanca=tipo;fala('A mensagem já está pronta, é só enviar:');botaoWa('Falar com a clínica')}},
+    {t:'Vou usar o link',q:'Já tem o link?',u:'Já tenho, vou usar o link',f:()=>{fala('Combinado! É só abrir o link e escolher o que você quer fazer. Se der qualquer problema, me chama.');opcoes(MENU().slice(0,4))}}]);
+}
+async function avisarEquipe(tipo){
+  S.mudanca=tipo;S.telPedido=S.telPedido||S.tel;pedidoNovoSePassou();zone.innerHTML='';
+  const d=fala('digitando…','t'),ok=await salvarPedido(false);d.remove();
+  if(!ok){naoGravou('avisar a equipe',()=>avisarEquipe(tipo));return}
+  fala(tipo==='pedido'?`Pronto, ${S.nome}. Deixei avisado pra equipe, e eles falam com você no WhatsApp ${S.telPedido}. Se tiver pressa, chama direto:`
+    :`Pronto, ${S.nome}. Deixei avisado que você quer ${tipo}, e a equipe fala com você no WhatsApp ${S.telPedido}.\n\nSeu horário só muda quando a equipe te confirmar. Se for pra hoje ou amanhã, chama direto:`);
+  botaoWa('Falar com a clínica agora');
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')salvarPedido(false)});
 addEventListener('pagehide',()=>salvarPedido(false));
@@ -1688,7 +1744,13 @@ function fluxoMent(){
   S.ment=true;refresh();
   fala('A Mentoria VIP A Chave da HOF, com a Dra. Angélica César, acontece na Santé Excellence em 2 módulos:\n\n15/01 · Teoria: toxina botulínica, estética regenerativa, precificação e skincare coreano\n16/01 · Prática supervisionada de toxina\n29/01 · Perfilplastia e retorno dos pacientes do módulo 1\n30/01 · Prática de preenchimentos e encerramento\n\nInscrição: R$ 200 até 20/12. Mentoria: R$ 3.000 em até 10x no cartão, ou 5% de desconto à vista até o dia da mentoria (R$ 2.850). Pagando o valor integral até 20/12, você não paga a inscrição.\n\nBônus: um procedimento gratuito (botox, nariz, boca ou mento) para você ou seu paciente.');
   setTimeout(()=>{fala(`${MENTORIA_INFO.vagas}\n\n${MENTORIA_INFO.publico} ${MENTORIA_INFO.certificado} ${MENTORIA_INFO.materiais}\n\n${MENTORIA_INFO.paciente}`)},400);
-  setTimeout(()=>{fala('E você, já trabalha com HOF ou está começando?');opcoes([['Estou começando na HOF'],['Já atuo na HOF']].map(([t])=>({t,f:()=>{S.resp.atuacao=t;fala('E como fica melhor pagar?');opcoes(['Em até 10x no cartão','À vista com 5% de desconto','Quero conversar antes'].map(x=>({t:x,f:()=>{S.resp.pagamento=x;fala('Anotei. A equipe te chama no WhatsApp pra confirmar a vaga.');proximo()}})))}})))},1000);
+  setTimeout(()=>{fala('E você, já trabalha com HOF ou está começando?');opcoes([['Estou começando na HOF'],['Já atuo na HOF']].map(([t])=>({t,f:()=>{S.resp.atuacao=t;fala('E como fica melhor pagar?');opcoes(['Em até 10x no cartão','À vista com 5% de desconto','Quero conversar antes'].map(x=>({t:x,f:()=>{S.resp.pagamento=x;fimMent()}})))}})))},1000);
+}
+async function fimMent(){
+  S.telPedido=S.telPedido||S.tel;pedidoNovoSePassou();zone.innerHTML='';
+  const d=fala('digitando…','t'),ok=await salvarPedido(false);d.remove();
+  if(!ok){naoGravou('registrar seu interesse na mentoria',fimMent);return}
+  fala('Anotei. A equipe te chama no WhatsApp pra confirmar a vaga.');proximo();
 }
 function contato(){fala(`📍 ${CLINICA.endereco}\n📱 WhatsApp ${CLINICA.whatsappTexto}\n📷 Instagram @santeexcellence${CLINICA.horario?'\n🕘 '+CLINICA.horario:''}\n\nO mapa está na parte de Contato, lá embaixo no site.`);proximo()}
 /* revisão final */
@@ -1789,7 +1851,10 @@ function vouPensar(){
 function pedirRetorno(){
   if(!cadOk()){cadastro(pedirRetorno);return}
   S.reserva=S.reserva||{};
-  const fim=()=>{S.retorno=true;S.telPedido=S.telPedido||S.reserva.tel;salvarPedido(false);fala(`Combinado, ${S.nome}! Deixei seu contato com a equipe, e eles te chamam no WhatsApp ${S.telPedido}. Se decidir antes, é só voltar aqui.`);opcoes(MENU().slice(0,4))};
+  const fim=async()=>{S.retorno=true;S.telPedido=S.telPedido||S.reserva.tel;pedidoNovoSePassou();zone.innerHTML='';
+    const d=fala('digitando…','t'),ok=await salvarPedido(false);d.remove();
+    if(!ok){naoGravou('deixar seu contato com a equipe',fim);return}
+    fala(`Combinado, ${S.nome}! Deixei seu contato com a equipe, e eles te chamam no WhatsApp ${S.telPedido}. Se decidir antes, é só voltar aqui.`);opcoes(MENU().slice(0,4))};
   if(S.telPedido||S.reserva.tel){fim();return}
   fala('Me passa seu WhatsApp com DDD?');S.esperaTel=true;S.depoisTel=fim;zone.innerHTML='';setTimeout(()=>$('#q').focus(),100);
 }
@@ -1797,6 +1862,7 @@ function responder(txt){
   const t=' '+norm(txt)+' ';
   const tem=(...k)=>k.some(x=>t.includes(x));
   const w=(...k)=>k.some(x=>new RegExp('(^|[^a-z])'+x+'([^a-z]|$)').test(t));
+  const mud=tipoMudanca(t);if(mud)return{f:()=>fluxoMudanca(mud,txt)};
   if(tem('obrigad','valeu'))return{r:um(`Imagina${S.nome?`, ${S.nome}`:''}! Quando quiser fechar, toca em “Finalizar e enviar”.`,`De nada! Se lembrar de mais alguma coisa, me chama aqui.`)};
   if(tem('nao sei','indica','me ajuda a escolher','qual escolher','qual o melhor','qual a melhor','o que voce recomenda','recomenda','me sugere','sugestao','duvida entre'))return{r:um('Te ajudo. Você quer cuidar da pele em casa ou pensa em fazer um procedimento?','Vamos por partes: é pra skincare em casa ou procedimento na clínica?'),o:[{t:'Montar rotina de skincare',go:true,f:fluxoRotina},{t:'Procedimento pelo resultado',f:procObjetivo},{t:'Ver combos',f:fluxoCombos}]};
   if(tem('vergonha','insegur','incomoda','odeio','nao gosto do meu','triste com','autoestima'))return{r:'Entendo. Muita gente chega aqui sentindo a mesma coisa. A Dra. Angélica gosta de resultado natural, que não muda quem você é. Me conta o que mais te incomoda? Aí eu te mostro o que dá pra fazer.',o:[{t:'Escolher pelo resultado',go:true,f:procObjetivo},{t:'Cuidar da pele',f:fluxoSkin}]};

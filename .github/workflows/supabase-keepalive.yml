@@ -1,12 +1,13 @@
 # Mantém o banco Supabase da agenda ativo.
-# O plano gratuito pausa o projeto após ~7 dias sem acesso; esta rotina
-# faz uma consulta leve 3x por semana. A chave usada é a mesma chave
-# pública (publishable) que o site já usa.
+# O plano gratuito pausa o projeto quando ele fica com pouco uso por uns 7 dias.
+# Em dezembro/2026 três consultas por semana não bastaram, então esta rotina roda
+# 6 vezes por dia e faz as mesmas leituras que o site faz. Ela só lê, não grava nada.
+# A chave é a mesma chave pública (publishable) que o site já usa.
 name: Supabase keepalive
 
 on:
   schedule:
-    - cron: "0 12 * * 1,3,5" # seg, qua e sex às 09:00 de Fortaleza
+    - cron: "23 */4 * * *" # a cada 4 horas, todos os dias
   workflow_dispatch:
 
 permissions:
@@ -15,25 +16,38 @@ permissions:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Consultar o Supabase
         env:
           SUPABASE_URL: https://mqjjlnpjldptrqmlbefg.supabase.co
           SUPABASE_KEY: sb_publishable_4rv3YxI9SBYtOvNmZY3knw_ftFZijWV
         run: |
-          for i in 1 2 3; do
-            code=$(curl -s -o resp.txt -w '%{http_code}' --max-time 30 \
-              "$SUPABASE_URL/rest/v1/servicos?select=id&limit=1" \
-              -H "apikey: $SUPABASE_KEY")
-            echo "Tentativa $i: HTTP $code"
-            [ "$code" = "200" ] && exit 0
-            sleep 20
-          done
-          cat resp.txt
-          echo "::error::Supabase não respondeu. O projeto pode estar pausado: reative em supabase.com/dashboard."
-          exit 1
+          falhas=0
+          consulta() {
+            nome="$1"; shift
+            for i in 1 2 3; do
+              code=$(curl -s -o resp.txt -w '%{http_code}' --max-time 30 -H "apikey: $SUPABASE_KEY" "$@")
+              echo "$nome, tentativa $i: HTTP $code"
+              [ "$code" = "200" ] && return 0
+              sleep 20
+            done
+            head -c 500 resp.txt; echo
+            falhas=$((falhas+1))
+          }
+          hoje=$(TZ=America/Fortaleza date +%F)
+          consulta "serviços" "$SUPABASE_URL/rest/v1/servicos?select=id,nome&ativo=eq.true"
+          consulta "horários" "$SUPABASE_URL/rest/v1/horarios_funcionamento?select=*"
+          consulta "configuração" "$SUPABASE_URL/rest/v1/config_agenda?select=*"
+          consulta "agenda do dia" -X POST -H "Content-Type: application/json" \
+            -d "{\"p_data\":\"$hoje\"}" "$SUPABASE_URL/rest/v1/rpc/horarios_ocupados"
+          if [ "$falhas" -gt 0 ]; then
+            echo "::error::$falhas consulta(s) falharam. O banco pode estar pausado: reative em supabase.com/dashboard."
+            exit 1
+          fi
 
       - name: Manter a rotina ligada
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"

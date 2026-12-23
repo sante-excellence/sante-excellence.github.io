@@ -172,6 +172,18 @@
   };
 
   // ----- remarcar -----
+  // dias em que a clínica não abre (bloqueio que cobre o expediente todo); se a consulta falhar, mostra todos os dias
+  async function diasFechados(dias) {
+    const folga = +st.cfg.folga_min || 0, ini = toMin(hhmm(st.ag.inicio)), fim = ini + st.ag.duracao_min;
+    const ver = Promise.all(dias.map(async x => {
+      const hf = st.hor[new Date(x.k + 'T12:00').getDay()];
+      const oc = await rpc('horarios_ocupados', { p_data: x.k });
+      return (oc || []).map(o => [toMin(hhmm(o.inicio)), toMin(hhmm(o.fim))])
+        .some(([a, b]) => a <= toMin(hhmm(hf.inicio)) && b >= toMin(hhmm(hf.fim)) && !(x.k === st.ag.data && a === ini - folga && b === fim + folga)) ? x.k : null;
+    }));
+    try { return new Set((await Promise.race([ver, new Promise((_, no) => setTimeout(() => no(new Error('demorou')), 5000))])).filter(Boolean)); }
+    catch (e) { return new Set(); }
+  }
   $('#bRemarcar').onclick = async () => {
     aviso(''); mostra('#vAcoes', false); mostra('#vNovo', true);
     $('#dias').innerHTML = '<span class="note" style="margin:0">Abrindo a agenda…</span>';
@@ -179,9 +191,11 @@
       const [hr, cf] = await Promise.all([get('horarios_funcionamento?select=*'), get('config_agenda?select=*').catch(() => [])]);
       hr.forEach(h => st.hor[h.dia_semana] = h); if (cf && cf[0]) st.cfg = cf[0];
     } catch (e) { $('#dias').innerHTML = ''; aviso(e.message); return; }
-    const hoje = new Date(agora().data + 'T12:00'); const dias = [];
+    const hoje = new Date(agora().data + 'T12:00'); let dias = [];
     for (let i = 0; i < 21; i++) { const d = new Date(hoje); d.setDate(d.getDate() + i); const h = st.hor[d.getDay()]; if (h && h.aberto) dias.push({ k: ymd(d), t: (i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : SEMc[d.getDay()]) + ' ' + br(ymd(d)) }); }
+    const fechados = await diasFechados(dias); dias = dias.filter(x => !fechados.has(x.k));
     $('#dias').innerHTML = '';
+    if (!dias.length) { aviso('As próximas semanas estão fechadas na agenda. Fale com a clínica no WhatsApp.'); return; }
     dias.forEach(x => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = x.t; b.setAttribute('aria-pressed', 'false'); b.onclick = () => escolherDia(x.k, b); $('#dias').appendChild(b); });
   };
   $('#bVoltar').onclick = () => { st.data = st.hora = null; mostra('#boxHoras', false); mostra('#boxConfirma', false); mostra('#vNovo', false); mostra('#vAcoes', true); aviso(''); };
